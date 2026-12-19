@@ -1,6 +1,6 @@
 {
   "date": "2026-12-19",
-  "generated": "2026-12-19T11:01:30+05:30",
+  "generated": "2026-12-19T19:54:57+05:30",
   "items": [
     {
       "cat": "International",
@@ -12,27 +12,11 @@
     },
     {
       "cat": "International",
-      "title": "Rubio clears way to deport Somali refugees without permanent residence",
-      "summary": "US State Department deems Somali refugees who lack green cards a potential threat to national security.",
+      "title": "Russian strike kills a child in Ukraine’s Zaporizhzhia",
+      "summary": "",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/19/rubio-clears-way-to-deport-somali-refugees-without-permanent-residence?traffic_source=rss"
-    },
-    {
-      "cat": "International",
-      "title": "US soldier found guilty of wire fraud in $400,000 bet on Maduro's ouster",
-      "summary": "Gannon Ken Van Dyke was acquitted on four other charges, including using confidential information unlawfully to bet on the Venezuelan leader's capture.",
-      "why": "",
-      "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cwkgrrjdgek1o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "cat": "International",
-      "title": "US judge bars use of Guantanamo to hold immigrants awaiting deportation",
-      "summary": "Federal law does not permit Homeland Security to use overseas sites as immigration detention centres, judge rules.",
-      "why": "",
-      "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/19/us-judge-bars-use-of-guantanamo-to-hold-immigrants-awaiting-deportation?traffic_source=rss"
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/russian-strike-kills-a-child-in-ukraines-zaporizhzhia?traffic_source=rss"
     },
     {
       "cat": "International",
@@ -44,107 +28,123 @@
     },
     {
       "cat": "International",
-      "title": "Hezbollah supporters launch fireworks toward govt headquarters",
-      "summary": "",
+      "title": "Nepal, Syria press Israel for accountability over peacekeepers’ deaths",
+      "summary": "Nepal and Syria are demanding accountability from Israel over the killing of four Nepali peacekeepers this week.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/hezbollah-supporters-launch-fireworks-toward-govt-headquarters?traffic_source=rss"
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/19/nepal-syria-press-israel-for-accountability-over-peacekeepers-deaths?traffic_source=rss"
+    },
+    {
+      "cat": "International",
+      "title": "US says thousands of Somali refugees could be deported",
+      "summary": "The State Department claims Somali refugees present a \"persistent terrorist threat\" to the US.",
+      "why": "",
+      "src": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/c60qjqldx1kxo?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "cat": "International",
+      "title": "Is Israel funding five Palestinian armed groups accused of Gaza war crimes?",
+      "summary": "Israel alleged to provide the groups combatting Hamas with financing, intelligence, tactical equipment and drones.",
+      "why": "",
+      "src": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/19/is-israel-funding-five-palestinian-armed-groups-accused-of-gaza-war-crimes?traffic_source=rss"
     },
     {
       "cat": "Indian",
-      "title": "West Bengal mine explosion LIVE: 34 of 42 bodies recovered; rescue teams reach areas where more workers likely trapped",
-      "summary": "Search operations are underway to locate the remaining trapped workers, while efforts are continuing to retrieve the eight bodies already located inside the mine",
+      "title": "Karnatak University Dharwad and BLDE sign MoU for research collaboration",
+      "summary": "The two universities will share their research infrastructure, institutional facilities and academic expertise to strengthen research capabilities and encourage scientific innovation",
+      "why": "",
+      "src": "The Hindu",
+      "url": "https://www.thehindu.com/news/national/karnataka/karnatak-university-dharwad-and-blde-sign-mou-for-research-collaboration/article71835253.ece"
+    },
+    {
+      "cat": "Indian",
+      "title": "Goa assembly elections 2027: Can Congress and regional parties end BJP's winning streak?",
+      "summary": "Goa's 2027 assembly election is expected in February, with the Election Commission yet to announce the schedule. The BJP seeks another term under Pramod Sawant, while Congress is rebuilding and regional parties negotiate alliances.",
+      "why": "",
+      "src": "Times of India",
+      "url": "https://timesofindia.indiatimes.com/india/goa-assembly-elections-2027-can-congress-and-regional-parties-end-bjps-winning-streak/articleshow/136875378.cms"
+    },
+    {
+      "cat": "Indian",
+      "title": "West Bengal mine explosion LIVE: CM Adhikari says bodies of miners likely to be handed over to families from December 21, rescue operation enters final stages",
+      "summary": "Three mine rescue teams are presently deployed underground, two teams will accompany Indian Army divers to undertake further search operations inside the mine; eight bodies are yet to be retrieved, officials said",
       "why": "",
       "src": "The Hindu",
       "url": "https://www.thehindu.com/news/national/west-bengal/west-bengal-coal-mine-chinakuri-explosion-asansol-blast-rescue-operations-rising-death-toll-live-updates-december-19-2026/article71833928.ece"
     },
     {
       "cat": "Indian",
-      "title": "Thiruvananthapuram Congress general secretary arrested in Keralam for sexually assaulting 16-year-old boy inside car",
+      "title": "‘Goa needs liberation from BJP rule’: AAP's Arvind Kejriwal targets government over corruption, inflation",
+      "summary": "Arvind Kejriwal said Goa needed liberation from BJP rule, citing corruption, inflation and unemployment Saturday. He criticised Griha Aadhar eligibility rules, saying they excluded women from monthly Rs 1,500 assistance.",
+      "why": "",
+      "src": "Times of India",
+      "url": "https://timesofindia.indiatimes.com/india/goa-needs-liberation-from-bjp-rule-aaps-arvind-kejriwal-targets-government-over-corruption-inflation/articleshow/136877554.cms"
+    },
+    {
+      "cat": "Indian",
+      "title": "Interim protection given to waqf land parcels in Secunderabad: State Waqf Board",
+      "summary": "",
+      "why": "",
+      "src": "The Hindu",
+      "url": "https://www.thehindu.com/news/national/telangana/interim-protection-given-to-waqf-land-parcels-in-secunderabad-state-waqf-board/article71834970.ece"
+    },
+    {
+      "cat": "Indian",
+      "title": "Evening news wrap: Sonia Gandhi faces FIR; Umar Khalid gets bail & more",
       "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/thiruvananthapuram-congress-general-secretary-arrested-in-keralam-for-sexually-assaulting-16-year-old-boy-inside-car/articleshow/136868997.cms"
-    },
-    {
-      "cat": "Indian",
-      "title": "CLAT 2027 candidates demand re-test after allegations of answer key errors",
-      "summary": "R.",
-      "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/clat-2027-candidates-demand-re-test-after-allegations-of-answer-key-errors/article71832574.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "India's space sector eyes commercial leap in 2027 as private firms gear up for bigger role",
-      "summary": "",
-      "why": "",
-      "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/indias-space-sector-eyes-commercial-leap-in-2027-as-private-firms-gear-up-for-bigger-role/articleshow/136868871.cms"
-    },
-    {
-      "cat": "Indian",
-      "title": "Manusmriti burning: Programme to mark 99th year of historic event in Kalaburagi on December 25",
-      "summary": "R.",
-      "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/karnataka/programme-to-mark-99th-year-of-manusmriti-burning-in-kalaburagi-on-december-25/article71831437.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "‘Eligibility based solely on electoral rolls’: PIL challenges UP govt's CM Kamal Yojana for women",
-      "summary": "A public interest litigation before the Allahabad high court challenging the Uttar Pradesh government’s CM Kamal Yojana. The scheme promises three crore women Rs 20,000 in two instalments; interest-free loans are planned later, and the first installment is proposed to disbursed by December 25, ahead of the 2027...",
-      "why": "",
-      "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/eligibility-based-solely-on-electoral-rolls-pil-challenges-up-govts-cm-kamal-yojana-for-women/articleshow/136868128.cms"
+      "url": "https://timesofindia.indiatimes.com/india/evening-news-wrap-sonia-gandhi-faces-fir-umar-khalid-gets-bail-more/articleshow/136877435.cms"
     },
     {
       "cat": "Business",
-      "title": "AI encryption threat: Microsoft wants to make Windows and Office quantum-safe by 2027",
-      "summary": "Microsoft has moved its target for making products quantum-safe forward to the end of 2027, citing growing concerns that advances in AI and future computing could threaten encryption.&nbsp;",
+      "title": "Who is Rakesh Gangwal? Meet the IndiGo co-founder reportedly in talks with Adani Group over airline venture",
+      "summary": "Rakesh Gangwal, an IIT Kanpur alumnus and IndiGo co-founder, has previously held senior leadership roles at major international carriers.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/news/ai-encryption-threat-microsoft-wants-to-make-windows-and-office-quantum-safe-by-2027-11797653482425.html"
+      "url": "https://www.livemint.com/companies/people/who-is-rakesh-gangwal-meet-the-indigo-co-founder-reportedly-in-talks-with-adani-group-over-airline-venture-11797684786667.html"
     },
     {
       "cat": "Business",
-      "title": "Diljit’s Kolkata gig under security cover after threats",
+      "title": "Automatic military draft 2026: US rules explained",
       "summary": "",
       "why": "",
       "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/news/india/diljit-dosanjh-kolkata-concert-security-tightened-after-bomb-threats-traffic-curbs-announced/articleshow/136869149.cms"
+      "url": "https://economictimes.indiatimes.com/news/international/world-news/automatic-military-draft-registration-2026-us-government-to-automatically-register-men-for-selective-service-as-new-law-takes-effect-who-is-eligible-and-exempt/articleshow/136878173.cms"
     },
     {
       "cat": "Business",
-      "title": "Bengal mine blast: 34 of 42 bodies recovered; 20 workers feared trapped",
-      "summary": "Officials said 42 bodies have been located inside the mine so far, with eight yet to be retrieved as rescue teams continue search operations in Paschim Bardhaman",
+      "title": "Bengal mine incident: ECL expands family support, compensation assistance",
+      "summary": "Eastern Coalfields has appointed dedicated nodal officers to assist affected families with identification formalities, travel arrangements, hospital visits and compensation claims",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/india-news/bengal-mine-blast-34-of-42-bodies-recovered-20-workers-feared-trapped-126121900090_1.html"
+      "url": "https://www.business-standard.com/india-news/bengal-mine-incident-ecl-expands-family-support-compensation-assistance-126121900662_1.html"
     },
     {
       "cat": "Business",
-      "title": "Binance hack: How the biggest crypto heist unfolded — the mystery firm, North Korea links behind $6.3 billion theft",
-      "summary": "Binance earlier disclosed that hackers lured a software engineer into downloading malware during a fake job interview conducted by a “fictitious company.”",
+      "title": "Who is Bhavesh Gupta, banking veteran who led Paytm and is now appointed as Rishihood Univ's Innovation Council chief?",
+      "summary": "Currently, Gupta is involved in startup investments and advisory roles, working with early-stage ventures and pre-IPO companies across fintech, technology, manufacturing and direct-to-consumer (D2C) sectors.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/news/binance-hack-how-the-biggest-crypto-heist-unfolded-the-mystery-firm-north-korea-links-behind-6-3-billion-theft-11797650110252.html"
+      "url": "https://www.livemint.com/companies/people/who-is-bhavesh-gupta-banking-veteran-who-led-paytm-and-is-now-appointed-as-rishihood-univs-innovation-council-chief-11797683169296.html"
     },
     {
       "cat": "Business",
-      "title": "8th Pay Commission may hike pay, pensions",
+      "title": "Bengaluru woman drives auto, trains 100 women free",
       "summary": "",
       "why": "",
       "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/news/economy/policy/eighth-pay-commission-may-raise-government-salary-pension-bill-by-up-to-1-of-gdp-morgan-stanley/articleshow/136868833.cms"
+      "url": "https://economictimes.indiatimes.com/news/new-updates/bengaluru-woman-who-started-driving-an-auto-at-18-after-giving-up-her-ias-dream-now-trains-100-women-for-free-and-wants-to-help-them-own-vehicles/articleshow/136877946.cms"
     },
     {
       "cat": "Business",
-      "title": "Apar Industries to invest $31 million in US facility, create 280 jobs",
-      "summary": "The company's subsidiary Apar USA will begin operations at its new South Carolina plant next year, manufacturing overhead transmission and distribution conductors and optical ground wire",
+      "title": "Essar Ports wins ₹8,000 crore multimodal logistics hub project in Dadri",
+      "summary": "Spread across 769 acres, the Greater Noida logistics hub will have an annual container handling capacity of 1.44 million TEUs, along with warehousing and cold storage facilities",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/companies/news/apar-industries-to-invest-31-million-in-us-facility-create-280-jobs-126121900055_1.html"
+      "url": "https://www.business-standard.com/companies/news/essar-ports-wins-rs-8000-crore-multimodal-logistics-hub-dadri-greater-noida-126121900661_1.html"
     },
     {
       "cat": "Tech",
@@ -156,19 +156,19 @@
     },
     {
       "cat": "Tech",
-      "title": "Linux app support fixes one of the Googlebooks’ biggest problems",
-      "summary": "Googlebooks finally have something they should have launched with: a full desktop version of Chrome. When we tested the first handful of Googlebooks earlier this year, they were limited to mobile browsers.",
+      "title": "Of course AI can’t make GTA VI",
+      "summary": "The biggest and most influential piece of culture from this year is notable in large part because it was made by people.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/gadgets/1059753/googlebooks-linux-chrome-apps-lab"
+      "url": "https://www.theverge.com/entertainment/1059453/gta-6-ai-epic-games"
     },
     {
       "cat": "Tech",
-      "title": "Chemists turn carbon dioxide from the air into recyclable plastic",
-      "summary": "During recycling, the carbon dioxide gets captured into a mineral.",
+      "title": "Trump aims to cement lax methane rules for oil and gas",
+      "summary": "The administration hopes to end a long battle over emissions from oilfield infrastructure.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/science/2026/12/chemists-turn-carbon-dioxide-from-the-air-into-recyclable-plastic/"
+      "url": "https://arstechnica.com/tech-policy/2026/12/trump-aims-to-cement-lax-methane-rules-for-oil-and-gas/"
     },
     {
       "cat": "Tech",
@@ -180,19 +180,19 @@
     },
     {
       "cat": "Tech",
-      "title": "ChatGPT’s Skydive voice control is now on Windows",
-      "summary": "OpenAI just launched its Skydive voice control mode for computers on macOS earlier this week, but it's now available on the ChatGPT desktop app for Windows, OpenAI announced today.",
+      "title": "It sure looks like LG tried to cheat on TV benchmarks earlier this year",
+      "summary": "A video from product test site Rtings this week found something suspicious buried in the firmware of TVs from multiple companies, including Samsung, Hisense, TCL, and LG: multiple instances of Rtings' name alongside references to its measurement tests.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/ai-artificial-intelligence/1059712/openai-chatgpt-skydive-windows-voice-control"
+      "url": "https://www.theverge.com/tech/1059729/tv-companies-naming-rtings-firmware"
     },
     {
       "cat": "Tech",
-      "title": "PBS station learned “important lessons” after losing access to 50TB of data",
-      "summary": "Nine PBS couldn't access the data after its cloud service provider ghosted it.",
+      "title": "Chemists turn carbon dioxide from the air into recyclable plastic",
+      "summary": "During recycling, the carbon dioxide gets captured into a mineral.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/information-technology/2026/12/pbs-station-learned-important-lessons-after-losing-access-to-50tb-of-data/"
+      "url": "https://arstechnica.com/science/2026/12/chemists-turn-carbon-dioxide-from-the-air-into-recyclable-plastic/"
     }
   ]
 }
