@@ -1,134 +1,110 @@
 {
-  "date": "2026-12-21",
-  "generated": "2026-12-21T23:30:20+05:30",
+  "date": "2026-12-22",
+  "generated": "2026-12-22T12:23:29+05:30",
   "items": [
     {
       "cat": "International",
-      "title": "China vows measures against US laws to restrict AI chip exports",
-      "summary": "It comes after Nvidia's Jensen Huang was grilled by Congress about whether he knew chips were being smuggled into China.",
+      "title": "US Congress passes AI chip export restrictions in wake of Nvidia scandal",
+      "summary": "China and the European Commission criticised the bill, with Beijing's Commerce Ministry warning it would take countermeasures if the US presses ahead.",
       "why": "",
       "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cqp88nw0nxyyo?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/ckq66r34m9z0o?at_medium=RSS&at_campaign=rss"
     },
     {
       "cat": "International",
-      "title": "Sudan gold mine collapse kills at least 30 people",
-      "summary": "The Sudanese ⁠Mineral Resources Company says deadly incident occurred after a ladder inside the shaft broke.",
+      "title": "Why cleaning human waste in Pakistan is a question of caste",
+      "summary": "They descend into sewers, clear human waste with their bare hands and risk dying from toxic gases.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/21/sudan-gold-mine-collapse-kills-at-least-30-people?traffic_source=rss"
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/22/why-cleaning-human-waste-in-pakistan-is-a-question-of-caste?traffic_source=rss"
     },
     {
       "cat": "International",
-      "title": "Four Seasons singer Frankie Valli dies aged 92",
-      "summary": "The American singer rose to fame in the 60s and 70s and was known for hits such as Oh What a Night and Can't Take My Eyes Off You.",
+      "title": "Ukrainians in 'tormented city' see life upended by Russian strikes",
+      "summary": "Zaporizhzhia is closer to the front line than any other major Ukrainian city, and has recently seen a sharp increase in deadly attacks.",
       "why": "",
       "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/c3y00rpvzy8yo?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/cqrkkm5v2038o?at_medium=RSS&at_campaign=rss"
     },
     {
       "cat": "International",
-      "title": "Russia accused of involvement in deadly Serbia factory blasts",
-      "summary": "US intelligence reportedly links Russia’s military intelligence agency to deadly blasts in Serbia.",
+      "title": "Palestine Weekly: New Israeli government talks change, but attacks continue",
+      "summary": "In its first full week, Israel's new government pledged restraint. But arrests, settlement approvals, killings carry on.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/21/russia-accused-of-involvement-in-deadly-serbia-factory-blasts?traffic_source=rss"
+      "url": "https://www.aljazeera.com/news/2026/12/22/palestine-weekly-new-israeli-government-talks-change-continue-attacks?traffic_source=rss"
     },
     {
       "cat": "International",
-      "title": "European investigators to help Serbia establish cause of deadly explosion",
-      "summary": "A team from Eurojust will help local prosecutors compare suspected sabotage and drone attacks from elsewhere in Europe.",
+      "title": "Large mosaic unearthed at school where Aristotle taught Alexander the Great",
+      "summary": "Greece's culture minister says the discovery is \"one of the most beautiful\" mosaics from the Classical era.",
       "why": "",
       "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cvrllr2w18n0o?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/c9j3356xl2rno?at_medium=RSS&at_campaign=rss"
     },
     {
       "cat": "International",
-      "title": "Rory Stewart: The United States may no longer be on our side",
-      "summary": "UK political pundit Rory Stewart says middle powers must understand that the US could no longer be on their side.",
+      "title": "UN appoints caretaker chief as search for Guterres successor stalls",
+      "summary": "Catherine Pollard will serve as caretaker UN secretary-general from January 1.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/video/talk-to-al-jazeera/2026/12/21/rory-stewart-the-united-states-may-no-longer-be-on-our-side?traffic_source=rss"
+      "url": "https://www.aljazeera.com/video/newsfeed/2026/12/22/un-appoints-caretaker-chief-as-search-for-guterres-successor-stalls?traffic_source=rss"
     },
     {
       "cat": "Indian",
-      "title": "Andhra Pradesh reschedules written tests for SI, police constable posts",
+      "title": "Parliament Winter Session LIVE: Rijiju says Opposition 'trying to run away from discussion', as members protest over tribal rights issues",
+      "summary": "Kharge accuses V-P of acting like 'volunteer of RSS' in Rajya Sabha; Lok Sabha Speaker chairs meeting between Govt, Oppn to break deadlock",
+      "why": "",
+      "src": "The Hindu",
+      "url": "https://www.thehindu.com/news/national/parliament-winter-session-live-updates-december-22-2026/article71843743.ece"
+    },
+    {
+      "cat": "Indian",
+      "title": "'RSS volunteer': Mallikarjun Kharge's remark on Rajya Sabha Chairman CP Radhakrishnan triggers uproar",
       "summary": "",
       "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/andhra-pradesh/andhra-pradesh-reschedules-written-tests-for-si-police-constable-posts/article71842520.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "After blocking queries for 3 years, govt discloses Rs 1,275 cr new Parliament cost",
-      "summary": "The completed Parliament building cost Rs 1,275 crore, representing a 31% increase over its original 2020 estimate. The ministry disclosed the final expenditure in Rajya Sabha, alongside a revised sanctioned cost of Rs 1,284 crore.",
-      "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/after-blocking-queries-for-3-years-govt-discloses-rs-1275-cr-new-parliament-cost/articleshow/136930079.cms"
+      "url": "https://timesofindia.indiatimes.com/india/rss-volunteer-mallikarjun-kharges-remark-on-rajya-sabha-chairman-cp-radhakrishnan-triggers-uproar/articleshow/136941627.cms"
     },
     {
       "cat": "Indian",
-      "title": "Two-day Islamic conference ‘Raah-e-Rahmat’ in Vijayawada on December 26-27",
+      "title": "M.P. police outpost blast: Arrested man 'planted bomb' at behest of three unknown persons, says ATS",
+      "summary": "ATS is currently interrogating the accused to uncover his connections, identify the three unknown individuals, and ascertain the alleged conspiracy behind the explosion, says ATS",
+      "why": "",
+      "src": "The Hindu",
+      "url": "https://www.thehindu.com/news/national/madhya-pradesh/mp-police-outpost-blast-arrested-man-planted-bomb-at-behest-of-three-unknown-persons-says-ats/article71844061.ece"
+    },
+    {
+      "cat": "Indian",
+      "title": "'Such things shouldn't come out of MPs' mouths': Kiren Rijiju slams oppn over Chhattisgarh assembly remark",
       "summary": "",
       "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/andhra-pradesh/two-day-islamic-conference-raah-e-rahmat-in-vijayawada-on-december-26-27/article71842496.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "'Dear jilted sister': Kirti Azad's indirect dig at Mahua Moitra amid 'gaddar' row",
-      "summary": "Azad criticized Moitra on X after supporting the Centre’s delimitation Bills, defying the TMC’s directive. He accused Moitra of neglecting constituency development and working from Dubai, citing her 2023 expulsion.",
-      "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/dear-jilted-sister-kirit-azads-indirect-dig-at-mahua-moitra-amid-gaddar-row/articleshow/136929662.cms"
+      "url": "https://timesofindia.indiatimes.com/india/such-things-shouldnt-come-out-of-mps-mouths-kiren-rijiju-slams-oppn-over-chhattisgarh-assembly-remark/articleshow/136940790.cms"
     },
     {
       "cat": "Indian",
-      "title": "BJP blames Omar Abdullah’s tweet for Qazi Touqueer’s loss in reality TV show",
-      "summary": "J&K CM Abdullah, in a post on X, said, ‘Of course, many of us are bitterly disappointed that Mr.",
+      "title": "Mekedatu’s surrounding landscape has recorded tiger presence: NTCA",
+      "summary": "National Tiger Conservation Authority observed in a letter that though the project area did not form part of any notified tiger reserve, tiger presence had been recorded in the surrounding landscape during the 2018 and 2022 cycles of the All India Tiger Estimation",
       "why": "",
       "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/jammu-and-kashmir/bjp-blames-omar-abdullahs-tweet-for-qazi-touqueers-loss-in-reality-tv-show/article71842484.ece"
+      "url": "https://www.thehindu.com/news/national/tamil-nadu/mekedatus-surrounding-landscape-has-recorded-tiger-presence-ntca/article71843973.ece"
     },
     {
       "cat": "Indian",
-      "title": "‘We are prepared’: Chirag Paswan says LJP ready to contest all 403 seats in UP",
-      "summary": "Chirag Paswan said his party would contest all 403 Uttar Pradesh seats if alliance talks failed. He also said the party would identify 200 candidates by year-end for elections in three states.",
+      "title": "Parl deadlock over SIR, Adivasi issues: Venugopal says oppn awaits Centre's decision",
+      "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/we-are-prepared-chirag-paswan-says-ljp-ready-to-contest-all-403-seats-in-up/articleshow/136928728.cms"
+      "url": "https://timesofindia.indiatimes.com/india/parliament-deadlock-over-sir-adivasi-issues-venugopal-says-opposition-awaits-centres-decision/articleshow/136940878.cms"
     },
     {
       "cat": "Business",
-      "title": "Tamil Nadu CM Vijay’s ₹12.34 cr financial assistance to 64 startups: What are 2 flagships involved? Eligibility & more",
-      "summary": "34 crore for 13 space-technology companies through the state’s Space Tech Fund.",
+      "title": "Shyam Metalics to expand presence in higher-value steel with ₹1,800 cr investment in pipe, cold rolling facilities",
+      "summary": "7 MTPA cold rolling mill. The expansion aims to grow its value-added product portfolio and support regional employment and industrial development.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/start-ups/tamil-nadu-cm-vijay-s-rs-12-34-cr-financial-assistance-to-64-startups-what-are-2-flagships-involved-eligibility-11797872685162.html"
-    },
-    {
-      "cat": "Business",
-      "title": "\"Korbo, lorbo, jeetbo\": Ben Stokes to captain KKR",
-      "summary": "",
-      "why": "",
-      "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/news/sports/cricket/korbo-lorbo-jeetbo-ben-stokes-to-captain-kkr-eyes-fourth-ipl-crown/articleshow/136925563.cms"
-    },
-    {
-      "cat": "Business",
-      "title": "ED searches Zee Entertainment's registered office in promoter-linked probe",
-      "summary": "Zee Entertainment said the search proceedings concluded on December 19 and clarified that there was no impact on the company's financial, operational or other activities",
-      "why": "",
-      "src": "Business Standard",
-      "url": "https://www.business-standard.com/companies/news/ed-searches-zee-entertainment-s-registered-office-in-promoter-linked-probe-126122101182_1.html"
-    },
-    {
-      "cat": "Business",
-      "title": "CaixaBank’s €620 million Portugal deal: Five things to know about its BNP Paribas acquisition",
-      "summary": "5%.",
-      "why": "",
-      "src": "Mint",
-      "url": "https://www.livemint.com/companies/news/caixabanks-620-million-portugal-deal-five-things-to-know-about-its-bnp-paribas-acquisition-11797870974959.html"
+      "url": "https://www.livemint.com/companies/news/shyam-metalics-to-expand-presence-in-higher-value-steel-with-rs-1-800-cr-investment-in-pipe-cold-rolling-facilities-11797920853310.html"
     },
     {
       "cat": "Business",
@@ -140,59 +116,83 @@
     },
     {
       "cat": "Business",
-      "title": "SpiceJet not shutting down, in talks with investors, Ajay Singh tells staff",
-      "summary": "SpiceJet had nearly 6,500 employees, including contractual staff, ​as of March 2025, according to its latest available annual report",
+      "title": "SBI to tap infrastructure bonds after 2-year hiatus, eyes $1.1 billion",
+      "summary": "SBI is likely to raise up to ₹10,000 crore ($1.1 billion) and may complete the sale by month-end",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/companies/news/spicejet-not-shutting-down-in-talks-with-investors-ajay-singh-tells-staff-126122101047_1.html"
+      "url": "https://www.business-standard.com/companies/news/sbi-to-tap-infrastructure-bonds-after-2-year-hiatus-eyes-1-1-billion-126122200239_1.html"
+    },
+    {
+      "cat": "Business",
+      "title": "Liquor makers likely to get until March end to meet FSSAI's flavour labelling norms",
+      "summary": "A proposed extension to 31 March 2027 would give liquor companies more time to revise labels and obtain state excise approvals.&nbsp;",
+      "why": "",
+      "src": "Mint",
+      "url": "https://www.livemint.com/companies/news/liquor-companies-fssai-whisky-rum-labelling-extension-2027-11797856323336.html"
+    },
+    {
+      "cat": "Business",
+      "title": "Wealth anxiety: Why you feel poor even with money",
+      "summary": "",
+      "why": "",
+      "src": "Economic Times",
+      "url": "https://economictimes.indiatimes.com/wealth/plan/feeling-poor-while-you-have-money-understanding-wealth-anxiety/articleshow/136941321.cms"
+    },
+    {
+      "cat": "Business",
+      "title": "India's corporate year in review: The big deals, battles and controversies",
+      "summary": "Jio Platforms and the NSE made landmark market debuts, while Tata Sons faced a renewed listing battle.",
+      "why": "",
+      "src": "Business Standard",
+      "url": "https://www.business-standard.com/companies/news/india-s-corporate-year-in-review-the-big-deals-battles-and-controversies-126122200240_1.html"
     },
     {
       "cat": "Tech",
-      "title": "Proton takes on Google Translate with a privacy-focused translation service",
-      "summary": "The AI-powered service translates text, images, and documents across 75 languages without retaining users' content or using it to train AI models.",
+      "title": "Microsoft CEO blasts AI labs for creating a cybersecurity crisis —then cashing in on it",
+      "summary": "In an essay on his personal blog on Sunday, Satya Nadella admonished the AI labs, not just for creating this situation, but for cashing in on the crises of their own making.",
       "why": "",
       "src": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/21/proton-takes-on-google-translate-with-a-privacy-focused-translation-service/"
+      "url": "https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/"
     },
     {
       "cat": "Tech",
-      "title": "The Kindle Paperwhite is still on sale for an all-time low ahead of Christmas",
-      "summary": "With Christmas just days away, it’s getting harder to find gifts on sale that’ll actually arrive by Friday, December 25th. Thankfully, some of our favorite gadgets are still on sale, including Amazon’s newest Kindle Paperwhite.",
+      "title": "Nvidia scandal propels Congress to crack down on chip exports",
+      "summary": "Congress has sent three chip export control bills to President Donald Trump's desk in the wake of a massive security scandal at Nvidia that united lawmakers in the final weeks of the year.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/gadgets/1060237/amazon-kindle-paperwhite-13th-gen-holiday-2026-deal-sale"
+      "url": "https://www.theverge.com/policy/1060680/congress-chip-export-controls-nvidia"
     },
     {
       "cat": "Tech",
-      "title": "We may have spotted a cluster of the Universe's first stars",
-      "summary": "The earliest stars were built with little beyond hydrogen and helium.",
+      "title": "Is SpaceX's Starship finally \"operational\"? Yes, with a few caveats.",
+      "summary": "\"This vehicle, it’s operational, and it’s time to really start to scale.\"",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/science/2026/12/we-may-have-spotted-a-cluster-of-the-universes-first-stars/"
+      "url": "https://arstechnica.com/space/2026/12/is-spacexs-starship-finally-operational-yes-with-a-few-caveats/"
     },
     {
       "cat": "Tech",
-      "title": "Earendil releases Pi Roam, an open-source agentic operating system",
-      "summary": "Earendil, the makers of the coding harness Pi, have raised $25 million in seed funding and launched Pi Roam, an open-source agentic operating system.",
+      "title": "This retro-looking Bluetooth speaker from Syitren is my new favorite desktop accessory",
+      "summary": "Syitren's N200 Bluetooth speaker will give your office setup a fun, early-internet-era feel.",
       "why": "",
       "src": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/21/earendil-releases-pi-roam-an-open-source-agentic-operating-system/"
+      "url": "https://techcrunch.com/2026/12/21/this-retro-looking-bluetooth-speaker-from-syitren-is-my-new-favorite-desktop-accessory/"
     },
     {
       "cat": "Tech",
-      "title": "Coinbase customers’ identity verification data was exposed in a data breach",
-      "summary": "Hackers accessed Coinbase customers' personal data stored by a third-party identity verification provider, including names, birth dates, and government ID numbers, and the company is warning that the exposed data could be used to impersonate customers or send more convincing phishing messages.",
+      "title": "Congress approves warrantless surveillance — but swears change is coming",
+      "summary": "After a long, drawn-out battle and a late-night vote, Congress finally succeeded in reauthorizing Section 702 of the Foreign Intelligence Surveillance Act, a controversial spying authority that lets the federal government intercept foreigners' communications without a warrant. The Senate's 73-25 vote came early...",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/tech/1060239/coinbase-data-breach-au10tix"
+      "url": "https://www.theverge.com/tech/1060653/fisa-section-702-extension-passed"
     },
     {
       "cat": "Tech",
-      "title": "Divisive styling, divine dynamics: The Mercedes-AMG GT 55 4-Door Coupe",
-      "summary": "600 kW fast-charging, axial flux motors, active aero, and F1 battery tech.",
+      "title": "EFF's new browser extension strips Google and Bing down to Just the Links",
+      "summary": "A clever workaround strips AI summaries while preserving useful search tools.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/cars/2026/12/divisive-styling-divine-dynamics-the-mercedes-amg-gt-55-4-door-coupe/"
+      "url": "https://arstechnica.com/gadgets/2026/12/effs-new-browser-extension-strips-google-and-bing-down-to-just-the-links/"
     }
   ]
 }
