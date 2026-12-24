@@ -1,42 +1,26 @@
 {
   "date": "2026-12-24",
-  "generated": "2026-12-24T12:00:20+05:30",
+  "generated": "2026-12-24T21:17:50+05:30",
   "items": [
     {
       "cat": "International",
-      "title": "Two-day Christmas ceasefire between Ukraine and Russia in force after heavy bombardment",
-      "summary": "Ukrainians are hoping the first nationwide truce since the spring will bring some relief at the end of another year of war.",
+      "title": "Ukraine and European allies call for 48-hour truce to extend into January",
+      "summary": "Kyiv, along with several nations including the UK and France, propose a current ceasefire is extended for two weeks - if not longer.",
       "why": "",
       "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/c9m228j70d4go?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/cmvggevxrdzno?at_medium=RSS&at_campaign=rss"
     },
     {
       "cat": "International",
-      "title": "Serbia’s ex-central bank chief Dejan Soskic asked to form next government",
-      "summary": "Student movement that won October's election names Soskic its prime minister designate.",
+      "title": "Three killed, seven injured in car explosion in Syria’s Damascus",
+      "summary": "Syria's Internal Security Forces say blast took place 'in a taxi' in the Mezzeh district.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/24/serbias-ex-central-bank-chief-dejan-soskic-asked-to-form-next-government?traffic_source=rss"
+      "url": "https://www.aljazeera.com/news/2026/12/24/several-injured-in-car-explosion-in-the-syrias-damascus?traffic_source=rss"
     },
     {
       "cat": "International",
-      "title": "US and China agree to extend trade truce by six months",
-      "summary": "The move comes as Trump considers tighter US chip restrictions, a move criticised by Beijing.",
-      "why": "",
-      "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cwr55m6j35r9o?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "cat": "International",
-      "title": "Saudi forces down missile, drones as Houthis claim hits on energy sites",
-      "summary": "Houthis claim attacks on 3 energy sites in Saudi Arabia after strikes hit Sanaa, al-Jawf, Taiz, Saada, Ibb, Dhale, Lahj.",
-      "why": "",
-      "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/24/saudi-forces-down-missile-drones-as-houthis-claim-hits-on-energy-sites?traffic_source=rss"
-    },
-    {
-      "cat": "International",
-      "title": "Musk's SpaceX says it restricted Starlink in Ukraine over drone use",
+      "title": "Musk's SpaceX says it restricted satellite speeds in Ukraine over drone warfare",
       "summary": "In a statement, the company justified its decision by claiming Ukraine had engaged in \"extensive\" unauthorised drone activity.",
       "why": "",
       "src": "BBC News",
@@ -44,155 +28,171 @@
     },
     {
       "cat": "International",
-      "title": "Finland shoots down flying object, probes suspected airspace violation",
-      "summary": "Authorities launch probe into suspected territorial violation after shooting down a possible drone or missile.",
+      "title": "Man City, Arsenal footballers top list of most matches and minutes in 2026",
+      "summary": "2026 football wrapped: Players with the most minutes, matches sees Rayan Cherki and Gabri top the rankings.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2026/12/24/finland-shoots-down-flying-object-probes-suspected-airspace-violation?traffic_source=rss"
+      "url": "https://www.aljazeera.com/sports/2026/12/24/man-city-arsenal-footballers-top-list-of-most-matches-and-minutes-in-2026?traffic_source=rss"
+    },
+    {
+      "cat": "International",
+      "title": "Sale of Meta smart glasses banned in Netherlands",
+      "summary": "Meta said it would appeal, saying the decision was based on \"an incorrect assessment\" of its products and privacy protections.",
+      "why": "",
+      "src": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/cqdrrd642v36o?at_medium=RSS&at_campaign=rss"
+    },
+    {
+      "cat": "International",
+      "title": "Turkiye drops S-400s for F-35s: Is Russia losing the global arms market?",
+      "summary": "Ankara edges closer to rejoining the F-35 programme, provided it relinquishes ownership of its Russian defence systems.",
+      "why": "",
+      "src": "Al Jazeera",
+      "url": "https://www.aljazeera.com/news/2026/12/24/turkiye-drops-s-400s-for-f-35s-is-russia-losing-the-global-arms-market?traffic_source=rss"
     },
     {
       "cat": "Indian",
-      "title": "‘Save CET’ campaign gathers momentum against move to make college a KTU constituent",
-      "summary": "Campaign by alumni comes against backdrop of controversy surrounding Higher Education Principal Secretary B.",
+      "title": "Six of Chincholi family killed in road accident during trip to Ayodhya",
+      "summary": "The family members were on a religious tour of northern India",
       "why": "",
       "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/kerala/save-cet-campaign-gathers-momentum-against-move-to-make-college-a-ktu-constituent/article71851752.ece"
+      "url": "https://www.thehindu.com/news/national/karnataka/five-members-of-family-from-chincholi-karnataka-killed-in-road-accident-during-trip-to-ayodhya-in-uttar-pradesh/article71851564.ece"
     },
     {
       "cat": "Indian",
-      "title": "'If someone does wrong, we will call it out': Priyanka defends 'gaddar' remark as Congress allies hit back",
+      "title": "Sanjeev Singh On How India’s Cooperatives Are Becoming Future-Ready",
       "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/if-someone-does-wrong-we-will-call-it-out-priyanka-defends-gaddar-remark-as-congress-allies-hit-back/articleshow/137004435.cms"
+      "url": "https://timesofindia.indiatimes.com/india/sanjeev-singh-on-how-indias-cooperatives-are-becoming-future-ready/articleshow/137019353.cms"
     },
     {
       "cat": "Indian",
-      "title": "Winter Session of Parliament Day 4 LIVE updates: Lok Sabha adjourned till noon amid Opposition protests; Question Hour disrupted",
-      "summary": "Opposition MPs protest over Rahul Gandhi being stopped from visiting blast-hit coal mine in West Bengal",
+      "title": "There is no middle ground between BJP-RSS and those who resist them: Rahul Gandhi",
+      "summary": "Leader of the Opposition Rahul Gandhi, setting down a concrete binary between two opposing forces, the “anti-constitutional force” of the BJP and RSS and those resisting it, says that any party that sits in the middle will be referred to as a traitor",
       "why": "",
       "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/winter-session-of-parliament-day-4-live-updates-december-24-2026/article71851324.ece"
+      "url": "https://www.thehindu.com/news/national/will-call-those-who-bow-down-traitors-dont-care-if-anyone-takes-offence-rahul/article71852106.ece"
     },
     {
       "cat": "Indian",
-      "title": "'Uttam Pradesh': UP BJP chief hails state's transformation since 2017, lists signs of change",
-      "summary": "Making the case for the state’s post-2017 transformation, minister Pankaj Chaudhary recalled a period marked by riots, mafia influence, outward migration, curfews and insecurity. He said stronger policing and manufacturing now reflect a different Uttar Pradesh, alongside placements, technology, infrastructure,...",
-      "why": "",
-      "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/uttam-pradesh-up-bjp-chief-hails-states-transformation-since-2017-lists-signs-of-change/articleshow/137003594.cms"
-    },
-    {
-      "cat": "Indian",
-      "title": "Bharat Taxi launch in Karnataka: No consultations held with State government, BMTC or BMRCL, says Centre",
-      "summary": "69 crore in cumulative driver earnings across the country; Union Minister for Cooperation Amit Shah said that the expansion of Bharat Taxi into Karnataka would depend on operational feasibility, statutory approvals, infrastructure readiness and the onboarding of members.",
-      "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/karnataka/bharat-taxi-launch-in-karnataka-no-consultations-held-with-state-government-bmtc-or-bmrcl-says-centre/article71849109.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "Women MPs felicitate PM Modi at NDA meet for women's quota law, trade deals",
+      "title": "National Panchang to get tech upgrade, improved accuracy and more language options",
       "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/women-mps-felicitate-pm-modi-at-nda-meet-for-womens-quota-law-trade-deals/articleshow/137003097.cms"
+      "url": "https://timesofindia.indiatimes.com/india/national-panchang-to-get-tech-upgrade-improved-accuracy-and-more-language-options/articleshow/137019758.cms"
+    },
+    {
+      "cat": "Indian",
+      "title": "Leopard found dead in Hanur",
+      "summary": "",
+      "why": "",
+      "src": "The Hindu",
+      "url": "https://www.thehindu.com/news/national/karnataka/leopard-found-dead-in-hanur/article71853635.ece"
+    },
+    {
+      "cat": "Indian",
+      "title": "Lakshadweep administration counters Priyanka Gandhi's 'blockade' claim: What the row is all about",
+      "summary": "",
+      "why": "",
+      "src": "Times of India",
+      "url": "https://timesofindia.indiatimes.com/india/lakshadweep-administration-counters-priyanka-gandhis-blockade-claim-what-the-row-is-all-about/articleshow/137019339.cms"
     },
     {
       "cat": "Business",
-      "title": "PE firms line up $1-billion-plus funds to ramp up India bets",
-      "summary": "9 billion across four funds in the same period last year, according to EY data.",
+      "title": "Did BYD’s Ti7 copy the Land Rover Defender? Dutch court dismisses JLR lawsuit — what is the case?",
+      "summary": "The judge ruled that JLR did not need a fresh ban because another Dutch court had already blocked BYD from selling the Ti7 in the European Union.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/pe-firms-1-billion-plus-funds-ramp-up-india-bets-11798082616493.html"
+      "url": "https://www.livemint.com/companies/news/did-byd-s-ti7-copy-the-land-rover-defender-dutch-court-dismisses-jlr-lawsuit-what-is-the-case-11798124444659.html"
     },
     {
       "cat": "Business",
-      "title": "Xerox shares rise 127% amid AI cyberattack fear",
+      "title": "Anthropic shares for 20 million kids: Who qualifies?",
       "summary": "",
       "why": "",
       "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/news/new-updates/xerox-shares-rise-127-kodak-gains-43-investors-bet-on-paper-and-film-as-companies-look-to-protect-digital-records-from-ai-cyberattacks-kodak-brings-back-microfilm-designed-to-last-500-years/articleshow/137004473.cms"
+      "url": "https://economictimes.indiatimes.com/world/money/an-anthropic-co-founder-plans-to-give-one-share-to-nearly-20-million-american-kids-which-children-qualify-and-what-parents-need-to-do/articleshow/137014211.cms"
     },
     {
       "cat": "Business",
-      "title": "UPI payments above ₹2,000: Govt gives no date for merchant fee rollout",
-      "summary": "NPCI had said the fee on select UPI payments above ₹2,000 would take effect immediately after Diwali.",
+      "title": "India's net FDI inflows recover to $42 mn in October on lower outflows",
+      "summary": "Lower repatriation and disinvestment by foreign investors helped offset a decline in gross FDI inflows, reversing the net outflow recorded in October last year.",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/finance/news/upi-payments-above-2-000-govt-gives-no-date-for-merchant-fee-rollout-126122400162_1.html"
+      "url": "https://www.business-standard.com/economy/news/india-s-net-fdi-inflows-recover-to-42-mn-in-october-on-lower-outflows-126122401237_1.html"
     },
     {
       "cat": "Business",
-      "title": "Naveen Jindal bids for Romanian mill in third hunt for European steel bargain",
-      "summary": "Jindal's offer includes an acquisition price of at least €200 million, another €200 million in working capital to restart the bankrupt steel mill, and an investment of €300 million over the coming two years, according to local Romanian media reports.&nbsp;",
+      "title": "Firing line: Sebi says it may oust Sundaram-Clayton company secretary",
+      "summary": "Sebi says Sundaram-Clayton breached listing rules by using a company secretary paid by TVS Motor, and is considering action that could include his removal. The notice adds to governance tensions at the company, amid a dispute between TVS family members and a director’s criticism of its performance.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/naveen-jindal-bids-for-romanian-mill-in-third-hunt-for-european-steel-bargain-11798029770466.html"
+      "url": "https://www.livemint.com/companies/firing-line-sebi-says-it-may-oust-sundaram-clayton-company-secretary-11798118847210.html"
     },
     {
       "cat": "Business",
-      "title": "Cheers! Carlsberg gives investors 20% listing gain",
+      "title": "Bank of India suspends online fund transfers",
       "summary": "",
       "why": "",
       "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/markets/stocks/news/carlsberg-india-heads-to-d-street-after-blockbuster-65x-subscription-should-investors-who-missed-the-ipo-buy-now/articleshow/137000849.cms"
+      "url": "https://economictimes.indiatimes.com/industry/banking/finance/banking/bank-of-india-detects-cyber-incident-suspends-online-fund-transfers-and-beneficiary-additions/articleshow/137019366.cms"
     },
     {
       "cat": "Business",
-      "title": "Bengal mine blast: All 10 accused arrested; mining firm director, GM held",
-      "summary": "Mining firm's director Alok Agarwal and general manager Soumen Chatterjee were the latest to be arrested in connection with the December 13 blast, the chief minister's office said",
+      "title": "OMCs incur ₹88,153 cr loss on petrol, diesel sales in April-November",
+      "summary": "4 trillion funding requirement in FY27, with higher borrowings expected to bridge the gap as capital expenditure and working capital needs rise.",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/india-news/bengal-mine-blast-all-10-accused-arrested-mining-firm-director-gm-held-126122400018_1.html"
+      "url": "https://www.business-standard.com/economy/news/omcs-incur-88-153-cr-loss-on-petrol-diesel-sales-in-april-november-126122401235_1.html"
     },
     {
       "cat": "Tech",
-      "title": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
-      "summary": "\"Models are now smarter than people in some important ways,\" Altman wrote in a post on X.",
+      "title": "Roblox to pay $75M to settle Texas child safety lawsuit",
+      "summary": "Under the terms of the settlement, Roblox must implement changes to protect children from sexual predators, inappropriate content, and other online harms.",
       "why": "",
       "src": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/"
+      "url": "https://techcrunch.com/2026/12/24/roblox-to-pay-75m-to-settle-texas-child-safety-lawsuit/"
     },
     {
       "cat": "Tech",
-      "title": "SpaceX says it deliberately slowed Starlink in Ukraine ‘to prevent misuse’",
-      "summary": "Without providing answers about whether it was Elon Musk, who tweeted that \"Truth is the first casualty in war,\" or Donald Trump who made the call to change how Starlink worked in Ukraine, SpaceX has provided some clarification about the October slowdown that limited connections to fast-moving devices, and how.",
+      "title": "Aqara’s feature-rich smart thermostat is 25 percent off for today only",
+      "summary": "If your heating bills are already climbing this winter, a smart thermostat is one way to potentially keep energy costs in check without sacrificing comfort. 99 ($40 off) at Amazon.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/news/1062395/spacex-starlink-ukraine-slowdown"
+      "url": "https://www.theverge.com/gadgets/1062381/aqara-thermostat-hub-w200-lego-plum-blossom-deal-sale"
     },
     {
       "cat": "Tech",
-      "title": "In Memoriam: Clint Eastwood",
-      "summary": "Ars pays tribute to the late, great actor/director with a dozen of our favorite Eastwood movies.",
+      "title": "A spacecraft looked back at Earth to see how to spot oceans on exoplanets",
+      "summary": "Watching Earth from spacecraft to understand what living planets look like.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/culture/2026/12/in-memoriam-clint-eastwood/"
+      "url": "https://arstechnica.com/science/2026/12/a-spacecraft-looked-back-at-earth-to-see-how-to-spot-oceans-on-exoplanets/"
     },
     {
       "cat": "Tech",
-      "title": "Tesla delivers its first Cybercab to a private customer",
-      "summary": "The delivery marks the company's first sale of its two-seater robotaxi that lacks a steering wheel or pedals to a private customer, despite an ongoing federal investigation into whether the vehicle meets safety standards.",
+      "title": "Popular to-do app Things now works with ChatGPT and Claude",
+      "summary": "Users can now ask their preferred AI assistant to create to-dos, organize projects, and manage their schedules in Things.",
       "why": "",
       "src": "TechCrunch",
-      "url": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/"
+      "url": "https://techcrunch.com/2026/12/24/popular-to-do-app-things-now-works-with-chatgpt-and-claude/"
     },
     {
       "cat": "Tech",
-      "title": "The Kobo Libra Colour is a great Kindle alternative that’s $30 off today",
-      "summary": "Whether you’re looking for something to keep you entertained on a long flight or you’re resolved to",
+      "title": "Meta employees knew AI answers might ‘drive traffic away from publishers’",
+      "summary": "An unredacted filing in the copyright lawsuit between Entrepreneur magazine and Meta directly quotes Meta employees discussing the risk their AI models posed to the websites they were being trained on.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/gadgets/1062176/kobo-libra-colour-e-reader-holiday-2026-deal-sale"
+      "url": "https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes"
     },
     {
       "cat": "Tech",
-      "title": "Facing congressional inquiries, SpaceX details its restrictions on Starlink in Ukraine",
-      "summary": "SpaceX says Air Force agreed with its restrictions on Ukrainian drone communications.",
+      "title": "The best tech of 2026 wasn't the stuff companies wanted me to buy",
+      "summary": "Cheap hardware, custom firmware, and the enduring joy of doing it yourself.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/space/2026/12/facing-congressional-inquiries-spacex-details-its-restrictions-on-starlink-in-ukraine/"
+      "url": "https://arstechnica.com/gadgets/2026/12/what-2026-taught-me-about-doing-more-with-less/"
     }
   ]
 }
