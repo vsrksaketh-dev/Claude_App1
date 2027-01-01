@@ -3,7 +3,7 @@ name: Build Android APK
 on:
   workflow_dispatch:
   push:
-    branches: [claude/zealous-cerf-fnwxob]
+    branches: [claude/zealous-cerf-fnwxob, overhaul/shell]
     paths:
       - 'index.html'
       - 'manifest.webmanifest'
@@ -36,13 +36,13 @@ jobs:
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 22
           cache: npm
 
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: 21
 
       - name: Install dependencies
         run: npm ci
@@ -112,6 +112,7 @@ jobs:
           path: daily-driver.apk
 
       - name: Publish to the latest release
+        if: github.ref_name == 'claude/zealous-cerf-fnwxob'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -120,3 +121,15 @@ jobs:
             --target "${{ github.sha }}" \
             --title "Daily Driver (build ${{ github.run_number }})" \
             --notes "Latest Android build. Download daily-driver.apk and install it. Updates install over the old version and keep your data."
+
+      # The overhaul branch never touches "latest": its test build goes to its own pre-release.
+      - name: Publish the overhaul test build
+        if: github.ref_name == 'overhaul/shell'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete overhaul-test --yes --cleanup-tag || true
+          gh release create overhaul-test daily-driver.apk --prerelease \
+            --target "${{ github.sha }}" \
+            --title "Overhaul test build ${{ github.run_number }}" \
+            --notes "Test build from the overhaul/shell branch. Not the daily app."
