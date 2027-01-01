@@ -2,6 +2,13 @@
 
 Newest first. One line per change, in plain words. The full detail is in `git log`.
 
+## 2 Jan 2027
+- **New look and structure ("Drift").** New type (Bricolage Grotesque and Figtree), new palette (lavender page, indigo, coral add button), no lines or dividers anywhere, big rounded tonal cards, spring motion. Five tabs: Today, Plan (Tasks and Calendar together), Notes, Learn, Life (habits). One round add button on every tab opens a plain-words capture sheet.
+- Today opens with a card for what is on now or next (with a live countdown) and three stat tiles.
+- Screens now update in place (Preact shell plus a DOM merge): scroll, typing and focus survive every redraw. Tab changes and a task opening its sheet use view transitions. One layer scale, keyboard aware; buttons at least 48 dp; haptic tick on complete.
+- Storage moved to IndexedDB (Dexie) with a localStorage safety copy; search uses MiniSearch; Capacitor 8.
+- Build step added (`scripts/build-www.mjs`); tests serve `www/`. Test fixes: fixed clock, timezone.
+
 ## 15 Nov 2026
 - Docs tidy: README, roadmap and mail rules now match the new automation; the private brief template and sender lists are gone from the repo.
 - **News without Claude.** A GitHub Action (`.github/workflows/news.yml`, script `scripts/news.mjs`) reads public RSS feeds at 6 am and 2 pm IST and writes `data/news.json`. Cards that have no "Why it matters" line now hide that line instead of showing an empty one.

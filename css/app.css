@@ -44,6 +44,11 @@
   --shadow: 0 12px 34px rgba(0, 0, 0, .55); --shadow-s: 0 1px 2px rgba(0, 0, 0, .4), 0 4px 14px rgba(0, 0, 0, .3);
   --scrim: rgba(0, 0, 0, .6); color-scheme: dark; }
 
+/* derived tokens, set once more at a higher weight so the older dark-mode block in styles.css cannot bring its lines back */
+:root:root { --surface: var(--c1); --raise: var(--c1); --solid: var(--c1); --hair: transparent; --line: transparent; --inset: var(--c2); --rim: 0 0 0 0 transparent;
+  --accent: var(--primary); --accent-ink: var(--on-primary); --accent-soft: var(--primary-c); --accent-tint: var(--primary-c); --on-bg: var(--primary); --on-ink: var(--bg);
+  --glass: var(--c1); --glass-strong: var(--c1); --blur: none; }
+
 /* ---- no lines anywhere: borders stay in the layout as space, but cannot be seen ---- */
 li, section, header, footer, ul, ol, div, form, details, summary, h1, h2, h3, p, table, tr, td, th, nav, hr, .card, .list > li, .tl-row, .sw-row { border-top-color: transparent; border-bottom-color: transparent; }
 hr { display: none; }
