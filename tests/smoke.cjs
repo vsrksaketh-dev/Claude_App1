@@ -3,9 +3,14 @@
 const { chromium } = require(process.argv[2]);
 const fs = require('fs'), path = require('path');
 const port = process.argv[3] || 8123;
+// A fixed clock (today at noon) so the test gives the same result at any hour, in any timezone.
+const NOW_MS = new Date().setHours(12, 0, 0, 0);
 const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if (!cond) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
+  const newCtx = b.newContext.bind(b), newPg = b.newPage.bind(b);
+  b.newContext = async o => { const c = await newCtx(o); await c.clock.setFixedTime(NOW_MS); return c; };
+  b.newPage = async o => { const g = await newPg(o); await g.clock.setFixedTime(NOW_MS); return g; };
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(`http://localhost:${port}/`); await p.waitForSelector('h1');
@@ -158,12 +163,12 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('no module switches any more', await p.locator('[data-act=module]').count() === 0);
   await p.click('[data-nav=routine]'); await p.fill('[data-form=habit] [name=name]', 'Workout'); await p.click('[data-form=habit] button.primary'); ok('habit added in Routine', /Workout/.test(await view()));
   await nav('home'); ok('and it shows on Home', /Workout/.test(await p.textContent('.habit-row')));
-  await p.click('[data-nav=settings]'); await p.fill('[data-form=profile] [name=company]', 'Deloitte'); await p.fill('[data-form=profile] [name=joining]', new Date(Date.now() + 40 * 864e5).toLocaleDateString('en-CA')); await p.click('[data-form=profile] button');
+  await p.click('[data-nav=settings]'); await p.fill('[data-form=profile] [name=company]', 'Deloitte'); await p.fill('[data-form=profile] [name=joining]', new Date(NOW_MS + 40 * 864e5).toLocaleDateString('en-CA')); await p.click('[data-form=profile] button');
   await nav('home'); ok('a start date adds a countdown under the date', /40\s*days to Deloitte/.test(await p.textContent('.today-head')));
 
   // Reminders: settings form saves, and the built list has the daily pair plus deadline items
   await nav('tasks');
-  const tomorrow = new Date(Date.now() + 36 * 36e5).toISOString().slice(0, 10);
+  const tomorrow = new Date(NOW_MS + 36 * 36e5).toISOString().slice(0, 10);
   await p.fill('[data-form=task] [name=title]', 'Marketing exam'); await p.selectOption('[data-form=task] [name=when]', '1'); await p.click('[data-form=task] button.primary');
   await nav('home'); await p.click('[data-nav=settings]');
   await p.check('[data-form=reminders] [name=on]'); await p.click('[data-form=reminders] button.primary');
@@ -180,12 +185,12 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   const tmp = path.join(__dirname, '.tmp'); fs.mkdirSync(tmp, { recursive: true });
   const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = title => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Test cal',
-    'BEGIN:VEVENT', 'UID:t1', 'DTSTART:' + stamp(Date.now() + 3 * 36e5), 'DTEND:' + stamp(Date.now() + 4 * 36e5), 'SUMMARY:' + title, 'LOCATION:Room 7', 'END:VEVENT',
-    'BEGIN:VEVENT', 'UID:a1', 'DTSTART:' + stamp(Date.now() + 2 * 36e5), 'DTEND:' + stamp(Date.now() + 3 * 36e5), 'SUMMARY:Due: Form submission', 'END:VEVENT',
-    'BEGIN:VEVENT', 'UID:a2', 'DTSTART:' + stamp(Date.now() - 40 * 6e4), 'DTEND:' + stamp(Date.now() + 36e5), 'SUMMARY:Due: Already late', 'END:VEVENT',
-    'BEGIN:VEVENT', 'UID:m1', 'DTSTART;VALUE=DATE:' + new Date().toLocaleDateString('en-CA').replace(/-/g, ''), 'SUMMARY:Mail: Placement notice', 'DESCRIPTION:Shortlist is out. Check the Superset portal. Added from email.', 'END:VEVENT',
-    'BEGIN:VEVENT', 'UID:t3', 'DTSTART:' + stamp(Date.now() + 5 * 36e5), 'DTEND:' + stamp(Date.now() + 6 * 36e5), 'SUMMARY:Friend class', 'DESCRIPTION:Not mine - friend', 'END:VEVENT',
-    'BEGIN:VEVENT', 'UID:t2', 'DTSTART;VALUE=DATE:' + new Date().toLocaleDateString('en-CA').replace(/-/g, ''), 'SUMMARY:Fest day', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+    'BEGIN:VEVENT', 'UID:t1', 'DTSTART:' + stamp(NOW_MS + 3 * 36e5), 'DTEND:' + stamp(NOW_MS + 4 * 36e5), 'SUMMARY:' + title, 'LOCATION:Room 7', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:a1', 'DTSTART:' + stamp(NOW_MS + 2 * 36e5), 'DTEND:' + stamp(NOW_MS + 3 * 36e5), 'SUMMARY:Due: Form submission', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:a2', 'DTSTART:' + stamp(NOW_MS - 40 * 6e4), 'DTEND:' + stamp(NOW_MS + 36e5), 'SUMMARY:Due: Already late', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:m1', 'DTSTART;VALUE=DATE:' + new Date(NOW_MS).toLocaleDateString('en-CA').replace(/-/g, ''), 'SUMMARY:Mail: Placement notice', 'DESCRIPTION:Shortlist is out. Check the Superset portal. Added from email.', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:t3', 'DTSTART:' + stamp(NOW_MS + 5 * 36e5), 'DTEND:' + stamp(NOW_MS + 6 * 36e5), 'SUMMARY:Friend class', 'DESCRIPTION:Not mine - friend', 'END:VEVENT',
+    'BEGIN:VEVENT', 'UID:t2', 'DTSTART;VALUE=DATE:' + new Date(NOW_MS).toLocaleDateString('en-CA').replace(/-/g, ''), 'SUMMARY:Fest day', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   fs.writeFileSync(path.join(tmp, 'cal.ics'), ics('Calendar sync works'));
   await nav('home'); await p.click('[data-nav=settings]');
   await p.fill('[data-form=calAdd] [name=name]', 'Test cal'); await p.fill('[data-form=calAdd] [name=url]', `http://localhost:${port}/tests/.tmp/cal.ics`); await p.click('[data-form=calAdd] button.primary');
@@ -226,12 +231,12 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.click('#cal-day summary'); await p.fill('#cal-day [name=title]', 'Mock interview'); await p.fill('#cal-day [name=time]', '14:00'); await p.click('#cal-day button.primary');
   ok('an event added from the calendar shows on that day', /Mock interview/.test(await p.textContent('#cal-day')) && await p.locator('.cal-cell.today .cal-dots i').count() >= 2);
   await nav('home'); ok('and on Home', /Mock interview/.test(await view())); await nav('calendar');
-  const tmr = new Date(Date.now() + 864e5).toLocaleDateString('en-CA');
+  const tmr = new Date(NOW_MS + 864e5).toLocaleDateString('en-CA');
   await p.click(`[data-act=calPick][data-d="${tmr}"]`);
   ok('a task due that day appears on it', /Marketing exam/.test(await p.textContent('#cal-day')));
   await p.click('#cal-day li:has-text("Marketing exam") [data-act=taskDone]');
   ok('ticking it in the calendar completes the task', await p.locator('#cal-day li.done:has-text("Marketing exam")').count() === 1);
-  await p.click('[data-act=calNext]'); ok('next moves the month on', !(await p.textContent('.cal-nav')).includes(new Date().toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })));
+  await p.click('[data-act=calNext]'); ok('next moves the month on', !(await p.textContent('.cal-nav')).includes(new Date(NOW_MS).toLocaleDateString('en-IN', { month: 'long', year: 'numeric' })));
   await p.click('[data-act=calToday]'); ok('Today jumps back', await p.locator('.cal-cell.today.sel').count() === 1);
   await nav('home'); await p.click('[data-nav=settings]');
   await p.click('[data-act=calRemove]'); await nav('home');
@@ -374,7 +379,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   const mig = await o.evaluate(async () => { const c = await import('/js/core.js'); return { pages: c.S.pages.map(x => [x.title, x.pinned, x.bookId && c.S.books.find(b => b.id === x.bookId)?.name, x.blocks.map(b => b.x).join('|')]), notes: c.S.notes.length }; });
   ok('old notes migrate into pages without losing text', mig.notes === 0 && mig.pages.length === 2 && mig.pages[0][0] === 'Kroll idea' && mig.pages[0][1] === true && mig.pages[0][3] === 'second line' && mig.pages[1][0] === 'Rates' && mig.pages[1][2] === 'Talking points' && /What happened: cut\|My view:/.test(mig.pages[1][3]));
   // Android shell simulation: the app must use window.Capacitor.Plugins (no registerPlugin) for HTTP, share and notifications
-  const fakeIcs = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:n1', 'DTSTART:' + stamp(Date.now() + 3 * 36e5), 'DTEND:' + stamp(Date.now() + 4 * 36e5), 'SUMMARY:Native bridge event', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
+  const fakeIcs = ['BEGIN:VCALENDAR', 'BEGIN:VEVENT', 'UID:n1', 'DTSTART:' + stamp(NOW_MS + 3 * 36e5), 'DTEND:' + stamp(NOW_MS + 4 * 36e5), 'SUMMARY:Native bridge event', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   const nctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await nctx.addInitScript(ics => {
     window.__shared = []; window.__scheduled = [];
@@ -432,8 +437,8 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await n.waitForTimeout(2000);
   ok('every save is mirrored to the phone file', await n.evaluate(() => { const j = window.__fs && window.__fs['DATA/state.json']; return !!j && JSON.parse(j).v === 2; }));
   const fctx = await b.newContext({ viewport: { width: 390, height: 844 } });
-  await fctx.addInitScript(() => {
-    const st = { v: 2, meta: { savedAt: Date.now() + 864e5 }, tasks: [{ id: 'pf', title: 'From the phone file', due: '', important: false, done: false, kind: 'Task' }] };
+  await fctx.addInitScript(savedAt => {
+    const st = { v: 2, meta: { savedAt }, tasks: [{ id: 'pf', title: 'From the phone file', due: '', important: false, done: false, kind: 'Task' }] };
     window.__fs = { 'DATA/state.json': JSON.stringify(st) };
     window.Capacitor = { isNativePlatform: () => true, Plugins: {
       Filesystem: { writeFile: async o => { window.__fs[o.directory + '/' + o.path] = o.data; return { uri: 'x' }; }, readFile: async o => { const d = window.__fs[o.directory + '/' + o.path]; if (d === undefined) throw new Error('missing'); return { data: d }; }, mkdir: async () => {}, readdir: async () => ({ files: [] }), deleteFile: async () => {} },
@@ -441,7 +446,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
       WidgetBridge: { update: async () => {}, take: async () => ({ ops: '[]', target: '' }) },
       LocalNotifications: { checkPermissions: async () => ({ display: 'granted' }), requestPermissions: async () => ({ display: 'granted' }), getPending: async () => ({ notifications: [] }), cancel: async () => {}, schedule: async () => {}, registerActionTypes: async () => {}, addListener: () => ({ remove() {} }) },
     } };
-  });
+  }, NOW_MS + 864e5);
   const fp = await fctx.newPage(); await fp.goto(`http://localhost:${port}/`); await fp.waitForSelector('h1');
   ok('a newer copy in the phone file is loaded when the web storage is empty or older', /From the phone file/.test(await fp.textContent('#view')));
   await fctx.close();
