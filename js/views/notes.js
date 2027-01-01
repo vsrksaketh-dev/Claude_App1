@@ -60,7 +60,7 @@ function listView() {
   const tools = pages.length > 1 ? `<div class="notes-tools"><label class="nsearch">${icon('search', 17)}<input type="search" data-bind="noteSearch" value="${esc(nb.q)}" placeholder="Search notes" aria-label="Search notes"></label>
     <button class="ghost nsort" data-act="noteSort" aria-label="Sort: ${SORT_L[nb.sort] || 'Recent'}. Tap to change">${icon('sort', 17)}<span>${SORT_L[nb.sort] || 'Recent'}</span></button></div>` : '';
   const sub = pages.length ? `${pages.length} page${pages.length === 1 ? '' : 's'}${S.books.length ? ` · ${S.books.length} book${S.books.length === 1 ? '' : 's'}` : ''}` : 'Your second brain';
-  return `${head('Notes', sub, `<button class="newpage" data-act="pageNew">${icon('plus', 17)}<span>New page</span></button>`)}
+  return `${head('Notes', sub, `<button class="newpage" data-act="pageNew" aria-label="New page">${icon('plus', 22)}</button>`)}
   <form data-form="jot" data-keep class="capture"><input name="text" placeholder="Jot something down" aria-label="Quick note" required><button class="primary">Save</button></form>
   ${bookBar}${newBook}${manage}${tools}
   ${all.length ? `${pinned.length ? `<section class="card"><h2>Pinned</h2><ul class="list pages">${pinned.map(pageRow).join('')}</ul></section>` : ''}

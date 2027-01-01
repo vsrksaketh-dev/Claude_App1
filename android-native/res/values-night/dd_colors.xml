@@ -1,20 +1,20 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- Night (dark): the app's near-black page with soft raised rows and a light dusty-blue accent. -->
-    <color name="dd_bg">#F7121418</color>
+    <!-- Night (dark): the app's deep violet-black page with a light lavender accent. -->
+    <color name="dd_bg">#F7110F19</color>
     <color name="dd_wash1">#00000000</color>
     <color name="dd_wash2">#00000000</color>
     <color name="dd_inner">#00FFFFFF</color>
-    <color name="dd_inset">#FF1D2026</color>
-    <color name="dd_hair">#14FFFFFF</color>
+    <color name="dd_inset">#FF262236</color>
+    <color name="dd_hair">#00000000</color>
     <color name="dd_rim">#1FFFFFFF</color>
-    <color name="dd_text">#ECEDEF</color>
-    <color name="dd_muted">#9095A0</color>
-    <color name="dd_accent">#8FA9D6</color>
-    <color name="dd_tint">#FF232B38</color>
-    <color name="dd_warn">#F0B35E</color>
-    <color name="dd_warn_tint">#FF3A2F1C</color>
-    <color name="dd_bad">#F07C70</color>
-    <color name="dd_bad_tint">#FF3B2422</color>
-    <color name="dd_on_accent">#0E1013</color>
+    <color name="dd_text">#EEEBF7</color>
+    <color name="dd_muted">#A9A5BE</color>
+    <color name="dd_accent">#B9B0FF</color>
+    <color name="dd_tint">#FF3A3290</color>
+    <color name="dd_warn">#FFC36B</color>
+    <color name="dd_warn_tint">#FF4A3410</color>
+    <color name="dd_bad">#FF8E82</color>
+    <color name="dd_bad_tint">#FF4F1F1B</color>
+    <color name="dd_on_accent">#1C1466</color>
 </resources>

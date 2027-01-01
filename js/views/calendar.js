@@ -130,11 +130,12 @@ function render() {
   const syncedAt = lastSync();
   const body = m === 'month' ? monthView() : m === 'week' ? weekView() : m === 'day' ? dayView() : agendaView();
   const errs = getSources().filter(s => s.error).map(s => `<p class="chip warn" style="display:block;margin-top:8px">${esc(s.name)}: ${esc(s.error)}</p>`).join('');
-  return `${head('Calendar', 'Everything dated, in one place.', '<button class="pill" data-nav="academics">Classes</button><button class="pill" data-act="calToday">Today</button>')}${planSwitch()}
+  return `${head('Calendar', 'Everything dated, in one place.')}<div class="switchrow">${planSwitch()}<span class="grow"></span><button class="tonal" data-act="calToday">Today</button></div>
   <div class="seg pills" role="tablist">${MODES.map(([id, l]) => `<button role="tab" aria-selected="${m === id}" class="${m === id ? 'on' : ''}" data-act="calMode" data-id="${id}">${l}</button>`).join('')}</div>
   <div class="row between cal-nav"><button class="pill" data-act="calPrev" aria-label="Previous">‹</button><span class="title">${esc(title())}</span><button class="pill" data-act="calNext" aria-label="Next">›</button></div>
   ${body}
   ${m === 'month' || m === 'week' ? dayCard(sel()) : m === 'day' ? `<section class="card"><h2>${esc(longDay(anchor()))}</h2>${itemList(agendaOn(anchor()))}${addForm(anchor())}</section>` : ''}
+  <section class="card"><button class="row-btn" data-nav="academics"><span>Classes and exams</span>${icon('chevron', 18)}</button></section>
   <p class="muted">${hasCalendars() ? `Google Calendar synced${syncedAt ? ' ' + Math.max(1, Math.round((Date.now() - syncedAt) / 6e4)) + ' min ago' : ''}. <button class="ghost" data-act="calSync">Sync now</button>` : 'Connect Google Calendar in Settings to see its events here.'}</p>${errs}`;
 }
 

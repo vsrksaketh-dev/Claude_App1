@@ -23,10 +23,9 @@ export function taskRow(t, opts = {}) {
   if (t.kind && t.kind !== 'Task') meta.push(`<span>${esc(t.kind)}</span>`);
   return `<li class="sw" data-swipe-done="taskDone" data-id="${esc(t.id)}" data-menu="task:${esc(t.id)}" data-flip="t:${esc(t.id)}">
     <div class="sw-under"><span class="sw-done">${icon('check', 18)} Done</span><span class="sw-right"><button class="sn" data-act="taskSnooze" data-id="${esc(t.id)}" data-s="tom">${icon('snooze', 19)}Tomorrow</button><button class="dl" data-act="delTask" data-id="${esc(t.id)}">${icon('trash', 19)}Delete</button></span></div>
-    <div class="sw-row">${check('taskDone', t.id, false)}<div class="grow"><span class="title" data-act="taskEditOpen" data-id="${esc(t.id)}">${esc(t.title)}</span>
+    <div class="sw-row">${check('taskDone', t.id, false)}<div class="grow" data-act="taskEditOpen" data-id="${esc(t.id)}"><span class="title">${esc(t.title)}</span>
       ${meta.length || t.note ? `<div class="tmeta">${meta.join('')}${t.note ? `<span class="tnote">${esc(t.note)}</span>` : ''}</div>` : ''}</div>
-      ${linkBtns(extractLinks(t.link || ''))}${t.important ? `<span class="pflag" title="Priority">${icon('flag', 16)}</span>` : ''}
-      <button class="ghost edit-btn" data-act="taskEditOpen" data-id="${esc(t.id)}" aria-label="Edit">${icon('edit', 17)}</button></div></li>`;
+      ${linkBtns(extractLinks(t.link || ''))}${t.important ? `<span class="pflag" title="Priority">${icon('flag', 16)}</span>` : ''}</div></li>`;
 }
 export const doneRow = t => `<li class="done" data-flip="t:${esc(t.id)}"><div class="sw-row">${check('taskUndo', t.id, true)}<div class="grow"><span class="title">${esc(t.title)}</span></div><button class="ghost danger x" data-act="delTask" data-id="${esc(t.id)}" aria-label="Remove">${icon('close', 16)}</button></div></li>`;
 

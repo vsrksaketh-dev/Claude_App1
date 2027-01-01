@@ -1,6 +1,7 @@
 // Search: one box over everything in the app: tasks (open and done), notes, habits, events from 30 days ago to 90 days ahead,
 // today's news and saved stories, and the casebook. Not a tab; opened from the Search button at the top of every screen.
 // Results redraw as you type without redrawing the page, so the keyboard stays up.
+import MiniSearch from 'minisearch';
 import { S, ui, app, register, go } from '../core.js';
 import { today, addDays, esc, fmtDay } from '../util.js';
 import { head, chip, empty } from '../ui.js';
@@ -9,35 +10,43 @@ import { pageText, pageTitle, bookName } from '../notes.js';
 import { CASES, PRACTICE, TOOLKIT } from '../casebook.js';
 
 const sr = ui.sr = { q: '' };
-const hit = (text, q) => String(text || '').toLowerCase().includes(q);
-const snip = (text, q) => { const t = String(text || '').replace(/\s+/g, ' '), i = t.toLowerCase().indexOf(q); if (i < 0) return t.slice(0, 90); const a = Math.max(0, i - 30); return (a ? '…' : '') + t.slice(a, a + 100) + (a + 100 < t.length ? '…' : ''); };
 const item = (title, sub, attrs, tag) => `<li><button class="sr-item" ${attrs}><span class="title">${esc(title)}</span>${sub ? `<span class="muted">${esc(sub)}</span>` : ''}</button>${tag ? chip(esc(tag), 'plain') : ''}</li>`;
 
-export function results(qRaw) {
-  const q = qRaw.trim().toLowerCase();
-  if (q.length < 2) return `<p class="muted">Type at least two letters. Searches tasks, notes, habits, your calendar, news and the casebook.</p>`;
-  const groups = [];
-  const tasks = S.tasks.filter(t => hit(t.title, q) || hit(t.note, q) || (t.subs || []).some(s => hit(s.x, q)));
-  if (tasks.length) groups.push(['Tasks', tasks.slice(0, 12).map(t => item(t.title, [t.done ? 'done' : t.due ? 'due ' + fmtDay(t.due) : 'no date', t.note ? snip(t.note, q) : ''].filter(Boolean).join(' · '), `data-act="srTask" data-id="${esc(t.id)}"`, t.done ? 'Done' : ''))]);
-  const pages = S.pages.filter(p => !p.trashed && hit(pageText(p), q));
-  if (pages.length) groups.push(['Notes', pages.slice(0, 12).map(p => item(pageTitle(p), snip(pageText(p), q), `data-act="srPage" data-id="${esc(p.id)}"`, bookName(p.bookId)))]);
-  const habits = S.habits.filter(h => !h.archived && hit(h.name, q));
-  if (habits.length) groups.push(['Habits', habits.map(h => item(h.name, '', 'data-nav="routine"', ''))]);
-  const evs = [];
-  for (let i = -30; i <= 90 && evs.length < 15; i++) {
+// The index is built once when Search opens (and again on the next open), so typing only queries it. MiniSearch gives word
+// starts ("plac" finds "placement"), small typos and ranking by where the words sit (titles count most).
+let idx = null;
+function buildIndex() {
+  const docs = []; let n = 0;
+  const add = (group, title, text, html) => docs.push({ id: ++n, group, title: String(title || ''), text: String(text || ''), html });
+  const short = t => { const x = String(t || '').replace(/\s+/g, ' '); return x.length > 100 ? x.slice(0, 100) + '…' : x; };
+  S.tasks.forEach(t => add('Tasks', t.title, [t.note, ...(t.subs || []).map(x => x.x)].filter(Boolean).join(' '), item(t.title, [t.done ? 'done' : t.due ? 'due ' + fmtDay(t.due) : 'no date', short(t.note)].filter(Boolean).join(' · '), `data-act="srTask" data-id="${esc(t.id)}"`, t.done ? 'Done' : '')));
+  S.pages.filter(p => !p.trashed).forEach(p => add('Notes', pageTitle(p), pageText(p), item(pageTitle(p), short(pageText(p)), `data-act="srPage" data-id="${esc(p.id)}"`, bookName(p.bookId))));
+  S.habits.filter(h => !h.archived).forEach(h => add('Habits', h.name, '', item(h.name, '', 'data-nav="routine"', '')));
+  for (let i = -30; i <= 90; i++) {
     const k = addDays(today(), i);
-    agendaOn(k).filter(e => e.kind !== 'task' && (hit(e.title, q) || hit(e.where, q) || hit(e.desc, q))).forEach(e => evs.push([k, e]));
+    agendaOn(k).filter(e => e.kind !== 'task').forEach(e => add('Calendar', e.title, [e.where, e.desc].filter(Boolean).join(' '), item(e.title, `${fmtDay(k)}${e.allDay ? '' : ' · ' + new Date(e.start).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}${e.where ? ' · ' + e.where : ''}`, `data-go="calendar:day:${k}"`, k < today() ? 'Past' : '')));
   }
-  if (evs.length) groups.push(['Calendar', evs.slice(0, 15).map(([k, e]) => item(e.title, `${fmtDay(k)}${e.allDay ? '' : ' · ' + new Date(e.start).toLocaleTimeString('en-IN', { hour: 'numeric', minute: '2-digit' })}${e.where ? ' · ' + e.where : ''}`, `data-go="calendar:day:${k}"`, k < today() ? 'Past' : ''))]);
-  const news = [...(app.news.items || []), ...S.saved.filter(x => !(app.news.items || []).some(n => n.title === x.title))].filter(n => hit(n.title, q) || hit(n.summary, q));
-  if (news.length) groups.push(['News', news.slice(0, 10).map(n => /^https?:/.test(n.url || '') ? `<li><a class="sr-item" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer"><span class="title">${esc(n.title)}</span><span class="muted">${esc(n.src || '')}</span></a>${chip(esc(n.cat), 'plain')}</li>` : item(n.title, n.src, 'data-go="learn:news"', n.cat))]);
-  const lib = [...CASES.map(c => [c.title, c.theme, c.title + ' ' + c.situation + ' ' + c.lesson]), ...TOOLKIT.map(f => [f.name, f.area, f.name + ' ' + f.summary]), ...PRACTICE.map(p => [p.q, 'Practice', p.q])].filter(x => hit(x[2], q));
-  if (lib.length) groups.push(['Casebook', lib.slice(0, 10).map(([t, tag]) => item(t, '', 'data-go="learn:cases"', tag))]);
-  if (!groups.length) return empty(`Nothing matches "${esc(qRaw.trim())}".`);
+  [...(app.news.items || []), ...S.saved.filter(x => !(app.news.items || []).some(n2 => n2.title === x.title))].forEach(x => add('News', x.title, x.summary, /^https?:/.test(x.url || '') ? `<li><a class="sr-item" href="${esc(x.url)}" target="_blank" rel="noopener noreferrer"><span class="title">${esc(x.title)}</span><span class="muted">${esc(x.src || '')}</span></a>${chip(esc(x.cat), 'plain')}</li>` : item(x.title, x.src || '', 'data-go="learn:news"', x.cat)));
+  CASES.forEach(c => add('Casebook', c.title, c.situation + ' ' + c.lesson, item(c.title, '', 'data-go="learn:cases"', c.theme)));
+  TOOLKIT.forEach(f => add('Casebook', f.name, f.summary, item(f.name, '', 'data-go="learn:cases"', f.area)));
+  PRACTICE.forEach(q => add('Casebook', q.q, '', item(q.q, '', 'data-go="learn:cases"', 'Practice')));
+  idx = new MiniSearch({ fields: ['title', 'text'], storeFields: ['group', 'html'], searchOptions: { prefix: true, fuzzy: term => (term.length > 4 ? 0.2 : false), combineWith: 'AND', boost: { title: 3 } } });
+  idx.addAll(docs);
+}
+const LIMIT = { Tasks: 12, Notes: 12, Habits: 20, Calendar: 15, News: 10, Casebook: 10 };
+
+export function results(qRaw) {
+  const q = qRaw.trim();
+  if (q.length < 2) return `<p class="muted">Type at least two letters. Searches tasks, notes, habits, your calendar, news and the casebook.</p>`;
+  if (!idx) buildIndex();
+  const found = idx.search(q), groups = [];
+  Object.keys(LIMIT).forEach(g => { const rows = found.filter(r => r.group === g).slice(0, LIMIT[g]).map(r => r.html); if (rows.length) groups.push([g, rows]); });
+  if (!groups.length) return empty(`Nothing matches "${esc(q)}".`);
   return groups.map(([name, rows]) => `<section class="card"><h3 class="group-h" style="margin-top:0">${name} ${chip(String(rows.length), 'plain')}</h3><ul class="list sr-list">${rows.join('')}</ul></section>`).join('');
 }
 
 function render() {
+  if (!document.querySelector('#sres')) idx = null;   // opening Search: index what is there now
   return `${head('Search', 'Everything in one place', '<button class="pill" data-act="srBack">Done</button>')}
   <input class="search big" type="search" data-bind="srq" value="${esc(sr.q)}" placeholder="Search tasks, notes, calendar, news" aria-label="Search everything" autofocus>
   <div id="sres">${results(sr.q)}</div>`;

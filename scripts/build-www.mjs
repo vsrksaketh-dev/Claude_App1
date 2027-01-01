@@ -25,4 +25,8 @@ for (const f of walk('js')) {
   code = code.replace(/(from\s*|import\s*)(['"])(\.{1,2}\/[^'"]+)\.jsx\2/g, '$1$2$3.js$2');   // modules are imported as .jsx in source, .js when built
   writeFileSync(out, code);
 }
+// The service worker's cache list is every file in www/, so it can never go stale when files are added.
+const files = walk('www').map(f => f.replace(/^www\//, '')).filter(f => f !== 'sw.js' && !f.startsWith('.tmp'));
+const sw = readFileSync('www/sw.js', 'utf8').replace('self.__ASSETS__', JSON.stringify(['./', ...files]));
+writeFileSync('www/sw.js', sw);
 console.log('www/ ready');

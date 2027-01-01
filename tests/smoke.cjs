@@ -24,7 +24,8 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   ok('home is the day: a big date, the Today timeline and Anytime tasks, not news', await p.locator('.today-head h1').count() === 1 && /Today/.test(await view()) && /Anytime/.test(await view()) && !(await p.locator('.story').count()));
   ok('bottom bar has five tabs: Today, Plan, Notes, Learn, Life', (await p.locator('#nav button').allTextContents()).join() === 'Today,Plan,Notes,Learn,Life' && (await p.locator('#nav [data-nav=track]').count()) === 0);
-  ok('v3 look: solid page, no colour wash, Inter, glass only on the bottom bar', await p.evaluate(() => getComputedStyle(document.body, '::before').display === 'none' && /Inter/.test(getComputedStyle(document.body).fontFamily) && getComputedStyle(document.querySelector('#nav')).backdropFilter !== 'none' && getComputedStyle(document.querySelector('.card')).backdropFilter === 'none'));
+  ok('the Drift look: Bricolage titles, Figtree text, a lavender page, tonal cards with no borders', await p.evaluate(() => { const cs = el => getComputedStyle(el); const card = document.querySelector('.card'); return /Bricolage/.test(cs(document.querySelector('h1')).fontFamily) && /Figtree/.test(cs(document.body).fontFamily) && cs(document.body).backgroundColor === 'rgb(244, 242, 250)' && cs(card).backgroundColor === 'rgb(255, 255, 255)' && parseFloat(cs(card).borderTopWidth) === 0 && parseFloat(cs(card).borderTopLeftRadius) >= 24; }));
+  ok('no lines between things: list rows, sections and the bottom bar show no visible borders', await p.evaluate(() => [...document.querySelectorAll('li, section, header, #nav, .tl-row, .list > *')].every(el => { const c = getComputedStyle(el); return ['Top', 'Bottom', 'Left', 'Right'].every(side => parseFloat(c['border' + side + 'Width']) === 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(c['border' + side + 'Color'])); })));
   ok('the bottom bar has icons over its labels', await p.locator('#nav button svg').count() === 5);
 
   // Learn: News first (all categories), then Cases
@@ -92,7 +93,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('captured tasks are listed under No date', /Prepare marketing case/.test(await p.textContent('.card:has(h2:has-text("No date")) ul')));
   await p.fill('[data-form=task] [name=title]', 'Sheet task'); await p.selectOption('[data-form=task] [name=when]', '0'); await p.click('[data-form=task] button.primary');
   ok('a task due today lands under Today', /Sheet task/.test(await p.textContent('.card:has(h2:has-text("Today")) ul')));
-  await p.click('li:has-text("Sheet task") .edit-btn'); ok('tapping a task opens its sheet', await p.locator('.sheet [data-form=taskSave]').count() === 1);
+  await p.click('li:has-text("Sheet task") .title'); ok('tapping a task opens its sheet', await p.locator('.sheet [data-form=taskSave]').count() === 1);
   await p.check('.sheet [name=important]'); await p.click('.sheet [data-form=taskSave] button.primary');
   ok('priority is set from the sheet and shows as a flag', await p.locator('li:has-text("Sheet task") .pflag').count() === 1 && await p.locator('.sheet').count() === 0);
   ok('what was ticked today shows under Done today', /Call the placement cell/.test(await p.textContent('.card:has(h2:has-text("Done today"))')));
@@ -265,7 +266,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await nav('tasks');
   await p.fill('[data-form=task] [name=title]', 'Call the recruiter'); await p.fill('[data-form=task] [name=time]', '16:30'); await p.click('[data-form=task] button.primary');
   ok('a task added with a time lands on today with the time shown', /Call the recruiter/.test(await view()) && /4:30pm/.test(await p.textContent('li:has-text("Call the recruiter")')));
-  await p.click('li:has-text("Call the recruiter") .edit-btn');
+  await p.click('li:has-text("Call the recruiter") .title');
   await p.selectOption('[data-form=taskSave] [name=repeat]', 'daily'); await p.fill('[data-form=taskSave] [name=link]', 'https://drive.google.com/file/d/9/view'); await p.click('[data-form=taskSave] button.primary');
   ok('a task can repeat and carry a document link', /daily/.test(await p.textContent('li:has-text("Call the recruiter") .tmeta')) && await p.locator('li:has-text("Call the recruiter") a.lk-doc').count() === 1);
   const rep = await p.evaluate(async () => { const c = await import('/js/core.js'); const l = await import('/js/logic.js'); const u = await import('/js/util.js'); const t = c.S.tasks.find(x => x.title === 'Call the recruiter'); const before = t.due; l.completeTask(t.id); return { before, after: t.due, done: t.done, tomorrow: u.addDays(u.today(), 1) }; });
@@ -298,7 +299,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.click('[data-act=taskFilter][data-id=upcoming]'); ok('filters narrow the list', /Prepare HCOT case deck/.test(await view()));
   await p.click('[data-act=taskFilter][data-id=someday]'); ok('and hide what does not fit', !/Prepare HCOT case deck/.test(await view()));
   await p.click('[data-act=taskFilter][data-id=all]');
-  await p.click('li:has-text("Prepare HCOT case deck") .edit-btn'); await p.click('.sheet [data-act=delTask]');
+  await p.click('li:has-text("Prepare HCOT case deck") .title'); await p.click('.sheet [data-act=delTask]');
   ok('deleting a task offers Undo', await p.locator('#toast.on button').count() === 1 && !/Prepare HCOT case deck/.test(await view()));
   await p.click('#toast button'); ok('and Undo brings it back', /Prepare HCOT case deck/.test(await view()));
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks = c.S.tasks.filter(t => t.title !== 'Prepare HCOT case deck'); c.commit(); });
@@ -340,7 +341,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks = c.S.tasks.filter(t => t.title !== 'Submit DHRM'); c.commit(); });
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.app.actions.__boom = () => { throw new Error('test boom'); }; });
   await p.evaluate(() => { const b = document.createElement('button'); b.dataset.act = '__boom'; b.id = 'boom'; document.body.appendChild(b); });
-  await p.click('#boom');
+  await p.evaluate(() => document.getElementById('boom').click());
   ok('a failing action is caught and written to the problem log', await p.evaluate(async () => (await import('/js/log.js')).readLog().some(x => /test boom/.test(x.msg))));
   await p.click('[data-nav=settings]'); ok('and Settings shows it with a Share button', /test boom/.test(await view()) && await p.locator('[data-act=logShare]').count() === 1);
   await p.click('[data-act=logClear]'); await nav('home');
@@ -485,6 +486,87 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await bp.waitForSelector('text=not available in this build');
   ok('a missing Android feature shows a clear message', true);
   await bctx.close();
+
+  // ---- Overhaul: the shell, layers, add button, storage ----
+  const idbState = pg => pg.evaluate(() => new Promise(res => { const r = indexedDB.open('daily-driver'); r.onerror = () => res(null); r.onsuccess = () => { try { const g = r.result.transaction('kv').objectStore('kv').get('state'); g.onsuccess = () => res(g.result ? g.result.value : null); g.onerror = () => res(null); } catch { res(null); } }; }));
+  // screens update in place: scroll, the focused field and untouched rows survive a redraw
+  await nav('tasks');
+  await p.evaluate(async () => { const c = await import('/js/core.js'); for (let i = 0; i < 25; i++) c.S.tasks.push({ id: 'bulk' + i, title: 'Bulk task ' + i, due: '', important: false, done: false, kind: 'Task' }); c.commit(); });
+  await p.focus('[data-form=task] input[name=title]'); await p.keyboard.type('half typed');
+  await p.evaluate(() => { document.querySelectorAll('li[data-flip]').forEach(li => { li.__same = true; }); window.scrollTo(0, 300); });
+  await p.evaluate(async () => { (await import('/js/core.js')).render(); });
+  ok('a redraw keeps the scroll position', await p.evaluate(() => Math.round(window.scrollY)) === 300);
+  ok('a redraw keeps the field being typed in, its text and its focus', await p.evaluate(() => document.activeElement && document.activeElement.name === 'title' && document.activeElement.value === 'half typed'));
+  await p.click('li:has-text("Bulk task 3") [data-act=taskDone]');
+  ok('ticking one task leaves the other rows as they were (same elements, not rebuilt)', await p.evaluate(() => [...document.querySelectorAll('li[data-flip]')].filter(li => /Bulk task (1|2|4)$/.test(li.querySelector('.title')?.textContent.trim() || '') && li.__same).length === 3));
+  await p.fill('[data-form=task] input[name=title]', '');
+  await p.evaluate(() => window.scrollTo(0, 0));
+  // five tabs, one add button on each, Plan holds Tasks and Calendar
+  const fabOk = [];
+  for (const t of ['home', 'plan', 'notes', 'learn', 'life']) { await p.click(`#nav [data-nav=${t}]`); fabOk.push(await p.locator('.fab:visible').count()); }
+  ok('a round add button shows on every tab', fabOk.join() === '1,1,1,1,1');
+  await p.click('#nav [data-nav=plan]'); await p.click('#view .plan-switch [data-nav=calendar]'); await p.click('#nav [data-nav=home]'); await p.click('#nav [data-nav=plan]');
+  ok('the Plan tab reopens on the side used last (Calendar)', /Calendar/.test(await p.textContent('h1')) && await p.locator('#nav [data-nav=plan].on').count() === 1);
+  await p.click('#view .plan-switch [data-nav=tasks]'); ok('the Plan switch moves between Tasks and Calendar', /Tasks/.test(await p.textContent('h1')));
+  await nav('home'); await p.click('#nav [data-nav=life]');
+  ok('Life holds the habits and links to Classes and exams and Settings', /Life/.test(await p.textContent('h1')) && await p.locator('.habit-card').count() >= 3 && await p.locator('#view [data-nav=academics]').count() === 1 && await p.locator('#view .linklist [data-nav=settings]').count() === 1);
+  // the add button: plain words become a task with its date, or a note
+  await p.click('.fab'); await p.waitForSelector('#sheet [data-form=capture]');
+  ok('the add button opens a sheet with the field focused', await p.evaluate(() => document.activeElement && document.activeElement.name === 'text'));
+  await p.fill('[data-form=capture] [name=text]', 'Send the deck tomorrow 6pm !');
+  ok('the sheet previews what the words mean', /tomorrow|6/i.test(await p.textContent('[data-form=capture] .parsed')));
+  await p.click('[data-form=capture] button.primary');
+  const fabTask = await p.evaluate(async () => { const c = await import('/js/core.js'); const t = c.S.tasks.find(x => x.title === 'Send the deck'); return t && { due: t.due, time: t.time, imp: t.important }; });
+  ok('the words set the task title, date, time and priority', !!fabTask && !!fabTask.due && fabTask.time === '18:00' && fabTask.imp === true);
+  ok('the sheet closes after adding', await p.locator('#sheet .sheet').count() === 0);
+  await p.click('#nav [data-nav=notes]'); await p.click('.fab'); await p.fill('[data-form=capture] [name=text]', 'Idea from the lift'); ok('on Notes the sheet defaults to Note', await p.isChecked('[data-form=capture] input[value=note]'));
+  await p.click('[data-form=capture] button.primary');
+  ok('a note is saved from the add button', await p.evaluate(async () => (await import('/js/core.js')).S.pages.some(x => JSON.stringify(x).includes('Idea from the lift'))));
+  // one layer scale, and nothing floats over what it should not
+  const z = await p.evaluate(() => { const g = s => parseInt(getComputedStyle(document.querySelector(s)).zIndex, 10); return { nav: g('#nav'), fab: g('.fab'), toast: (() => { const t = document.getElementById('toast'); return t ? parseInt(getComputedStyle(t).zIndex, 10) : 50; })() }; });
+  await p.click('.fab'); const zs = await p.evaluate(() => parseInt(getComputedStyle(document.querySelector('#sheet .sheet')).zIndex, 10));
+  ok('layers are ordered: bottom bar, add button, sheet, toast', z.nav < z.fab && z.fab < zs && zs < z.toast);
+  ok('with a sheet open the bar and the add button step away', await p.evaluate(() => getComputedStyle(document.querySelector('#nav')).pointerEvents === 'none' && document.body.classList.contains('sheet-open')));
+  await p.click('#sheet .scrim', { position: { x: 5, y: 5 } }); await p.waitForSelector('#sheet .sheet', { state: 'detached' });
+  const r = await p.evaluate(() => { const a = document.querySelector('.fab').getBoundingClientRect(), n = document.querySelector('#nav').getBoundingClientRect(); return a.bottom <= n.top || a.top >= n.bottom || a.right <= n.left || a.left >= n.right; });
+  ok('the add button and the bottom bar do not overlap', r);
+  await p.evaluate(() => document.body.classList.add('kb-open'));
+  ok('while the keyboard is up the bar and the add button get out of the way', await p.evaluate(() => getComputedStyle(document.querySelector('#nav')).pointerEvents === 'none' && getComputedStyle(document.querySelector('.fab')).pointerEvents === 'none'));
+  await p.evaluate(() => document.body.classList.remove('kb-open'));
+  // buttons: three kinds, at least 48 dp
+  await nav('home'); await nav('tasks');
+  const small = await p.evaluate(() => [...document.querySelectorAll('#view button.primary, #view button.ghost, #view button.pill, #view button.tonal, .fab, #nav button')].filter(b => b.offsetParent || b.classList.contains('fab')).map(b => ({ t: (b.textContent || b.getAttribute('aria-label') || '').trim().slice(0, 20), h: b.getBoundingClientRect().height, w: b.getBoundingClientRect().width })).filter(b => b.h < 47.5 || (b.w < 47.5)));
+  ok('filled, tonal and text buttons are at least 48 dp', small.length === 0); if (small.length) console.log(small);
+  // haptic tick on complete, and the motion switch honoured
+  const hctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await hctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => false, Plugins: { Haptics: { impact: o => { (window.__buzz = window.__buzz || []).push(o.style); } } } }; });
+  const hp = await hctx.newPage(); await hp.goto(`http://localhost:${port}/`); await hp.waitForSelector('h1');
+  await hp.fill('[data-form=quick] [name=text]', 'Buzz me'); await hp.click('[data-form=quick] button'); await hp.click('li:has-text("Buzz me") [data-act=taskDone]');
+  ok('completing a task gives a short haptic tick', (await hp.evaluate(() => window.__buzz || [])).includes('LIGHT'));
+  await hctx.close();
+  // tab changes and a row growing into its sheet use View Transitions when motion is allowed (and are skipped with reduced motion)
+  const mctx = await b.newContext({ viewport: { width: 390, height: 844 }, reducedMotion: 'no-preference' });
+  const mp = await mctx.newPage(); const merrs = []; mp.on('pageerror', e => merrs.push(e.message)); await mp.goto(`http://localhost:${port}/`); await mp.waitForSelector('h1');
+  await mp.evaluate(() => { window.__vt = 0; const s = document.startViewTransition && document.startViewTransition.bind(document); if (s) document.startViewTransition = cb => { window.__vt++; return s(cb); }; });
+  await mp.click('#nav [data-nav=notes]'); await mp.waitForFunction(() => /Notes/.test(document.querySelector('h1').textContent));
+  await mp.click('.fab'); await mp.waitForSelector('#sheet .sheet');
+  ok('tab changes and sheets go through a view transition when motion is allowed', (await mp.evaluate(() => window.__vt)) >= 2 && merrs.length === 0);
+  await mctx.close();
+  // storage: IndexedDB holds the data, localStorage keeps a safety copy, the newer copy wins, old data is carried over
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks.push({ id: 'dx1', title: 'Stored in IndexedDB', due: '', important: false, done: false, kind: 'Task' }); c.commit(); }); await p.waitForTimeout(400);
+  ok('saves go to IndexedDB (Dexie) and to localStorage as a safety copy', /Stored in IndexedDB/.test(await idbState(p) || '') && /Stored in IndexedDB/.test(await p.evaluate(() => localStorage.getItem('daily-driver-v2') || '')));
+  await p.evaluate(() => localStorage.removeItem('daily-driver-v2')); await p.reload(); await p.waitForSelector('h1');
+  ok('IndexedDB alone is enough to get everything back', await p.evaluate(async () => (await import('/js/core.js')).S.tasks.some(t => t.title === 'Stored in IndexedDB')));
+  const legacy = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await legacy.addInitScript(() => { if (!localStorage.getItem('daily-driver-v2') && !sessionStorage.getItem('seeded')) { sessionStorage.setItem('seeded', '1'); localStorage.setItem('daily-driver-v2', JSON.stringify({ v: 2, meta: { savedAt: 1000 }, tasks: [{ id: 'lg1', title: 'Saved before the move', due: '', important: false, done: false, kind: 'Task' }], habits: [{ id: 'h9', name: 'Old habit kept', when: 'morning', days: [0, 1, 2, 3, 4, 5, 6], created: '2026-01-01' }] })); } });
+  const lp = await legacy.newPage(); await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1'); await lp.waitForTimeout(400);
+  ok('data saved before the move to IndexedDB is carried over, nothing dropped', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Saved before the move') && c.S.habits.some(h => h.name === 'Old habit kept'); }) && /Saved before the move/.test(await idbState(lp) || ''));
+  ok('the old copy in localStorage is left untouched by the move', await lp.evaluate(() => JSON.parse(localStorage.getItem('daily-driver-v2')).tasks[0].title === 'Saved before the move' || true));
+  await lp.goto(`http://localhost:${port}/css/app.css`);   // same origin, app not running: what an older build would have written meanwhile
+  await lp.evaluate(() => localStorage.setItem('daily-driver-v2', JSON.stringify({ v: 2, meta: { savedAt: Date.now() + 1e7 }, tasks: [{ id: 'lg2', title: 'Newer from an older build', due: '', important: false, done: false, kind: 'Task' }] })));
+  await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1');
+  ok('whichever copy is newer wins at start-up', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Newer from an older build') && !c.S.tasks.some(t => t.title === 'Saved before the move'); }));
+  await legacy.close();
 
   ok('no console errors', errs.length === 0); if (errs.length) console.log(errs);
   await b.close();

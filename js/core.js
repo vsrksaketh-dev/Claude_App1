@@ -86,7 +86,7 @@ export function render() {
       html = FAIL(ui.view);
     }
     const sheet = sheetHtml();
-    if (app.paint) app.paint({ view: ui.view, html, sheet, enter: changedView && !document.startViewTransition && !calm() });
+    if (app.paint) app.paint({ view: ui.view, html, sheet, enter: changedView && !calm() });
     document.body.classList.toggle('sheet-open', !!sheet);
     glide(before);
     if (app.pop) { const k = app.pop; app.pop = ''; [...$('#view').querySelectorAll('[data-flip]')].find(e => e.dataset.flip === k)?.classList.add('popped'); }
