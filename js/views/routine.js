@@ -1,5 +1,6 @@
 // Routine: the habits behind the Home strip. Not a tab: opened from the Habits card on Home (or Settings), so it stays part of the day instead of a separate tracker.
 // Three kinds of habit: fixed days ("Skin care, every morning"), a weekly goal ("Gym, 5 times a week", with a type per session: Push, Pull, Run...) and a counter ("Water, 8 a day").
+import { icon } from '../icons.js';
 import { S, ui, register, remove } from '../core.js';
 import { today, esc, uid, fmtDay } from '../util.js';
 import { empty, chip, head } from '../ui.js';
@@ -56,17 +57,18 @@ function render() {
   const goals = hs.filter(h => habitGoal(h));
   const met = goals.filter(h => weekDone(h) >= habitGoal(h)).length;
   const sessions = hs.reduce((a, h) => a + habitWeek(h).filter(d => d.done).length, 0);
-  return `${head('Routine', hs.length ? `${done} of ${due.length} due today` : 'Small habits, steady weeks', '<button class="pill" data-nav="home">Home</button>')}
+  return `${head('Life', hs.length ? `Habits: ${done} of ${due.length} due today` : 'Small habits, steady weeks')}
   ${hs.length ? `<section class="card recap"><h2>This week</h2><div class="recap-grid"><div><b>${sessions}</b><span>habit check-ins</span></div>${goals.length ? `<div><b>${met}/${goals.length}</b><span>weekly goals met</span></div>` : ''}<div><b>${hs.reduce((a, h) => Math.max(a, habitStreak(h)), 0)}</b><span>best streak</span></div></div></section>` : ''}
   ${hs.map(card).join('') || `<section class="card">${empty('No habits yet. Pick one below or make your own.')}</section>`}
   <section class="card"><h2>Add a habit</h2>
     <div class="starters">${PRESETS.filter(p => !hs.some(h => h.name === p.name)).map(p => `<button class="pill" data-act="habitPreset" data-id="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>
     <form data-form="habit" class="capture" style="margin-top:12px"><input name="name" placeholder="Or name your own" aria-label="New habit" maxlength="60" required><button class="primary">Add</button></form>
-    <p class="muted" style="margin-top:10px">Pick how often after adding: set days, a number of times a week (like the gym, five times), or a counter (like eight glasses of water). Tap a day dot to log a day you forgot.</p></section>`;
+    <p class="muted" style="margin-top:10px">Pick how often after adding: set days, a number of times a week (like the gym, five times), or a counter (like eight glasses of water). Tap a day dot to log a day you forgot.</p></section>
+  <section class="card"><h2>More</h2><ul class="list linklist"><li><button class="row-btn" data-nav="academics">Classes and exams${icon('chevron', 16)}</button></li><li><button class="row-btn" data-nav="review">Weekly review${icon('chevron', 16)}</button></li><li><button class="row-btn" data-nav="settings">Settings and backup${icon('chevron', 16)}</button></li></ul></section>`;
 }
 
 register({
-  id: 'routine', label: 'Routine', render,
+  id: 'routine', label: 'Life', render,
   actions: {
     habitDay: d => { const h = S.habits.find(x => x.id === d.id); if (h) toggleHabit(h, d.date); },
     habitEditOpen: d => { rd.edit = rd.edit === d.id ? null : d.id; rd.confirm = ''; },

@@ -2,7 +2,7 @@
 // (time and reminder, repeat, link, note, steps, snooze). Rows swipe: right to finish, left to snooze or delete. See js/taskui.js.
 import { S, ui, register } from '../core.js';
 import { today, daysFromToday, esc, uid, fmtDay, addDays } from '../util.js';
-import { empty, chip, head } from '../ui.js';
+import { empty, chip, head, planSwitch } from '../ui.js';
 import { icon } from '../icons.js';
 import { openTasks, byRank, uncompleteTask, doneToday } from '../logic.js';
 import { parseQuick } from '../nlp.js';
@@ -24,7 +24,7 @@ function render() {
   const late = all.filter(t => t.due && daysFromToday(t.due) < 0).length;
   const earlier = S.tasks.filter(t => t.done && t.doneAt !== today()).sort((a, b) => (b.doneAt || '').localeCompare(a.doneAt || ''));
   const groups = GROUPS.map(([id, name, f]) => [id, name, open.filter(f)]).filter(g => g[2].length);
-  return `${head('Tasks', all.length ? `${all.length} open${late ? ` · ${late} overdue` : ''}` : 'Nothing open')}
+  return `${head('Tasks', all.length ? `${all.length} open${late ? ` · ${late} overdue` : ''}` : 'Nothing open')}${planSwitch()}
   <form data-form="task" data-keep class="capture wrap">${icon('plus', 18)}<input name="title" placeholder="Add a task, try: Submit DHRM fri 5pm !" aria-label="New task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em>
     <select name="when" aria-label="Due"><option value="">Date from words</option><option value="0">Today</option><option value="1">Tomorrow</option><option value="7">In a week</option></select><input name="time" type="time" aria-label="Reminder time" title="Optional: remind me at this time"><button class="primary">Add</button></form>
   <div class="seg pills" role="tablist" aria-label="Show">${FILTERS.map(([k, l]) => `<button role="tab" aria-selected="${te.filter === k}" class="${te.filter === k ? 'on' : ''}" data-act="taskFilter" data-id="${k}">${l} <i class="cnt">${all.filter(t => test(k, t)).length}</i></button>`).join('')}</div>
@@ -35,7 +35,7 @@ function render() {
 }
 
 register({
-  id: 'tasks', label: 'Tasks', nav: 2, render,
+  id: 'tasks', label: 'Tasks', render,
   actions: {
     taskUndo: d => uncompleteTask(d.id),
     taskFilter: d => { te.filter = d.id; },

@@ -306,3 +306,75 @@ button.nsort { flex: none; display: inline-flex; align-items: center; gap: 6px; 
 .fmtbar button span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .fmtbar button.on { background: var(--on-bg); color: var(--on-ink); }
 .fmtbar .sep { margin: 0 3px; align-self: center; }
+
+/* ---- one layer scale: nothing floats on a number of its own ---- */
+:root {
+  --z-page: 1; --z-bar: 20; --z-add: 30; --z-sheet: 40; --z-toast: 50; --z-dialog: 60;   /* page < bottom bar < add button < sheet < toast < dialog */
+  --kb: 0px;                                  /* how much of the bottom the keyboard covers (set by shell.jsx) */
+  --bar-h: 72px;                              /* the bottom bar, without the safe area */
+  --ease-spring: linear(0, .42 6%, .8 14%, 1.02 22%, 1.07 30%, 1.03 40%, .995 55%, 1 75%, 1);   /* short springy settle */
+  --ease-out: cubic-bezier(.2, .8, .2, 1); --t-fast: .16s; --t-mid: .28s;
+}
+main { padding-bottom: calc(var(--bar-h) + 84px + env(safe-area-inset-bottom)); }
+body { padding-bottom: 0; }
+#nav { z-index: var(--z-bar); bottom: calc(14px + env(safe-area-inset-bottom)); transition: transform var(--t-mid) var(--ease-out), opacity var(--t-fast); }
+#nav button .ico { display: grid; place-items: center; }
+.fmtbar { z-index: var(--z-add); bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom)); }
+body.kb-open .fmtbar { bottom: calc(var(--kb) + 10px); }
+#toast { z-index: var(--z-toast); bottom: calc(var(--bar-h) + 16px + env(safe-area-inset-bottom)); }
+body.editing #toast { bottom: calc(var(--bar-h) + 70px + env(safe-area-inset-bottom)); }
+body.kb-open #toast { bottom: calc(var(--kb) + 64px); }
+.scrim { z-index: calc(var(--z-sheet) - 1); animation: fade var(--t-fast) ease; }
+.sheet { z-index: var(--z-sheet); bottom: var(--kb); max-height: calc(100dvh - var(--kb) - env(safe-area-inset-top) - 16px); overscroll-behavior: contain; animation: rise-sheet var(--t-mid) var(--ease-out); }
+.sheet-body { display: contents; }
+.viewer { z-index: var(--z-dialog); }
+/* the keyboard is up: the bar and the add button step aside instead of sitting on top of what is typed */
+body.kb-open #nav, body.kb-open .fab, body.sheet-open #nav { transform: translate(-50%, 140%); opacity: 0; pointer-events: none; }
+body.kb-open .fab, body.sheet-open .fab { transform: translateY(140%); }
+
+/* ---- the round add button, on every tab ---- */
+.fab { position: fixed; right: max(18px, calc(50% - 302px)); bottom: calc(var(--bar-h) + 28px + env(safe-area-inset-bottom)); z-index: var(--z-add); width: 56px; height: 56px; min-height: 56px; padding: 0; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); border: 0; box-shadow: var(--shadow); transition: transform var(--t-mid) var(--ease-out), opacity var(--t-fast); }
+.fab:hover { background: color-mix(in srgb, var(--accent) 88%, var(--ink)); }
+.fab:active { transform: scale(.94); }
+.fab[hidden] { display: none; }
+body.editing .fab { display: none; }
+
+/* ---- three kinds of button, none smaller than 48 dp: filled for the one main action, tonal for the next, plain text for the rest ---- */
+button.primary, button.tonal, button.ghost, button.pill, .seg button, .tabs button, button.me, button.srch { min-height: 48px; }
+button.me, button.srch { min-width: 48px; }
+button.tonal { background: var(--accent-soft); color: var(--accent); border-color: transparent; box-shadow: none; font-weight: 600; }
+button.tonal:hover { background: color-mix(in srgb, var(--accent) 20%, transparent); }
+button.ghost { background: transparent; color: var(--accent); border-color: transparent; box-shadow: none; padding: 10px 14px; }
+button.primary.wide { width: 100%; }
+.lk, .chip.lk { position: relative; }
+.lk::after, button.mini::after { content: ''; position: absolute; inset: -9px; }
+button, .lk, .row-btn { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.row-btn { display: flex; width: 100%; justify-content: space-between; align-items: center; min-height: 52px; padding: 0 4px; background: transparent; border: 0; box-shadow: none; border-radius: 0; font-weight: 500; color: var(--ink); }
+.linklist { list-style: none; margin: 0; padding: 0; }
+.linklist li + li { border-top: 1px solid var(--hair); }
+
+/* ---- Plan: Tasks and Calendar share one tab ---- */
+.plan-switch { width: fit-content; }
+.plan-switch button { min-height: 40px; padding: 0 18px; }
+
+/* ---- the capture sheet ---- */
+.capture-sheet { display: grid; gap: 14px; }
+.capture-sheet input[name=text] { width: 100%; min-height: 52px; font-size: 16px; }
+.capture-sheet .parsed { font-style: normal; color: var(--accent); font-size: .86rem; }
+.seg.choose label { position: relative; flex: 1; }
+.seg.choose input { position: absolute; opacity: 0; inset: 0; }
+.seg.choose span { display: grid; place-items: center; min-height: 48px; border-radius: var(--r-pill); font-weight: 600; color: var(--muted); }
+.seg.choose input:checked + span { background: var(--accent-soft); color: var(--accent); }
+.seg.choose input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---- motion: tabs cross-fade and rise, a tapped row grows into its sheet; all of it off with "reduce motion" ---- */
+::view-transition-old(root), ::view-transition-new(root) { animation-duration: var(--t-mid); animation-timing-function: var(--ease-out); }
+::view-transition-new(root) { animation-name: vt-in; }
+::view-transition-old(root) { animation-name: vt-out; }
+@keyframes vt-in { from { opacity: 0; transform: translateY(8px); } }
+@keyframes vt-out { to { opacity: 0; } }
+::view-transition-group(vt-card) { animation-duration: .34s; animation-timing-function: var(--ease-spring); }
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation: none !important; }
+  .fab, #nav { transition: none; }
+}

@@ -8,13 +8,12 @@
 <title>Daily Driver</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
+<script type="importmap">{"imports":{"preact":"./vendor/preact.js","dexie":"./vendor/dexie.js","minisearch":"./vendor/minisearch.js"}}</script>
 <link rel="stylesheet" href="css/styles.css">
 <link rel="stylesheet" href="css/v3.css">
 </head>
 <body>
-<main id="view" aria-live="polite"></main>
-<nav id="nav" aria-label="Sections"></nav>
-<div id="sheet"></div>
+<div id="root"></div>
 <script type="module" src="js/main.js"></script>
 </body>
 </html>

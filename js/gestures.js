@@ -3,6 +3,7 @@
 //   <li class="sw" data-swipe-done="taskDone" data-id="..."><div class="sw-under">...</div><div class="sw-row">...</div></li>
 //   <li data-menu="task:<id>">...</li>     menus come from app.menus.task(id) -> [{ label, icon, act, data, danger }]
 import { app, ui, commit, render } from './core.js';
+import { buzz } from './ui.js';
 
 let sx = 0, sy = 0, row = null, li = null, dx = 0, moved = false, swallow = false, holdTimer = 0;
 const closeOpen = except => document.querySelectorAll('li.sw.open').forEach(x => { if (x !== except) x.classList.remove('open'); });
@@ -18,7 +19,7 @@ document.addEventListener('pointerdown', e => {
     if (moved) return;
     swallow = true;
     ui.sheet = { kind: 'menu', menu: m.dataset.menu };
-    if (navigator.vibrate) navigator.vibrate(12);
+    buzz('medium');
     render();
   }, 480);
 }, { passive: true });
@@ -41,7 +42,7 @@ const end = () => {
   const theLi = li, theRow = row;
   theLi.classList.remove('swiping'); theRow.style.transform = '';
   if (dx > 90 && theLi.dataset.swipeDone && app.actions[theLi.dataset.swipeDone]) {
-    if (navigator.vibrate) navigator.vibrate(10);
+    buzz();
     app.actions[theLi.dataset.swipeDone]({ id: theLi.dataset.id }, theLi);
     commit();
   } else if (dx < -60) { closeOpen(theLi); theLi.classList.add('open'); }

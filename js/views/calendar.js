@@ -2,7 +2,7 @@
 // synced Google Calendar events, events typed in by hand, deadlines, things to do, email key facts and tasks that fall due.
 import { S, ui, app, register, render as rerender } from '../core.js';
 import { today, addDays, parse, dateKey, weekStart, esc, EV_REPEATS, uid } from '../util.js';
-import { chip, check, empty, head, linkBtns, toast } from '../ui.js';
+import { chip, check, empty, head, linkBtns, toast, planSwitch } from '../ui.js';
 import { icon } from '../icons.js';
 import { colorFor } from '../colors.js';
 import { getSources, hasCalendars, lastSync, syncAll } from '../calendar.js';
@@ -130,7 +130,7 @@ function render() {
   const syncedAt = lastSync();
   const body = m === 'month' ? monthView() : m === 'week' ? weekView() : m === 'day' ? dayView() : agendaView();
   const errs = getSources().filter(s => s.error).map(s => `<p class="chip warn" style="display:block;margin-top:8px">${esc(s.name)}: ${esc(s.error)}</p>`).join('');
-  return `${head('Calendar', 'Everything dated, in one place.', '<button class="pill" data-nav="academics">Classes</button><button class="pill" data-act="calToday">Today</button>')}
+  return `${head('Calendar', 'Everything dated, in one place.', '<button class="pill" data-nav="academics">Classes</button><button class="pill" data-act="calToday">Today</button>')}${planSwitch()}
   <div class="seg pills" role="tablist">${MODES.map(([id, l]) => `<button role="tab" aria-selected="${m === id}" class="${m === id ? 'on' : ''}" data-act="calMode" data-id="${id}">${l}</button>`).join('')}</div>
   <div class="row between cal-nav"><button class="pill" data-act="calPrev" aria-label="Previous">‹</button><span class="title">${esc(title())}</span><button class="pill" data-act="calNext" aria-label="Next">›</button></div>
   ${body}
@@ -147,7 +147,7 @@ const step = (m, dir) => {
 };
 
 register({
-  id: 'calendar', label: 'Calendar', nav: 4, render,
+  id: 'calendar', label: 'Calendar', render,
   actions: {
     calMode: d => { ui.sub.calMode = d.id; if (d.id === 'day' || d.id === 'week') ui.sub.calAnchor = sel(); if (d.id === 'month') ui.sub.calAnchor = sel(); if (d.id === 'agenda') ui.sub.calAnchor = today(); },
     calPrev: () => step(mode(), -1),

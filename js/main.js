@@ -1,10 +1,14 @@
 // Entry point: loads modules, wires events, boots the app.
 import { ui, app, render, commit, go } from './core.js';
+import { mount } from './shell.jsx';
+import { quickNote } from './notes.js';
+import { toast, buzz } from './ui.js';
 import { save } from './store.js';
 import { countdownText } from './util.js';
 import { parseQuick, describe } from './nlp.js';
 import { watchErrors, logProblem } from './log.js';
 watchErrors(() => ui.view);
+mount(document.getElementById('root'));
 import { isNative, initBackButton, autoBackup, initNotificationActions, readStateFile, writeStateFile } from './native.js';
 import { completeTask, toggleHabit, habitDone } from './logic.js';
 import { exportJSON, setMirror, adopt } from './store.js';
@@ -30,9 +34,22 @@ import './sections/settings.js';
 app.inputs.nlp = el => { const out = el.parentElement.querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
 Object.assign(app.actions, {
   sheetClose: () => { ui.sheet = null; },
+  capture: () => { ui.sheet = { kind: 'capture', as: ui.view === 'notes' ? 'note' : 'task' }; },
   sub: d => { ui.sub[d.group] = d.id; },
   openSource: d => { ui.view = d.view; if (d.section) ui.sub[d.view] = d.section; },
 });
+
+// The round add button: one field in plain words ("Submit DHRM fri 5pm !"), saved as a task or a note.
+app.sheets.capture = s => `<h2>Add</h2><form data-form="capture" class="capture-sheet" autocomplete="off">
+  <input name="text" placeholder="Try: Submit DHRM fri 5pm !" aria-label="What to add" maxlength="200" required data-bind="nlp"><em class="parsed" hidden></em>
+  <div class="seg pills choose" role="radiogroup" aria-label="Save as"><label><input type="radio" name="as" value="task" ${s.as !== 'note' ? 'checked' : ''}><span>Task</span></label><label><input type="radio" name="as" value="note" ${s.as === 'note' ? 'checked' : ''}><span>Note</span></label></div>
+  <button class="primary wide">Add</button></form>`;
+app.forms.capture = f => {
+  const text = String(f.text || '').trim(); if (!text) return;
+  if (f.as === 'note') quickNote(text); else app.forms.task({ title: text });
+  ui.sheet = null; toast(f.as === 'note' ? 'Note saved' : 'Task added');
+};
+app.after.push(() => { if (ui.sheet && ui.sheet.kind === 'capture' && !ui.sheet.focused) { ui.sheet.focused = true; const i = document.querySelector('[data-form=capture] input[name=text]'); if (i) i.focus({ preventScroll: true }); } });
 
 document.addEventListener('click', e => {
   const to = e.target.closest('[data-go]');
@@ -41,7 +58,8 @@ document.addEventListener('click', e => {
   if (nav) { go(nav.dataset.nav, nav.dataset.sub ? { [nav.dataset.nav]: nav.dataset.sub } : undefined); return; }
   const el = e.target.closest('[data-act]');
   if (!el || !app.actions[el.dataset.act]) return;
-  if (el.type === 'checkbox' && el.checked) app.pop = el.closest('[data-flip]')?.dataset.flip || '';
+  if (el.type === 'checkbox' && el.checked) { app.pop = el.closest('[data-flip]')?.dataset.flip || ''; buzz(); }
+  app.vtSource = el.closest('li[data-flip], li.sw') || null;
   try { app.actions[el.dataset.act](el.dataset, el); } catch (err) { logProblem('action', err, `${ui.view} · ${el.dataset.act}`); }
   if (el.dataset.close) { if (ui.sheet && ui.sheet.kind === 'menu') ui.sheet = null; }
   commit();

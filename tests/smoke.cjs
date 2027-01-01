@@ -1,5 +1,5 @@
 // End-to-end smoke test. Usage: node tests/smoke.cjs <path-to-playwright> [port]
-// Serves nothing itself: start `python3 -m http.server <port>` in the repo root first.
+// Serves nothing itself: run `node scripts/build-www.mjs`, then `python3 -m http.server <port> -d www` first.
 const { chromium } = require(process.argv[2]);
 const fs = require('fs'), path = require('path');
 const port = process.argv[3] || 8123;
@@ -9,16 +9,21 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
   const newCtx = b.newContext.bind(b), newPg = b.newPage.bind(b);
-  b.newContext = async o => { const c = await newCtx(o); await c.clock.setFixedTime(NOW_MS); return c; };
-  b.newPage = async o => { const g = await newPg(o); await g.clock.setFixedTime(NOW_MS); return g; };
+  b.newContext = async o => { const c = await newCtx({ reducedMotion: 'reduce', ...o }); await c.clock.setFixedTime(NOW_MS); return c; };
+  b.newPage = async o => { const g = await newPg({ reducedMotion: 'reduce', ...o }); await g.clock.setFixedTime(NOW_MS); return g; };
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(`http://localhost:${port}/`); await p.waitForSelector('h1');
   const view = () => p.textContent('#view');
-  const nav = n => p.click(`#nav [data-nav=${n}]`);
+  // Tasks and Calendar are both under the Plan tab: open Plan, then use the switch under the title when needed.
+  const nav = async n => {
+    if (n !== 'tasks' && n !== 'calendar') return p.click(`#nav [data-nav=${n}]`);
+    await p.click('#nav [data-nav=plan]');
+    if (!(await p.locator(`#view .plan-switch [data-nav=${n}].on`).count())) await p.click(`#view .plan-switch [data-nav=${n}]`);
+  };
 
   ok('home is the day: a big date, the Today timeline and Anytime tasks, not news', await p.locator('.today-head h1').count() === 1 && /Today/.test(await view()) && /Anytime/.test(await view()) && !(await p.locator('.story').count()));
-  ok('bottom bar has five tabs (Home, Tasks, Notes, Calendar, Learn) and no Track or Plan', (await p.locator('#nav button').count()) === 5 && (await p.locator('#nav [data-nav=plan]').count()) === 0 && (await p.locator('#nav [data-nav=track]').count()) === 0);
+  ok('bottom bar has five tabs: Today, Plan, Notes, Learn, Life', (await p.locator('#nav button').allTextContents()).join() === 'Today,Plan,Notes,Learn,Life' && (await p.locator('#nav [data-nav=track]').count()) === 0);
   ok('v3 look: solid page, no colour wash, Inter, glass only on the bottom bar', await p.evaluate(() => getComputedStyle(document.body, '::before').display === 'none' && /Inter/.test(getComputedStyle(document.body).fontFamily) && getComputedStyle(document.querySelector('#nav')).backdropFilter !== 'none' && getComputedStyle(document.querySelector('.card')).backdropFilter === 'none'));
   ok('the bottom bar has icons over its labels', await p.locator('#nav button svg').count() === 5);
 
@@ -61,7 +66,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   // Routine: weekly goals, counters, workout types, logging a missed day
   await p.click('.card:has(h2:has-text("Habits")) [data-nav=routine]');
-  ok('Routine opens from Home with a card per habit and no tab of its own', /Routine/.test(await p.textContent('h1')) && await p.locator('.habit-card').count() === 3 && (await p.locator('#nav button').count()) === 5);
+  ok('Habits open from Home with a card per habit, under the Life tab', /Life/.test(await p.textContent('h1')) && await p.locator('.habit-card').count() === 3 && (await p.locator('#nav button').count()) === 5);
   await p.click('[data-act=habitPreset][data-id=Gym]');
   ok('the Gym preset is a weekly goal of five with types', /0\/5 this week/.test(await view()) && /5 times a week/.test(await view()));
   await p.click('.habit-card:has(h2:has-text("Gym")) .wk.now');
@@ -182,7 +187,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('reminders off builds nothing', (await p.evaluate(async () => (await import('/js/reminders.js')).buildReminders().length)) === 0);
 
   // Calendar sync: connect an ICS feed, see its events, change the feed, sync, and see the change
-  const tmp = path.join(__dirname, '.tmp'); fs.mkdirSync(tmp, { recursive: true });
+  const tmp = path.join(__dirname, '..', 'www', '.tmp'); fs.mkdirSync(tmp, { recursive: true });   // inside the served folder (www/ is not committed)
   const stamp = ms => new Date(ms).toISOString().replace(/[-:]/g, '').replace(/\.\d+/, '');
   const ics = title => ['BEGIN:VCALENDAR', 'VERSION:2.0', 'X-WR-CALNAME:Test cal',
     'BEGIN:VEVENT', 'UID:t1', 'DTSTART:' + stamp(NOW_MS + 3 * 36e5), 'DTEND:' + stamp(NOW_MS + 4 * 36e5), 'SUMMARY:' + title, 'LOCATION:Room 7', 'END:VEVENT',
@@ -193,7 +198,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
     'BEGIN:VEVENT', 'UID:t2', 'DTSTART;VALUE=DATE:' + new Date(NOW_MS).toLocaleDateString('en-CA').replace(/-/g, ''), 'SUMMARY:Fest day', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n');
   fs.writeFileSync(path.join(tmp, 'cal.ics'), ics('Calendar sync works'));
   await nav('home'); await p.click('[data-nav=settings]');
-  await p.fill('[data-form=calAdd] [name=name]', 'Test cal'); await p.fill('[data-form=calAdd] [name=url]', `http://localhost:${port}/tests/.tmp/cal.ics`); await p.click('[data-form=calAdd] button.primary');
+  await p.fill('[data-form=calAdd] [name=name]', 'Test cal'); await p.fill('[data-form=calAdd] [name=url]', `http://localhost:${port}/.tmp/cal.ics`); await p.click('[data-form=calAdd] button.primary');
   await p.waitForSelector('text=6 events synced');
   await nav('home');
   ok('calendar event shows on Today', /Calendar sync works/.test(await view()) && /Room 7/.test(await view()) && /Fest day/.test(await view()));
@@ -214,7 +219,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   const rem = await p.evaluate(async () => (await import('/js/reminders.js')).buildReminders().map(n => n.title));
   ok('calendar event gets a reminder', rem.includes('Calendar sync updated'));
   await p.click('[data-form=reminders] [name=on]'); await p.click('[data-form=reminders] button.primary');
-  ok('calendar link is not in the backup data', !(await p.evaluate(() => localStorage.getItem('daily-driver-v2'))).includes('tests/.tmp'));
+  ok('calendar link is not in the backup data', await p.evaluate(async () => !(await import('/js/store.js')).exportJSON().includes('.tmp/cal') && !(localStorage.getItem('daily-driver-v2') || '').includes('.tmp/cal')));
   // Calendar tab: month, week, day and agenda over the same items as Home
   await nav('calendar');
   ok('calendar tab opens on the month grid with today picked', await p.locator('.cal-grid .cal-cell').count() >= 28 && await p.locator('.cal-cell.today.sel').count() === 1);
@@ -249,7 +254,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await ctx.addInitScript(() => { localStorage.setItem('daily-driver-v1', JSON.stringify({ routineItems: [{ id: 'r1', label: 'Old habit' }], routineLog: {}, deadlines: [{ id: 'd1', title: 'Old exam', date: '2030-01-01', kind: 'Exam' }], tasks: [], apps: [], contacts: [], stars: [], subs: [], expenses: [], budget: 0 })); });
   const q = await ctx.newPage(); await q.goto(`http://localhost:${port}/`); await q.waitForSelector('h1');
   await q.click('#nav [data-nav=home]'); ok('v1 habits migrated', /Old habit/.test(await q.textContent('#view')));
-  await q.click('#nav [data-nav=tasks]'); ok('v1 deadlines became tasks', /Old exam/.test(await q.textContent('#view')));
+  await q.click('#nav [data-nav=plan]'); ok('v1 deadlines became tasks', /Old exam/.test(await q.textContent('#view')));
   // Links on events and tasks, task times and repeats
   const lk = await p.evaluate(async () => { const l = await import('/js/links.js'); return { a: l.extractLinks('Join: https://teams.microsoft.com/l/meetup-join/abc. Case: https://drive.google.com/file/d/1/view and https://example.com/x.pdf, mail https://mail.google.com/mail/u/0/#inbox/1a1').map(x => x.kind), b: l.stripLinks('Case study https://drive.google.com/file/d/1/view') }; });
   ok('links are found and ranked: meeting first, then documents, then mail', JSON.stringify(lk.a) === JSON.stringify(['meet', 'doc', 'doc']) && lk.b === 'Case study');

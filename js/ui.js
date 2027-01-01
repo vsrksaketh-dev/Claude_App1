@@ -8,6 +8,8 @@ import { icon } from './icons.js';
 // Three quiet dots at the top right open Settings from every screen, so Settings needs no space of its own.
 export const me = () => `${ui.view === 'search' ? '' : `<button class="srch" data-nav="search" aria-label="Search everything">${icon('search', 21)}</button>`}<button class="me" data-nav="settings" aria-label="Settings and more">${icon('more', 21)}</button>`;
 export const head = (title, subtitle = '', right = '') => `<header class="top"><div><h1>${title}</h1>${subtitle ? `<p class="sub">${subtitle}</p>` : ''}</div><div class="top-r">${right}${ui.view === 'settings' ? '' : me()}</div></header>`;
+// Tasks and Calendar share the Plan tab: this switch sits under the title of both.
+export const planSwitch = () => `<div class="seg plan-switch" role="tablist" aria-label="Plan"><button role="tab" aria-selected="${ui.view === 'tasks'}" class="${ui.view === 'tasks' ? 'on' : ''}" data-nav="tasks">Tasks</button><button role="tab" aria-selected="${ui.view === 'calendar'}" class="${ui.view === 'calendar' ? 'on' : ''}" data-nav="calendar">Calendar</button></div>`;
 export const field = (label, name, attrs = '') => `<label>${label}<input name="${name}" ${attrs}></label>`;
 export const empty = msg => `<p class="muted">${msg}</p>`;
 export const chip = (text, cls = '') => `<span class="chip ${cls}">${text}</span>`;
@@ -23,6 +25,13 @@ export const check = (act, id, on, extra = '') => `<input type="checkbox" class=
 // Small buttons on the side of an event or task: Join a class, Open a document, see the Mail it came from.
 const LINK_ICON = { meet: 'video', doc: 'file', form: 'form', mail: 'mail', link: 'link' };
 export const linkBtns = links => (links && links.length ? `<span class="lks">${links.map(l => `<a class="lk lk-${l.kind}" href="${esc(l.url)}" target="_blank" rel="noopener noreferrer">${icon(LINK_ICON[l.kind] || 'link', 15)}${LABEL[l.kind]}</a>`).join('')}</span>` : '');
+// A short tick under the finger (the phone's haptics in the Android app, the vibrator elsewhere). Quiet when unavailable.
+export function buzz(kind = 'light') {
+  try {
+    const hp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Haptics;
+    if (hp && hp.impact) hp.impact({ style: kind === 'medium' ? 'MEDIUM' : 'LIGHT' }); else if (navigator.vibrate) navigator.vibrate(kind === 'medium' ? 14 : 8);
+  } catch { /* no haptics here */ }
+}
 // A short message above the bottom bar, with an optional Undo. It is plain DOM, so it survives the screen being redrawn.
 let toastTimer;
 export function toast(text, undo) {

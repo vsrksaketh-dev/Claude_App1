@@ -129,7 +129,7 @@ app.menus.ev = start => {
 };
 
 register({
-  id: 'home', label: 'Home', nav: 1, render,
+  id: 'home', label: 'Home', render,
   actions: {
     habit: d => { const h = S.habits.find(x => x.id === d.id); if (!h) return; const done = tapHabit(h, today()); ui.tagAsk = done && (h.options || []).length ? h.id : null; },
     habitTag: d => { const h = S.habits.find(x => x.id === d.id); if (h && d.tag) setHabit(h, today(), habitTarget(h), d.tag); ui.tagAsk = null; },

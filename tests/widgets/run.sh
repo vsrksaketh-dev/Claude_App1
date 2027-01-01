@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compiles the widget Java against stand-ins for the Android classes and runs it on the JVM with a real snapshot from the app.
-# Usage: tests/widgets/run.sh <path-to-playwright> [port]   (start `python3 -m http.server <port>` first; needs java and org.json from node_modules)
+# Usage: tests/widgets/run.sh <path-to-playwright> [port]   (run `node scripts/build-www.mjs`, then start `python3 -m http.server <port> -d www`; needs java and org.json from node_modules)
 set -e
 cd "$(dirname "$0")/../.."
 PW=${1:?path to playwright}; PORT=${2:-8123}

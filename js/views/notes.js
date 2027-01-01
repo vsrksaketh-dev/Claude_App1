@@ -79,7 +79,7 @@ const blockRow = (b, all, i) => {
   else if (b.t === 'n') { const prev = all[i - 1]; nIdx = prev && prev.t === 'n' && (prev.l || 0) === lvl ? nIdx + 1 : 1; mark = `<span class="mk num">${nIdx}.</span>`; }
   else if (b.t === 'c') mark = `<input type="checkbox" class="tick" data-act="blkCheck" data-id="${esc(b.id)}" ${b.d ? 'checked' : ''} aria-label="Done">`;
   const ph = all.length === 1 && !b.x && b.t === 'p' ? ' placeholder="Start typing. Try - for bullets, [] for a checklist, # for a heading, > for a quote"' : '';
-  return `<div class="blk t-${b.t} ${b.d ? 'done' : ''} ${nb.blk === b.id ? 'cur' : ''}" style="--lv:${lvl}" data-flip="b:${esc(b.id)}">${mark}<textarea rows="1" data-grow data-blk="${esc(b.id)}" data-bind="blkText" data-id="${esc(b.id)}" aria-label="Line"${ph}>${esc(b.x)}</textarea></div>`;
+  return `<div class="blk t-${b.t} ${b.d ? 'done' : ''} ${nb.blk === b.id ? 'cur' : ''}" style="--lv:${lvl}" data-flip="b:${esc(b.id)}">${mark}<textarea rows="1" data-grow data-controlled data-blk="${esc(b.id)}" data-bind="blkText" data-id="${esc(b.id)}" aria-label="Line"${ph}>${esc(b.x)}</textarea></div>`;
 };
 
 function pageView() {
@@ -95,7 +95,7 @@ function pageView() {
       <button class="ghost pin ${p.pinned ? 'on' : ''}" data-act="pagePin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned ? 'Unpin' : 'Pin'} page">${icon('bookmark', 20)}</button>
       <button class="ghost" data-act="pageMore" aria-expanded="${nb.more}" aria-label="More for this page">${icon('more', 20)}</button></span></div>
   ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
-  <section class="card editor"><textarea class="pg-title" rows="1" data-grow data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
+  <section class="card editor"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
     <div class="pg-info"><select data-bind="pageBook" aria-label="Book"><option value="" ${sel === '' ? 'selected' : ''}>Inbox</option>${S.books.map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
       <span class="muted" data-words>${wordCount(p)} words · saved ${esc(ago(p.upd || p.at))}</span>${pr ? `<span class="muted ${pr.done === pr.total ? 'alldone' : ''}">${pr.done}/${pr.total} done</span>` : ''}</div>
     <div class="blocks">${p.blocks.map((b, i) => blockRow(b, p.blocks, i)).join('')}</div>
@@ -134,7 +134,7 @@ function shortcut(b) {
 }
 
 register({
-  id: 'notes', label: 'Notes', nav: 3, render,
+  id: 'notes', label: 'Notes', render,
   actions: {
     noteBook: d => { nb.book = d.id; nb.confirm = ''; nb.newBook = false; },
     noteSort: d => { const o = ['recent', 'created', 'az']; nb.sort = d.id || o[(o.indexOf(nb.sort) + 1) % o.length]; },

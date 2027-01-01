@@ -79,7 +79,7 @@ function render() {
 }
 
 register({
-  id: 'learn', label: 'Learn', nav: 5, render,
+  id: 'learn', label: 'Learn', render,
   actions: {
     newsCat: d => { ui.sub.newsCat = d.id; },
     storySave: d => {
