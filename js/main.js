@@ -20,6 +20,7 @@ import { syncAll, onCalendarChange } from './calendar.js';
 import { pushSoon, pushNow, syncFromWidgets, openTarget } from './widgets.js';
 import { syncNow, syncSoon } from './sync.js';
 import { voiceAdd, hear } from './voice.js';
+import { refreshGlance } from './glance.js';
 import './gestures.js';
 import './views/home.js';
 import './views/learn.js';
@@ -119,6 +120,9 @@ async function loadNews() {
   setInterval(() => { if (!document.hidden) syncAll(true); }, 10 * 60e3);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { refreshReminders(); pushNow(); } });
   app.afterCommit = () => { pushSoon(); syncSoon(() => { if (!typing()) render(); }); };
+  const glance = () => refreshGlance().then(fresh => { if (fresh && !typing()) render(); }).catch(() => {});
+  glance(); setInterval(() => { if (!document.hidden) glance(); }, 30 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) glance(); });
   const sheetSync = () => syncNow().then(r => { if (r && r.received && !typing()) commit(); });
   sheetSync(); setInterval(() => { if (!document.hidden) sheetSync(); }, 5 * 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) sheetSync(); });

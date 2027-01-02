@@ -7,6 +7,7 @@ import { saveBackup, isNative, notifyPermission, notifyTest, listAutoBackups, re
 import { refreshReminders } from '../reminders-run.js';
 import { readLog, clearLog, logText, VERSION } from '../log.js';
 import { pushNow } from '../widgets.js';
+import { ZONES, CURRENCIES, DEFAULT_PLACE, findPlace, addClock, refreshGlance } from '../glance.js';
 import { getLink, setLink, syncNow, syncStatus } from '../sync.js';
 import { getSources, addSource, removeSource, syncAll, getHidden, setHidden } from '../calendar.js';
 
@@ -21,6 +22,12 @@ function render() {
 
   <div class="card"><h2>Profile</h2><form data-form="profile" class="inline">${field('Your name', 'name', `value="${esc(S.profile.name)}"`)}${field('Roll number', 'roll', `value="${esc(S.profile.roll)}"`)}${field('Starting at (optional)', 'company', `value="${esc(S.profile.company)}" placeholder="e.g. Deloitte"`)}${field('Start date (optional)', 'joining', `type="date" value="${esc(S.profile.joining)}"`)}<button>Save</button></form>
     <p class="muted">Your name appears in the greeting. A start date adds a countdown to Home.</p></div>
+
+  <div class="card"><h2>Weather and clocks</h2>
+    <form data-form="placeSave" class="syncbox">${field('City for the weather', 'city', `value="${esc((S.place || DEFAULT_PLACE).name)}" placeholder="Goa"`)}<div class="row"><button class="primary">Find</button></div></form>
+    <ul class="list">${(S.clocks || []).map(k => `<li><div class="grow"><span class="title">${esc(k.name)}</span><div class="muted">${esc(k.tz)}</div></div><button class="ghost x" data-act="clockDel" data-id="${esc(k.id)}" aria-label="Remove ${esc(k.name)}">&times;</button></li>`).join('') || '<li><span class="muted">Add up to four places to see their time on Today.</span></li>'}</ul>
+    <form data-form="clockAdd" class="syncbox"><div class="inline">${field('Name', 'name', 'placeholder="Sister, Brazil..." maxlength="30" required')}<label>Place<select name="tz">${ZONES.map(([z, l]) => `<option value="${z}">${l}</option>`).join('')}</select></label></div><button class="tonal">Add a clock</button></form>
+    <form data-form="currencySave" class="syncbox"><label>Show the rupee rate for<select name="cur">${CURRENCIES.map(([c, l]) => `<option value="${c}" ${(S.watchCurrency || 'BRL') === c ? 'selected' : ''}>${l}</option>`).join('')}</select></label><button class="tonal">Save</button></form></div>
 
   <div class="card"><h2>Sheet sync</h2>
     <p class="muted" style="padding:0 12px 8px">Trade tasks, spends and who owes whom with your own Google Sheet, so Claude and other tools see them too. Health stays on this phone. Set up the link once with docs/sync/Code.gs.</p>
@@ -71,6 +78,7 @@ function render() {
 register({
   id: 'settings', label: 'Settings', render,
   actions: {
+    clockDel: d => { S.clocks = (S.clocks || []).filter(k => k.id !== d.id); },
     syncNow: () => { syncNow().then(() => commit()); },
     syncOff: () => { setLink('', ''); },
     theme: d => { S.theme = d.id; },
@@ -95,6 +103,9 @@ register({
     wipe: () => { if (confirm('Erase all data on this device? Export a backup first.')) { reset(); location.reload(); } },
   },
   forms: {
+    placeSave: f => { const n = String(f.city || '').trim(); if (!n) return; findPlace(n).then(p => { if (p) { S.place = p; refreshGlance(true).then(() => commit()); } else alert('I could not find that place.'); commit(); }).catch(() => alert('Could not look that up. Check your connection.')); },
+    clockAdd: f => { addClock(String(f.name || '').trim(), f.tz); },
+    currencySave: f => { S.watchCurrency = f.cur || 'BRL'; refreshGlance(true).then(() => commit()); },
     syncSave: f => { setLink(f.url, f.key); if (getLink()) syncNow().then(() => commit()); },
     calHide: f => { setHidden(f.words); },
     calAdd: f => {

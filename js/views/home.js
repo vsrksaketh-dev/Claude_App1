@@ -16,6 +16,7 @@ import { colorFor, isClass } from '../colors.js';
 import { attendBtns } from './academics.js';
 import { upcomingExams, examDays, dailyTarget } from '../study.js';
 import { reviewDue, weekTop } from './review.js';
+import { glanceHtml } from '../glance.js';
 
 const hm = ms => { const d = new Date(ms); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
 const hhmm = ms => { const d = new Date(ms); return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
@@ -97,6 +98,7 @@ function render() {
   return `
   <header class="top today-head"><div><p class="eyebrow">${greet()}${S.profile.name ? ', ' + esc(S.profile.name.split(' ')[0]) : ''} · ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</p><h1>${d.toLocaleDateString('en-IN', { weekday: 'long' })}</h1><p class="sub">${esc(summary)}${late ? ` · <span class="late">${late} overdue</span>` : ''}${countdown ? esc(countdown) : ''}</p></div><div class="top-r">${me()}</div></header>
   ${heroNext(t)}
+  ${glanceHtml()}
   ${reviewDue() ? `<button class="banner" data-nav="review">${icon('spark', 20)}<span class="grow"><b>Your weekly review</b><span class="muted"> · five minutes: tidy what is open, pick next week's three</span></span>${icon('chevron', 18)}</button>` : ''}
   ${exSoon.length ? `<button class="banner ${examDays(exSoon[0]) <= 3 ? 'bad' : ''}" data-nav="academics">${icon('school', 20)}<span class="grow"><b>${esc(exSoon[0].subject)} in ${examDays(exSoon[0]) === 0 ? 'today' : examDays(exSoon[0]) + ' day' + (examDays(exSoon[0]) === 1 ? '' : 's')}</b><span class="muted">${tgt.left ? ` · revise ${tgt.perDay} topic${tgt.perDay === 1 ? '' : 's'} today` : ` · ${exSoon.length} paper${exSoon.length === 1 ? '' : 's'} ahead`}</span></span>${icon('chevron', 18)}</button>` : ''}
   <form data-form="quick" data-keep class="capture">${icon('plus', 18)}<input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em><button class="primary">Add</button><button type="button" class="iconbtn mic" data-act="voiceAdd" aria-label="Add by voice">${icon('mic', 22)}</button></form>

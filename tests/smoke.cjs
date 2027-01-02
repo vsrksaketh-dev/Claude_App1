@@ -3,14 +3,22 @@
 const { chromium } = require(process.argv[2]);
 const fs = require('fs'), path = require('path');
 const port = process.argv[3] || 8123;
+// Pretend weather, air quality, rate and place search, so no test depends on the internet.
+const mockNet = async ctx => ctx.route(u => /open-meteo\.com|frankfurter\.app/.test(u.href), r => {
+  const u = r.request().url(), j = o => r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify(o) });
+  if (/geocoding/.test(u)) return j({ results: [{ name: 'Panaji', admin1: 'Goa', latitude: 15.49, longitude: 73.83 }] });
+  if (/air-quality/.test(u)) return j({ current: { us_aqi: 85 } });
+  if (/frankfurter/.test(u)) return j({ rates: { BRL: 0.062, USD: 0.012 } });
+  return j({ current: { temperature_2m: 29.4, apparent_temperature: 33, weather_code: 2 }, daily: { temperature_2m_max: [32], temperature_2m_min: [24], precipitation_probability_max: [20] } });
+});
 // A fixed clock (today at noon) so the test gives the same result at any hour, in any timezone.
 const NOW_MS = new Date().setHours(12, 0, 0, 0);
 const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if (!cond) process.exitCode = 1; };
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
   const newCtx = b.newContext.bind(b), newPg = b.newPage.bind(b);
-  b.newContext = async o => { const c = await newCtx({ reducedMotion: 'reduce', ...o }); await c.clock.setFixedTime(NOW_MS); return c; };
-  b.newPage = async o => { const g = await newPg({ reducedMotion: 'reduce', ...o }); await g.clock.setFixedTime(NOW_MS); return g; };
+  b.newContext = async o => { const c = await newCtx({ reducedMotion: 'reduce', ...o }); await c.clock.setFixedTime(NOW_MS); await mockNet(c); return c; };
+  b.newPage = async o => { const g = await newPg({ reducedMotion: 'reduce', ...o }); await g.clock.setFixedTime(NOW_MS); await mockNet(g.context()); return g; };
   const p = await b.newPage({ viewport: { width: 390, height: 844 } });
   const errs = []; p.on('pageerror', e => errs.push(e.message)); p.on('console', m => m.type() === 'error' && errs.push(m.text()));
   await p.goto(`http://localhost:${port}/`); await p.waitForSelector('h1');
@@ -635,6 +643,21 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   // no circles: check boxes, the add button and the bottom bar are rounded squares
   await nav('tasks');
   ok('check boxes and the add button are rounded squares, not circles', await p.evaluate(() => { const r = el => parseFloat(getComputedStyle(el).borderTopLeftRadius); const t = document.querySelector('input.tick'); const f = document.querySelector('.fab'); return (!t || r(t) < 12) && r(f) < f.getBoundingClientRect().width / 2 - 4; }));
+
+  // ---- weather, air quality, clocks and the rupee rate on Today ----
+  await nav('home'); await p.waitForSelector('.glance', { timeout: 8000 });
+  ok('Today shows the weather with its feel, high, low and rain chance', /29°/.test(await p.textContent('.glance .wx')) && /Partly cloudy/.test(await p.textContent('.glance .wx')) && /H 32° L 24° · rain 20%/.test(await p.textContent('.glance .wx')));
+  ok('and the air quality with a word for it', /AQI 85 Moderate/.test(await p.textContent('.glance .wx')));
+  ok('and the rupee rate for the currency you watch', /₹100 = R\$6\.20/.test(await p.textContent('.glance .clocks')));
+  await p.click('[data-nav=settings]'); await p.fill('[data-form=clockAdd] [name=name]', 'Sister'); await p.click('[data-form=clockAdd] button');
+  await p.fill('[data-form=placeSave] [name=city]', 'Panaji'); await p.click('[data-form=placeSave] button'); await p.waitForTimeout(500);
+  ok('a place is found by name and kept', await p.evaluate(async () => { const c = await import('/js/core.js'); return c.S.place && c.S.place.name === 'Panaji, Goa' && c.S.clocks.some(k => k.name === 'Sister'); }));
+  await nav('home'); await p.waitForSelector('.glance .clk');
+  ok('a clock shows the local time in another place, with tomorrow or yesterday when the day differs', /Sister/.test(await p.textContent('.glance .clocks')) && /\d{1,2}:\d{2}(am|pm)/.test(await p.textContent('.glance .clk')));
+  await p.click('[data-nav=settings]'); await p.selectOption('[data-form=currencySave] [name=cur]', 'USD'); await p.click('[data-form=currencySave] button'); await p.waitForTimeout(500); await nav('home');
+  ok('the watched currency can be changed', /₹100 = \$1\.20/.test(await p.textContent('.glance .clocks')));
+  await p.click('[data-nav=settings]'); await p.click('[data-act=clockDel]'); await nav('home');
+  ok('a clock can be removed', !(await p.locator('.glance .clk').count()));
 
   // ---- voice add: a pretend speech dialog returns words; they become a task through the plain-words parser ----
   const vctx = await b.newContext({ viewport: { width: 390, height: 844 } });

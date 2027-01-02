@@ -8,6 +8,7 @@ Newest first. One line per change, in plain words. The full detail is in `git lo
 - **Life** has Habits, Money (this month by category, add a spend, who owes whom) and Health (sleep, water, mood; stays on the phone).
 - Notes also got page templates (class, meeting, reading, interview prep, weekly review, journal), #tags with a tag row, [[links]] between pages with a Linked from list, and Today's note. Learn stories have a Listen button that uses the phone's voice. Every check box is now a rounded square.
 - **Add by voice.** A mic beside the add fields, in the add sheet and on Today and Tasks, and an "Add by voice" icon shortcut (long-press the app icon) open the phone's speech dialog. The words go through the plain-words parser ("Submit the report friday 5pm important"), a message shows what was understood with Undo, and "note ..." saves a note instead.
+- **Weather and clocks on Today.** Temperature, feel, high, low, rain chance and air quality for your city (default Goa; set it in Settings), the time in up to four places you call (tomorrow or yesterday shown when the day differs), and the rupee rate for a currency you pick. All free and keyless (Open-Meteo, Frankfurter), refreshed every 30 minutes, hidden when offline with no copy.
 - **Sheet sync** (Settings): tasks, spends and who-owes-whom trade changed rows with your own Google Sheet through an Apps Script link (`docs/sync/Code.gs`), so Claude can see and add them.
 
 ## 2 Jan 2027 (first pass)
