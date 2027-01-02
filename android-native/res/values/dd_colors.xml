@@ -5,16 +5,16 @@
     <color name="dd_wash1">#00000000</color>
     <color name="dd_wash2">#00000000</color>
     <color name="dd_inner">#00FFFFFF</color>
-    <color name="dd_inset">#FFECE9F6</color>
+    <color name="dd_inset">#FFE8EDEF</color>
     <color name="dd_hair">#00000000</color>
     <color name="dd_rim">#24000000</color>
-    <color name="dd_text">#16141F</color>
-    <color name="dd_muted">#625F74</color>
-    <color name="dd_accent">#4A3FD6</color>
-    <color name="dd_tint">#FFE2DEFF</color>
-    <color name="dd_warn">#9A5300</color>
-    <color name="dd_warn_tint">#FFFFE8C7</color>
-    <color name="dd_bad">#C13A2F</color>
-    <color name="dd_bad_tint">#FFFFDAD5</color>
+    <color name="dd_text">#1B2428</color>
+    <color name="dd_muted">#536067</color>
+    <color name="dd_accent">#0E7C74</color>
+    <color name="dd_tint">#FFD3ECE8</color>
+    <color name="dd_warn">#6E5200</color>
+    <color name="dd_warn_tint">#FFF4EBC6</color>
+    <color name="dd_bad">#B3261E</color>
+    <color name="dd_bad_tint">#FFF9E0DD</color>
     <color name="dd_on_accent">#FFFFFF</color>
 </resources>
