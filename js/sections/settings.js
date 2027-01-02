@@ -24,6 +24,7 @@ function render() {
     <p class="muted">Your name appears in the greeting. A start date adds a countdown to Home.</p></div>
 
   <div class="card"><h2>Weather and clocks</h2>
+    <label class="check" style="padding:0 12px"><input type="checkbox" data-act="glanceToggle" ${S.showGlance === false ? '' : 'checked'}> <span>Show a weather and clocks line on Today</span></label>
     <form data-form="placeSave" class="syncbox">${field('City for the weather', 'city', `value="${esc((S.place || DEFAULT_PLACE).name)}" placeholder="Goa"`)}<div class="row"><button class="primary">Find</button></div></form>
     <ul class="list">${(S.clocks || []).map(k => `<li><div class="grow"><span class="title">${esc(k.name)}</span><div class="muted">${esc(k.tz)}</div></div><button class="ghost x" data-act="clockDel" data-id="${esc(k.id)}" aria-label="Remove ${esc(k.name)}">&times;</button></li>`).join('') || '<li><span class="muted">Add up to four places to see their time on Today.</span></li>'}</ul>
     <form data-form="clockAdd" class="syncbox"><div class="inline">${field('Name', 'name', 'placeholder="Sister, Brazil..." maxlength="30" required')}<label>Place<select name="tz">${ZONES.map(([z, l]) => `<option value="${z}">${l}</option>`).join('')}</select></label></div><button class="tonal">Add a clock</button></form>
@@ -78,6 +79,7 @@ function render() {
 register({
   id: 'settings', label: 'Settings', render,
   actions: {
+    glanceToggle: () => { S.showGlance = S.showGlance === false; },
     clockDel: d => { S.clocks = (S.clocks || []).filter(k => k.id !== d.id); },
     syncNow: () => { syncNow().then(() => commit()); },
     syncOff: () => { setLink('', ''); },

@@ -646,8 +646,8 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   // ---- weather, air quality, clocks and the rupee rate on Today ----
   await nav('home'); await p.waitForSelector('.glance', { timeout: 8000 });
-  ok('Today shows the weather with its feel, high, low and rain chance', /29°/.test(await p.textContent('.glance .wx')) && /Partly cloudy/.test(await p.textContent('.glance .wx')) && /H 32° L 24° · rain 20%/.test(await p.textContent('.glance .wx')));
-  ok('and the air quality with a word for it', /AQI 85 Moderate/.test(await p.textContent('.glance .wx')));
+  ok('Today shows the weather in one quiet line: temperature, sky, high and low', /29°/.test(await p.textContent('.glance .wx')) && /Partly cloudy/.test(await p.textContent('.glance .wx')) && /H 32° L 24°/.test(await p.textContent('.glance .wx')));
+  ok('and the air quality', /AQI 85/.test(await p.textContent('.glance .wx')));
   ok('and the rupee rate for the currency you watch', /₹100 = R\$6\.20/.test(await p.textContent('.glance .clocks')));
   await p.click('[data-nav=settings]'); await p.fill('[data-form=clockAdd] [name=name]', 'Sister'); await p.click('[data-form=clockAdd] button');
   await p.fill('[data-form=placeSave] [name=city]', 'Panaji'); await p.click('[data-form=placeSave] button'); await p.waitForTimeout(500);
@@ -656,9 +656,17 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('a clock shows the local time in another place, with tomorrow or yesterday when the day differs', /Sister/.test(await p.textContent('.glance .clocks')) && /\d{1,2}:\d{2}(am|pm)/.test(await p.textContent('.glance .clk')));
   await p.click('[data-nav=settings]'); await p.selectOption('[data-form=currencySave] [name=cur]', 'USD'); await p.click('[data-form=currencySave] button'); await p.waitForTimeout(500); await nav('home');
   ok('the watched currency can be changed', /₹100 = \$1\.20/.test(await p.textContent('.glance .clocks')));
-  await p.click('[data-nav=settings]'); await p.click('[data-act=clockDel]'); await nav('home');
+  await p.click('[data-nav=settings]'); await p.click('[data-act=glanceToggle]'); await nav('home');
+  ok('the whole line can be switched off in Settings', await p.locator('.glance').count() === 0);
+  await p.click('[data-nav=settings]'); await p.click('[data-act=glanceToggle]'); await p.click('[data-act=clockDel]'); await nav('home');
   ok('a clock can be removed', !(await p.locator('.glance .clk').count()));
 
+  // ---- bank spends that arrive from the Sheet: unclear ones ask "What was this?" ----
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.spends.push({ id: 'pw-1', date: (await import('/js/util.js')).today(), amt: 340, cat: 'other', note: 'Corner shop', src: 'pennywise' }, { id: 'pw-2', date: (await import('/js/util.js')).today(), amt: 220, cat: 'food', note: 'Swiggy', src: 'pennywise' }); c.commit(); });
+  await p.click('#nav [data-nav=life]'); await p.click('#view .tabs [data-id=money]');
+  ok('an unclear bank spend is asked about, a clear one is not', await p.locator('.ask:has-text("Corner shop")').count() === 1 && await p.locator('.ask:has-text("Swiggy")').count() === 0 && await p.locator('li:has-text("Swiggy") .chip:has-text("Bank")').count() === 1);
+  await p.click('.ask:has-text("Corner shop") [data-act=spendCat][data-cat=shop]');
+  ok('one tap gives it a category and it leaves the question list', await p.locator('.ask').count() === 0 && await p.evaluate(async () => (await import('/js/core.js')).S.spends.find(x => x.id === 'pw-1').cat === 'shop'));
   // ---- voice add: a pretend speech dialog returns words; they become a task through the plain-words parser ----
   const vctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await vctx.addInitScript(() => { window.__said = ['Submit the report friday 5pm important', 'note ask Ravi about the deck', '']; window.Capacitor = { isNativePlatform: () => false, Plugins: { Voice: { listen: async () => ({ text: window.__said.shift() || '' }) } } }; });

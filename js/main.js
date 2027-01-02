@@ -120,7 +120,7 @@ async function loadNews() {
   setInterval(() => { if (!document.hidden) syncAll(true); }, 10 * 60e3);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { refreshReminders(); pushNow(); } });
   app.afterCommit = () => { pushSoon(); syncSoon(() => { if (!typing()) render(); }); };
-  const glance = () => refreshGlance().then(fresh => { if (fresh && !typing()) render(); }).catch(() => {});
+  const glance = () => (S.showGlance === false ? Promise.resolve(false) : refreshGlance()).then(fresh => { if (fresh && !typing()) render(); }).catch(() => {});
   glance(); setInterval(() => { if (!document.hidden) glance(); }, 30 * 60e3);
   document.addEventListener('visibilitychange', () => { if (!document.hidden) glance(); });
   const sheetSync = () => syncNow().then(r => { if (r && r.received && !typing()) commit(); });

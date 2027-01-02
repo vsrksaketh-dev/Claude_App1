@@ -44,11 +44,13 @@ const timeIn = tz => { const now = new Date(), o = { timeZone: tz }; const day =
   const t = now.toLocaleTimeString('en-IN', { ...o, hour: 'numeric', minute: '2-digit', hour12: true }).replace(' ', '').toLowerCase(), d = day(now);
   return { t, note: d > mine ? 'tomorrow' : d < mine ? 'yesterday' : '' }; };
 
+// One quiet line: temperature, the sky and the air; a second small line only if you keep clocks or watch a rate. Switch it off in Settings.
 export function glanceHtml() {
-  const c = read(), p = place(), w = c && c.weather, clocks = S.clocks || [], cur = S.watchCurrency || 'BRL';
+  if (S.showGlance === false) return '';
+  const c = read(), w = c && c.weather, clocks = S.clocks || [], cur = S.watchCurrency || 'BRL';
   const rate = c && c.rate ? `<span class="rate">₹100 = ${SYMBOL[cur] || ''}${(c.rate * 100).toFixed(2)}</span>` : '';
   if (!w && !clocks.length && !rate) return '';
-  const wx = w ? `<div class="wx"><b class="deg">${Math.round(w.t)}°</b><div class="wxs"><span class="title">${esc(WMO(w.code))}</span><span class="muted">${esc(p.name)} · feels ${Math.round(w.feels)}° · H ${Math.round(w.hi)}° L ${Math.round(w.lo)}° · rain ${w.rain == null ? 0 : w.rain}%</span></div>${c.aqi != null ? `<span class="chip ${c.aqi > 150 ? 'bad' : c.aqi > 100 ? 'warn' : 'ok'}">AQI ${Math.round(c.aqi)} ${esc(aqiText(c.aqi))}</span>` : ''}</div>` : '';
+  const wx = w ? `<div class="wx"><b class="deg">${Math.round(w.t)}°</b><span class="title">${esc(WMO(w.code))}</span><span class="muted">H ${Math.round(w.hi)}° L ${Math.round(w.lo)}°${w.rain >= 40 ? ` · rain ${w.rain}%` : ''}</span>${c.aqi != null ? `<span class="chip ${c.aqi > 150 ? 'bad' : c.aqi > 100 ? 'warn' : 'ok'}">AQI ${Math.round(c.aqi)}</span>` : ''}</div>` : '';
   const cl = clocks.length || rate ? `<div class="clocks">${clocks.map(k => { const x = timeIn(k.tz); return `<span class="clk"><em>${esc(k.name)}</em><b>${esc(x.t)}</b>${x.note ? `<small>${x.note}</small>` : ''}</span>`; }).join('')}${rate}</div>` : '';
-  return `<section class="card glance" aria-label="Weather and clocks">${wx}${cl}</section>`;
+  return `<section class="glance" aria-label="Weather and clocks">${wx}${cl}</section>`;
 }

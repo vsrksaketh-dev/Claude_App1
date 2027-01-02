@@ -51,6 +51,7 @@ export const blank = () => ({
   sync: { last: 0, hashes: {} },  // what the Sheet link has already seen (ids and fingerprints), so only changes are sent
   place: null,                 // { name, lat, lon } for the weather on Today (Settings); null means the default (Goa)
   clocks: [],                  // { id, name, tz }  up to four places whose time shows on Today, e.g. family abroad
+  showGlance: true,            // the weather and clocks line on Today (Settings can switch it off)
   watchCurrency: 'BRL',        // the rupee rate shown beside the clocks
   workouts: [],                // { id, date, type, min, note }
   meals: [], calGoal: 2200,    // meals: { id, date, meal, name, kcal }

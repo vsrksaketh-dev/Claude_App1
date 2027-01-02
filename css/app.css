@@ -450,3 +450,11 @@ input[type=checkbox]:not(.tick):checked { background-color: var(--primary); bord
 .clocks { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 18px; }
 .clk { display: inline-flex; align-items: baseline; gap: 6px; } .clk em { font-style: normal; color: var(--muted); font-size: 13px; font-weight: 600; } .clk b { font: 700 16px var(--display); } .clk small { color: var(--faint); font-size: 12px; }
 .rate { margin-left: auto; font: 650 14px var(--display); color: var(--primary); }
+
+/* the weather line: small and quiet, no box of its own */
+section.glance { background: transparent; box-shadow: none; padding: 0 6px; gap: 2px; }
+.wx { gap: 8px 10px; flex-wrap: nowrap; } .wx .deg { font-size: 24px; } .wx .title { font-size: 15px; } .wx .muted { font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
+.clocks { gap: 2px 14px; } .clk b { font-size: 14px; } .rate { font-size: 13px; }
+
+.cats.small { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; } .cats.small button { min-height: 40px; padding: 0 12px; font-size: 13.5px; }
+li.ask { align-items: flex-start; }
