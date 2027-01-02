@@ -12,7 +12,7 @@ mkdirSync('www/vendor', { recursive: true });
 for (const p of ['manifest.webmanifest', 'css', 'data', 'icons', 'fonts', 'sw.js']) cpSync(p, `www/${p}`, { recursive: true });
 cpSync('index.html', 'www/index.html');
 
-const vendor = { preact: 'preact', dexie: 'dexie', minisearch: 'minisearch' };
+const vendor = { preact: 'preact', dexie: 'dexie', minisearch: 'minisearch', tiptap: 'vendor-src/tiptap.js' };
 await build({ entryPoints: Object.fromEntries(Object.entries(vendor).map(([k, v]) => [k, v])), bundle: true, format: 'esm', minify: true, outdir: 'www/vendor', logLevel: 'error' });
 
 const walk = dir => readdirSync(dir).flatMap(f => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));

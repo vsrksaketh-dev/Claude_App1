@@ -16,6 +16,11 @@
     "@capacitor/keyboard": "8.0.7",
     "@capacitor/local-notifications": "8.3.2",
     "@capacitor/share": "8.0.4",
+    "@tiptap/core": "3.35.4",
+    "@tiptap/extension-highlight": "3.35.4",
+    "@tiptap/extension-table": "3.35.4",
+    "@tiptap/pm": "3.35.4",
+    "@tiptap/starter-kit": "3.35.4",
     "dexie": "4.4.7",
     "minisearch": "7.3.0",
     "preact": "10.29.8"

@@ -43,6 +43,7 @@ function morphChildren(parent, source) {
 function morphNode(o, n) {
   if (o.nodeType !== 1) { if (o.nodeValue !== n.nodeValue) o.nodeValue = n.nodeValue; return; }
   syncAttrs(o, n);
+  if (n.hasAttribute('data-own')) return;   // a box another library owns (the notes editor): never touch what is inside
   const tag = o.nodeName;
   if (tag === 'INPUT') {
     if (o.type === 'checkbox' || o.type === 'radio') o.checked = n.hasAttribute('checked');

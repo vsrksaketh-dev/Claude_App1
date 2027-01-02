@@ -10,6 +10,8 @@ import { toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook, COVERS, bookColor, PAPERS, TEMPLATES, fromTemplate, allTags, tagsOf, linkNames, findByTitle, backlinks, dailyNote } from '../notes.js';
 import { agendaOn } from '../agenda.js';
+import { mountEditor, destroyEditor, editorPage, hasEditor, docToBlocks, runCmd, insertCmd, focusStart, focusEnd, activeCmds, canUndo, canRedo } from '../editor.js';
+import { save } from '../store.js';
 import { today } from '../util.js';
 
 const nb = ui.nb = { view: null, book: 'all', page: null, q: '', blk: null, confirm: '', focus: null, newBook: false, sort: 'recent', more: false, fmt: 'type', layout: 'grid', manage: false };
@@ -91,28 +93,13 @@ const pageCard = p => { const pr = checkProgress(p), txt = p.blocks.map(b => b.x
     <button class="pcard-main" data-act="pageOpen" data-id="${esc(p.id)}"><b class="title">${esc(pageTitle(p))}</b>${txt ? `<span class="pre">${esc(txt)}</span>` : ''}
       <span class="foot"><i class="bkdot"></i>${esc(nb.book === 'all' ? bookName(p.bookId) : ago(p.upd || p.at))}${pr ? ` ${pr.done}/${pr.total}` : ''}</span></button></article>`; };
 
-let nIdx = 0;
-const blockRow = (b, all, i) => {
-  if (b.t !== 'n') nIdx = 0;
-  const lvl = Math.min(2, b.l || 0);
-  let mark = '';
-  if (b.t === 'b') mark = `<span class="mk">${['•', '◦', '▪'][lvl]}</span>`;
-  else if (b.t === 'n') { const prev = all[i - 1]; nIdx = prev && prev.t === 'n' && (prev.l || 0) === lvl ? nIdx + 1 : 1; mark = `<span class="mk num">${nIdx}.</span>`; }
-  else if (b.t === 'c') mark = `<input type="checkbox" class="tick" data-act="blkCheck" data-id="${esc(b.id)}" ${b.d ? 'checked' : ''} aria-label="Done">`;
-  const ph = all.length === 1 && !b.x && b.t === 'p' ? ' placeholder="Start typing. Try - for bullets, [] for a checklist, # for a heading, > for a quote"' : '';
-  return `<div class="blk t-${b.t} ${b.d ? 'done' : ''} ${nb.blk === b.id ? 'cur' : ''}" style="--lv:${lvl}" data-flip="b:${esc(b.id)}">${mark}<textarea rows="1" data-grow data-controlled data-blk="${esc(b.id)}" data-bind="blkText" data-id="${esc(b.id)}" aria-label="Line"${ph}>${esc(b.x)}</textarea></div>`;
-};
-
 const linkSection = p => { const out = linkNames(p), back = backlinks(p); if (!out.length && !back.length) return '';
   return `<div class="pg-links linked">${out.length ? `<span class="muted">Links</span>${out.map(n => `<button class="tonal" data-act="openLink" data-name="${esc(n)}">${esc(n)}${findByTitle(n) ? '' : ' (new)'}</button>`).join('')}` : ''}${back.length ? `<span class="muted">Linked from</span>${back.map(q => `<button class="ghost" data-act="pageOpen" data-id="${esc(q.id)}">${esc(pageTitle(q))}</button>`).join('')}` : ''}</div>`; };
 function pageView() {
   const p = cur();
   const sel = p.bookId && book(p.bookId) ? p.bookId : '';
   const pr = checkProgress(p);
-  nIdx = 0;
-  const t = (nb.blk && p.blocks.find(b => b.id === nb.blk))?.t;
-  const fm = (id, ic, label) => `<button data-act="blkType" data-t="${id}" class="${t === id ? 'on' : ''}">${icon(ic, 19)}<span>${label}</span></button>`;
-  const fb = (act, d, ic, label, cls = '') => `<button data-act="${act}" ${d ? `data-d="${d}"` : ''} class="${cls}">${icon(ic, 19)}<span>${label}</span></button>`;
+  const tb = (c, ic, label) => `<button data-act="edCmd" data-c="${c}" aria-label="${label}">${icon(ic, 19)}<span>${label}</span></button>`;
   const links = extractLinks(pageText(p), 6);
   return `<div class="pg-top"><button class="ghost pg-back" data-act="pageClose">${icon('back', 19)}<span>Notes</span></button><span class="row pg-acts">
       <button class="ghost pin ${p.pinned ? 'on' : ''}" data-act="pagePin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned ? 'Unpin' : 'Pin'} page">${icon('bookmark', 20)}</button>
@@ -121,17 +108,15 @@ function pageView() {
   <section class="card editor paper-${esc(p.paper || 'blank')}"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
     <div class="pg-info"><select data-bind="pageBook" aria-label="Book"><option value="" ${sel === '' ? 'selected' : ''}>Inbox</option>${S.books.map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
       <select data-bind="pagePaper" aria-label="Paper">${PAPERS.map(([k, l]) => `<option value="${k}" ${(p.paper || 'blank') === k ? 'selected' : ''}>${l} paper</option>`).join('')}</select>
-      <span class="muted" data-words>${wordCount(p)} words · saved ${esc(ago(p.upd || p.at))}</span>${pr ? `<span class="muted ${pr.done === pr.total ? 'alldone' : ''}">${pr.done}/${pr.total} done</span>` : ''}</div>
-    <div class="blocks">${p.blocks.map((b, i) => blockRow(b, p.blocks, i)).join('')}</div>
+      <span class="muted" data-words>${wordCount(p)} words · saved ${esc(ago(p.upd || p.at))}</span><span class="muted ${pr && pr.done === pr.total ? 'alldone' : ''}" data-prog>${pr ? `${pr.done}/${pr.total} done` : ''}</span></div>
+    <div class="blocks"><div id="ed-host" class="ed-host" data-own></div></div>
     <div class="pg-files">${(p.files || []).filter(isImage).map(f => `<button class="thumb" data-act="fileView" data-id="${esc(f.id)}" aria-label="Open ${esc(f.name)}"><img data-file="${esc(f.id)}" alt="${esc(f.name)}"></button>`).join('')}</div>
     ${(p.files || []).filter(f => !isImage(f)).length ? `<ul class="list files">${p.files.filter(f => !isImage(f)).map(f => `<li><div class="grow"><span class="title">${esc(f.name)}</span><div class="muted">${esc(sizeText(f.size))}</div></div><button class="ghost" data-act="fileOpen" data-id="${esc(f.id)}">Open</button><button class="ghost danger x" data-act="fileDel" data-id="${esc(f.id)}" aria-label="Remove file">×</button></li>`).join('')}</ul>` : ''}
     <div class="pg-add"><button class="ghost addline" data-act="blkAdd">${icon('plus', 17)}<span>Add a line</span></button><label class="attach"><input type="file" data-bind="fileAdd" accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" multiple hidden><span>${icon('clip', 17)}Photo or file</span></label></div>
     ${linkSection(p)}
     ${links.length ? `<div class="pg-links"><span class="muted">Links on this page</span>${linkBtns(links)}</div>` : ''}
     ${pr && pr.done < pr.total ? `<div class="row"><button data-act="pageTasks" data-id="${esc(p.id)}">Turn open checklist items into tasks</button></div>` : ''}</section>
-  <div class="fmtbar" role="toolbar" aria-label="Format the current line">${nb.fmt === 'line'
-    ? `<button data-act="fmtMore" aria-label="Back to line styles">${icon('back', 19)}<span>Styles</span></button><span class="sep"></span>${fb('blkIndent', '1', 'indent', 'Indent')}${fb('blkIndent', '-1', 'outdent', 'Outdent')}${fb('blkMove', '-1', 'up', 'Up')}${fb('blkMove', '1', 'down', 'Down')}${fb('blkDel', '', 'trash', 'Remove', 'danger')}`
-    : `${fm('p', 'text', 'Text')}${fm('h', 'heading', 'Heading')}${fm('b', 'bullet', 'Bullet')}${fm('n', 'number', 'Number')}${fm('c', 'tasks', 'Check')}${fm('q', 'quote', 'Quote')}<span class="sep"></span><button data-act="fmtMore" aria-label="Move, indent or remove the line">${icon('more', 19)}<span>Line</span></button>`}</div>`;
+  <div class="fmtbar" role="toolbar" aria-label="Format the text">${tb('paragraph', 'text', 'Text')}${tb('h2', 'heading', 'Heading')}${tb('bold', 'bold', 'Bold')}${tb('italic', 'italic', 'Italic')}${tb('highlight', 'highlight', 'Mark')}${tb('bulletList', 'bullet', 'Bullet')}${tb('orderedList', 'number', 'Number')}${tb('taskList', 'tasks', 'Check')}${tb('quote', 'quote', 'Quote')}${tb('callout', 'spark', 'Callout')}${tb('table', 'table', 'Table')}${tb('outdent', 'outdent', 'Outdent')}${tb('indent', 'indent', 'Indent')}${tb('undo', 'undo', 'Undo')}${tb('redo', 'redo', 'Redo')}</div>`;
 }
 
 // Full-screen view of an attached photo, with Remove.
@@ -147,16 +132,35 @@ function render() {
 }
 
 const touch = p => { p.upd = Date.now(); };
-const curBlk = p => p.blocks.find(b => b.id === nb.blk) || p.blocks[p.blocks.length - 1];
-const open = id => { nb.page = id; nb.confirm = ''; nb.more = false; nb.fmt = 'type'; window.scrollTo(0, 0); };
+const open = id => { nb.page = id; nb.confirm = ''; nb.more = false; window.scrollTo(0, 0); };
 
-// Typing shortcuts at the start of a text line: "- " bullet, "[] " checkbox, "# " heading, "1. " numbered, "> " quote.
-const SHORT = [[/^(?:-|\*|•) /, 'b'], [/^\[ ?\] /, 'c'], [/^#{1,3} /, 'h'], [/^\d+[.)] /, 'n'], [/^> /, 'q']];
-function shortcut(b) {
-  if (b.t !== 'p') return false;
-  for (const [re, t] of SHORT) { const m = b.x.match(re); if (m) { b.t = t; b.x = b.x.slice(m[0].length); return true; } }
-  return false;
+// ---- the editor (js/editor.js) ----
+// It mounts into #ed-host after each draw, stays put through redraws (the host is marked data-own, see morph.js) and is torn down when the page closes.
+function syncBar() {
+  const on = activeCmds();
+  document.querySelectorAll('.fmtbar [data-c]').forEach(b => {
+    const c = b.dataset.c; b.classList.toggle('on', on.includes(c)); if (c === 'undo') b.disabled = !canUndo(); if (c === 'redo') b.disabled = !canRedo();
+  });
 }
+function onEdit(ed) {
+  const p = cur(); if (!p) return;
+  p.doc = ed.getJSON(); p.blocks = docToBlocks(p.doc); touch(p); save();
+  const w = document.querySelector('[data-words]'); if (w) w.textContent = `${wordCount(p)} words · saved just now`;
+  const pr = checkProgress(p), g = document.querySelector('[data-prog]'); if (g) { g.textContent = pr ? `${pr.done}/${pr.total} done` : ''; g.classList.toggle('alldone', !!pr && pr.done === pr.total); }
+}
+let edToken = 0;
+function ensureEditor() {
+  const host = document.getElementById('ed-host'), p = ui.view === 'notes' && nb.page ? cur() : null;
+  if (!host || !p) { if (hasEditor()) destroyEditor(); return; }
+  if (editorPage() === p.id && host.querySelector('.ProseMirror')) { syncBar(); return; }
+  const token = ++edToken;
+  mountEditor(host, p, { onChange: onEdit, onSelect: syncBar, onSlash: () => { ui.sheet = { kind: 'insert' }; rerender(); } }).then(() => { if (token === edToken) syncBar(); });
+}
+app.after.push(ensureEditor);
+app.sheets.insert = () => {
+  const it = (c, ic, label) => `<button data-act="edInsert" data-c="${c}">${icon(ic, 20)}<span>${label}</span></button>`;
+  return `<h2>Insert</h2><div class="menu">${it('paragraph', 'text', 'Text')}${it('h1', 'heading', 'Big heading')}${it('h2', 'heading', 'Heading')}${it('h3', 'heading', 'Small heading')}${it('bulletList', 'bullet', 'Bullet list')}${it('orderedList', 'number', 'Numbered list')}${it('taskList', 'tasks', 'Checklist')}${it('quote', 'quote', 'Quote')}${it('callout', 'spark', 'Callout')}${it('table', 'table', 'Table')}${it('code', 'text', 'Code')}</div>`;
+};
 
 register({
   id: 'notes', label: 'Notes', render,
@@ -177,7 +181,6 @@ register({
     pageOpen: d => { open(d.id); },
     pageClose: () => { nb.page = null; nb.confirm = ''; nb.blk = null; nb.more = false; },
     pageMore: () => { nb.more = !nb.more; },
-    fmtMore: () => { nb.fmt = nb.fmt === 'line' ? 'type' : 'line'; const p = cur(); if (p && nb.blk) nb.focus = { id: nb.blk }; },
     pagePin: d => { const p = page(d.id); if (p) p.pinned = !p.pinned; },
     // Deleting is one tap: the page goes to Trash (kept 30 days) and the toast offers Undo.
     pageDel: d => { const p = page(d.id); if (!p) return; p.trashed = Date.now(); if (nb.page === p.id) { nb.page = null; nb.blk = null; } nb.confirm = ''; nb.more = false; toast(`Moved "${pageTitle(p).slice(0, 40)}" to Trash`, () => { delete p.trashed; }); },
@@ -186,17 +189,14 @@ register({
     trashEmpty: () => { if (nb.confirm !== 'trash') { nb.confirm = 'trash'; return; } dropFiles(trash()); S.pages = S.pages.filter(p => !p.trashed); nb.confirm = ''; nb.book = 'all'; },
     pageCopy: d => { const p = page(d.id); if (p && navigator.clipboard) navigator.clipboard.writeText(pageText(p)).catch(() => {}); nb.more = false; },
     pageToTask: d => { const p = page(d.id); if (!p) return; const title = pageTitle(p).slice(0, 140); if (!S.tasks.some(t => !t.done && t.title === title)) S.tasks.push({ id: uid(), title, due: '', time: '', repeat: '', important: false, done: false, kind: 'Task', note: 'From the note "' + title + '"' }); nb.more = false; },
-    pageDup: d => { const p = page(d.id); if (!p) return; const c = addPage({ title: (p.title || pageTitle(p)) + ' (copy)', bookId: p.bookId, blocks: p.blocks.map(b => ({ ...b, id: uid() })), files: [] }); open(c.id); },
+    pageDup: d => { const p = page(d.id); if (!p) return; const c = addPage({ title: (p.title || pageTitle(p)) + ' (copy)', bookId: p.bookId, blocks: p.blocks.map(b => ({ ...b, id: uid() })), files: [] }); if (p.doc) c.doc = JSON.parse(JSON.stringify(p.doc)); c.paper = p.paper; open(c.id); },
     fileView: d => { nb.view = d.id || null; },
     fileOpen: d => { const f = (cur()?.files || []).find(x => x.id === d.id); if (f) openFile(f).catch(() => toast('That file could not be opened.')); },
     fileDel: d => { const p = cur(); const f = (p?.files || []).find(x => x.id === d.id); if (!f) return; p.files = p.files.filter(x => x.id !== f.id); nb.view = null; touch(p); toast(`Removed ${f.name}`, () => { p.files.push(f); }); setTimeout(() => { if (!p.files.some(x => x.id === f.id)) removeFile(f); }, 7000); },
     pageTasks: d => { const p = page(d.id); if (p) checklistToTasks(p); },
-    blkAdd: () => { const p = cur(); if (!p) return; const last = p.blocks[p.blocks.length - 1]; const b = blk(last && ['b', 'n', 'c'].includes(last.t) ? last.t : 'p', '', last ? last.l || 0 : 0); p.blocks.push(b); nb.blk = b.id; nb.focus = { id: b.id, pos: 0 }; touch(p); },
-    blkCheck: d => { const p = cur(), b = p?.blocks.find(x => x.id === d.id); if (b) { b.d = !b.d; touch(p); } },
-    blkType: d => { const p = cur(); if (!p) return; const b = curBlk(p); b.t = d.t; if (d.t !== 'c') b.d = false; if (['p', 'h', 'q'].includes(d.t)) b.l = 0; nb.blk = b.id; nb.focus = { id: b.id }; touch(p); },
-    blkIndent: d => { const p = cur(); if (!p) return; const b = curBlk(p); b.l = Math.max(0, Math.min(2, (b.l || 0) + Number(d.d))); nb.focus = { id: b.id }; touch(p); },
-    blkMove: d => { const p = cur(); if (!p) return; const b = curBlk(p), i = p.blocks.indexOf(b), j = i + Number(d.d); if (j < 0 || j >= p.blocks.length) { nb.focus = { id: b.id }; return; } p.blocks.splice(i, 1); p.blocks.splice(j, 0, b); nb.focus = { id: b.id }; touch(p); },
-    blkDel: () => { const p = cur(); if (!p) return; const b = curBlk(p), i = p.blocks.indexOf(b); p.blocks.splice(i, 1); if (!p.blocks.length) p.blocks.push(blk()); const nx = p.blocks[Math.max(0, i - 1)]; nb.blk = nx.id; nb.focus = { id: nx.id, pos: nx.x.length }; touch(p); },
+    blkAdd: () => { focusEnd(); },
+    edCmd: d => { runCmd(d.c); },
+    edInsert: d => { ui.sheet = null; insertCmd(d.c); },
   },
   forms: {
     jot: f => { quickNote(f.text); },
@@ -219,12 +219,6 @@ register({
     pageTitle: el => { const p = cur(); if (p) { p.title = el.value.replace(/\n/g, ' '); touch(p); grow(el); } },
     pagePaper: el => { const p = cur(); if (p) { p.paper = el.value; touch(p); const ed = document.querySelector('.editor'); if (ed) ed.className = 'card editor paper-' + el.value; } },
     pageBook: el => { const p = cur(); if (p) { p.bookId = el.value; touch(p); } },
-    blkText: el => {
-      const p = cur(), b = p?.blocks.find(x => x.id === el.dataset.id); if (!b) return;
-      b.x = el.value; touch(p); nb.blk = b.id;
-      if (shortcut(b)) { nb.focus = { id: b.id, pos: b.x.length }; rerender(); return; }
-      grow(el); const w = document.querySelector('[data-words]'); if (w) w.textContent = `${wordCount(p)} words · saved just now`;
-    },
   },
 });
 
@@ -257,42 +251,9 @@ app.after.push(() => {
   try { el.setSelectionRange(pos, pos); } catch { /* not a text box */ }
 });
 
-// ---- keys inside a line: Enter makes the next line (continuing a list), Backspace at the start steps back ----
-function split(el) {
-  const p = cur(), i = p.blocks.findIndex(x => x.id === el.dataset.blk), b = p.blocks[i]; if (!b) return;
-  const pos = el.selectionStart, before = el.value.slice(0, pos), after = el.value.slice(el.selectionEnd);
-  if (['b', 'n', 'c', 'q'].includes(b.t) && !el.value.trim()) { b.t = 'p'; b.l = 0; b.d = false; b.x = ''; nb.focus = { id: b.id, pos: 0 }; }
-  else {
-    b.x = before;
-    const nxt = blk(['b', 'n', 'c'].includes(b.t) ? b.t : 'p', after, b.l || 0);
-    p.blocks.splice(i + 1, 0, nxt); nb.blk = nxt.id; nb.focus = { id: nxt.id, pos: 0 };
-  }
-  touch(p); commit();
-}
-function back(el) {
-  const p = cur(), i = p.blocks.findIndex(x => x.id === el.dataset.blk), b = p.blocks[i]; if (!b) return;
-  if (b.t !== 'p') { b.t = 'p'; b.d = false; b.l = 0; nb.focus = { id: b.id, pos: 0 }; }
-  else if (i > 0) { const prev = p.blocks[i - 1], at = prev.x.length; prev.x += b.x; p.blocks.splice(i, 1); nb.blk = prev.id; nb.focus = { id: prev.id, pos: at }; }
-  else return false;
-  touch(p); commit();
-}
-// Enter in the title jumps to the first line instead of adding a line break to the title.
-function titleEnter() { const p = cur(); if (!p) return; nb.focus = { id: p.blocks[0].id, pos: 0 }; nb.blk = p.blocks[0].id; rerender(); }
-const isLine = e => e.target && e.target.matches && e.target.matches('textarea[data-blk]');
+// Enter in the title moves to the text instead of adding a line break to the title.
 const isTitle = e => e.target && e.target.matches && e.target.matches('textarea.pg-title');
-document.addEventListener('keydown', e => {
-  if (isTitle(e) && e.key === 'Enter') { e.preventDefault(); titleEnter(); return; }
-  if (!isLine(e)) return;
-  if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); split(e.target); }
-  else if (e.key === 'Backspace' && e.target.selectionStart === 0 && e.target.selectionEnd === 0 && !e.isComposing) { if (back(e.target) !== false) e.preventDefault(); }
-});
-document.addEventListener('beforeinput', e => {   // soft keyboards that do not send key events
-  if (isTitle(e) && (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak')) { e.preventDefault(); titleEnter(); return; }
-  if (!isLine(e)) return;
-  if (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak') { e.preventDefault(); split(e.target); }
-  else if (e.inputType === 'deleteContentBackward' && e.target.selectionStart === 0 && e.target.selectionEnd === 0) { if (back(e.target) !== false) e.preventDefault(); }
-});
-document.addEventListener('focusin', e => { if (isLine(e)) { nb.blk = e.target.dataset.blk; document.querySelectorAll('.blk.cur').forEach(x => x.classList.remove('cur')); e.target.closest('.blk')?.classList.add('cur');
-  const t = cur()?.blocks.find(b => b.id === nb.blk)?.t; document.querySelectorAll('.fmtbar [data-act=blkType]').forEach(b => b.classList.toggle('on', b.dataset.t === t)); } });
-// Tapping the format bar must not take the keyboard away from the line being edited.
+document.addEventListener('keydown', e => { if (isTitle(e) && e.key === 'Enter') { e.preventDefault(); focusStart(); } });
+document.addEventListener('beforeinput', e => { if (isTitle(e) && (e.inputType === 'insertParagraph' || e.inputType === 'insertLineBreak')) { e.preventDefault(); focusStart(); } });
+// Tapping the format bar must not take the keyboard away from the text being edited.
 document.addEventListener('pointerdown', e => { if (e.target.closest && e.target.closest('.fmtbar')) e.preventDefault(); });

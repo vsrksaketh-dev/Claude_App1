@@ -14,6 +14,7 @@ on:
       - 'android-native/**'
       - 'fonts/**'
       - 'scripts/**'
+      - 'vendor-src/**'
       - 'android-signing/**'
       - 'capacitor.config.json'
       - 'package.json'
