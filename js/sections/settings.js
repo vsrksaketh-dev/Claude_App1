@@ -7,6 +7,7 @@ import { saveBackup, isNative, notifyPermission, notifyTest, listAutoBackups, re
 import { refreshReminders } from '../reminders-run.js';
 import { readLog, clearLog, logText, VERSION } from '../log.js';
 import { pushNow } from '../widgets.js';
+import { lockInfo, setPin, setAfter, clearPin, validPin, lockNow } from '../lock.js';
 import { ZONES, CURRENCIES, DEFAULT_PLACE, findPlace, addClock, refreshGlance } from '../glance.js';
 import { getLink, setLink, syncNow, syncStatus } from '../sync.js';
 import { getSources, addSource, removeSource, syncAll, getHidden, setHidden } from '../calendar.js';
@@ -22,6 +23,12 @@ function render() {
 
   <div class="card"><h2>Profile</h2><form data-form="profile" class="inline">${field('Your name', 'name', `value="${esc(S.profile.name)}"`)}${field('Roll number', 'roll', `value="${esc(S.profile.roll)}"`)}${field('Starting at (optional)', 'company', `value="${esc(S.profile.company)}" placeholder="e.g. Deloitte"`)}${field('Start date (optional)', 'joining', `type="date" value="${esc(S.profile.joining)}"`)}<button>Save</button></form>
     <p class="muted">Your name appears in the greeting. A start date adds a countdown to Home.</p></div>
+
+  <div class="card"><h2>App lock</h2>
+    ${lockInfo().on ? `<p class="muted">A PIN is asked when the app opens and after it has been away for a while.</p>
+    <label class="field">Ask again after<select data-bind="lockAfter" aria-label="Ask for the PIN again after">${[[0, 'Every time'], [60, '1 minute'], [300, '5 minutes'], [1800, '30 minutes']].map(([s, l]) => `<option value="${s}" ${lockInfo().after === s ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+    <div class="row"><button class="tonal" data-act="lockTest">Lock now</button><button class="ghost danger" data-act="lockOff">Turn off</button></div>` : `<p class="muted">Ask for a PIN before the app opens. It hides the screen; your notes are not encrypted, and the home screen widgets still show their contents.</p>`}
+    <form data-form="lockSet" class="syncbox">${field(lockInfo().on ? 'New PIN (4 to 8 digits)' : 'PIN (4 to 8 digits)', 'pin', 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="off"')}${field('Again', 'again', 'type="password" inputmode="numeric" pattern="[0-9]*" maxlength="8" required autocomplete="off"')}<div class="row"><button class="primary">${lockInfo().on ? 'Change PIN' : 'Turn on'}</button></div></form></div>
 
   <div class="card"><h2>Weather and clocks</h2>
     <label class="check" style="padding:0 12px"><input type="checkbox" data-act="glanceToggle" ${S.showGlance === false ? '' : 'checked'}> <span>Show a weather and clocks line on Today</span></label>
@@ -79,6 +86,8 @@ function render() {
 register({
   id: 'settings', label: 'Settings', render,
   actions: {
+    lockOff: () => { if (confirm('Turn the app lock off?')) clearPin(); },
+    lockTest: () => { lockNow(); },
     glanceToggle: () => { S.showGlance = S.showGlance === false; },
     clockDel: d => { S.clocks = (S.clocks || []).filter(k => k.id !== d.id); },
     syncNow: () => { syncNow().then(() => commit()); },
@@ -104,7 +113,9 @@ register({
     },
     wipe: () => { if (confirm('Erase all data on this device? Export a backup first.')) { reset(); location.reload(); } },
   },
+  inputs: { lockAfter: el => setAfter(el.value) },
   forms: {
+    lockSet: f => { if (f.pin !== f.again) { alert('The two PINs are different.'); return; } if (!validPin(f.pin)) { alert('Use 4 to 8 digits.'); return; } setPin(f.pin, lockInfo().after).then(() => commit()); },
     placeSave: f => { const n = String(f.city || '').trim(); if (!n) return; findPlace(n).then(p => { if (p) { S.place = p; refreshGlance(true).then(() => commit()); } else alert('I could not find that place.'); commit(); }).catch(() => alert('Could not look that up. Check your connection.')); },
     clockAdd: f => { addClock(String(f.name || '').trim(), f.tz); },
     currencySave: f => { S.watchCurrency = f.cur || 'BRL'; refreshGlance(true).then(() => commit()); },

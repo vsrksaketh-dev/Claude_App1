@@ -508,3 +508,11 @@ button.ghost { display: inline-flex; align-items: center; gap: 6px; }
 .fmtbar::-webkit-scrollbar { display: none; }
 .fmtbar button { flex: 0 0 62px !important; }
 .fmtbar button:disabled { opacity: .35; }
+
+/* ---- app lock ---- */
+#lock { position: fixed; inset: 0; z-index: var(--z-dialog); background: var(--bg); display: grid; place-items: center; padding: 24px; }
+#lock .lock-box { width: min(320px, 100%); display: grid; gap: 14px; text-align: center; }
+#lock h1 { font-family: var(--display); font-size: 34px; margin: 0; }
+#lock input { text-align: center; font-size: 28px; letter-spacing: .4em; min-height: 56px; }
+#lock .lock-msg { min-height: 1.3em; margin: 0; color: var(--red, #C0392B); }
+body.locked > :not(#lock) { visibility: hidden; }

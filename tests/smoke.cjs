@@ -678,6 +678,23 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('a clock shows the local time in another place, with tomorrow or yesterday when the day differs', /Sister/.test(await p.textContent('.glance .clocks')) && /\d{1,2}:\d{2}(am|pm)/.test(await p.textContent('.glance .clk')));
   await p.click('[data-nav=settings]'); await p.selectOption('[data-form=currencySave] [name=cur]', 'USD'); await p.click('[data-form=currencySave] button'); await p.waitForTimeout(500); await nav('home');
   ok('the watched currency can be changed', /₹100 = \$1\.20/.test(await p.textContent('.glance .clocks')));
+  // ---- app lock ----
+  await p.click('[data-nav=settings]');
+  await p.fill('[data-form=lockSet] [name=pin]', '2468'); await p.fill('[data-form=lockSet] [name=again]', '2468'); await p.click('[data-form=lockSet] button.primary');
+  await p.waitForSelector('[data-act=lockOff]');
+  ok('a PIN can be turned on in Settings and is kept outside the app data', await p.evaluate(async () => { const c = await import('/js/core.js'); const k = JSON.parse(localStorage.getItem('daily-driver-lock')); return !!k.hash && k.hash.length === 64 && !JSON.stringify(c.S).includes(k.hash) && !JSON.stringify(c.S).includes('2468') && !k.hash.includes('2468'); }));
+  await p.reload(); await p.waitForSelector('#lock');
+  ok('the app opens locked and hides the screen', await p.locator('#lock').count() === 1 && await p.evaluate(() => document.body.classList.contains('locked')));
+  await p.fill('#lock [name=pin]', '1111'); await p.press('#lock [name=pin]', 'Enter'); await p.waitForFunction(() => /not the PIN/.test(document.querySelector('#lock .lock-msg').textContent));
+  ok('a wrong PIN is refused', await p.locator('#lock').count() === 1);
+  await p.fill('#lock [name=pin]', '2468'); await p.press('#lock [name=pin]', 'Enter'); await p.waitForSelector('#lock', { state: 'detached' });
+  ok('the right PIN opens the app', !(await p.evaluate(() => document.body.classList.contains('locked'))));
+  await p.click('[data-nav=settings]'); await p.click('[data-act=lockTest]');
+  ok('Lock now locks straight away', await p.locator('#lock').count() === 1);
+  await p.fill('#lock [name=pin]', '2468'); await p.press('#lock [name=pin]', 'Enter'); await p.waitForSelector('#lock', { state: 'detached' });
+  p.once('dialog', d => d.accept()); await p.click('[data-act=lockOff]');
+  ok('the lock can be turned off', await p.evaluate(() => localStorage.getItem('daily-driver-lock') === null));
+  await nav('home');
   await p.click('[data-nav=settings]'); await p.click('[data-act=glanceToggle]'); await nav('home');
   ok('the whole line can be switched off in Settings', await p.locator('.glance').count() === 0);
   await p.click('[data-nav=settings]'); await p.click('[data-act=glanceToggle]'); await p.click('[data-act=clockDel]'); await nav('home');

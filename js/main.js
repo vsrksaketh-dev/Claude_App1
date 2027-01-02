@@ -10,6 +10,8 @@ import { parseQuick, describe } from './nlp.js';
 import { watchErrors, logProblem } from './log.js';
 watchErrors(() => ui.view);
 mount(document.getElementById('root'));
+import { initLock } from './lock.js';
+initLock();
 import { isNative, initBackButton, autoBackup, initNotificationActions, readStateFile, writeStateFile } from './native.js';
 import { completeTask, toggleHabit, habitDone } from './logic.js';
 import { exportJSON, setMirror, adopt } from './store.js';
