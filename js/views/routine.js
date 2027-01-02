@@ -25,7 +25,7 @@ const kindText = h => habitGoal(h) ? `${habitGoal(h)} times a week` : habitTarge
 const meta = h => [kindText(h), (WHEN.find(w => w[0] === h.when) || [])[1] && h.when !== 'anytime' ? WHEN.find(w => w[0] === h.when)[1].toLowerCase() : '', h.time ? 'nudge at ' + h.time : ''].filter(Boolean).join(' · ');
 
 const dots = h => `<div class="wk-dots" role="group" aria-label="${esc(h.name)} this week">${habitWeek(h).map(d => `<button class="wk ${d.done ? 'on' : ''} ${d.today ? 'now' : ''} ${d.off ? 'off' : ''}" ${d.future ? 'disabled' : ''} data-act="habitDay" data-id="${esc(h.id)}" data-date="${d.k}" aria-pressed="${d.done}" aria-label="${esc(fmtDay(d.k))}"><b>${DAYS[new Date(d.k + 'T00:00:00').getDay()].charAt(0)}</b></button>`).join('')}</div>`;
-const history = h => { const hs = weekHistory(h); const max = Math.max(1, ...hs.map(x => Math.max(x.n, x.goal))); return `<div class="wk-hist" aria-label="Last six weeks">${hs.map(x => `<i title="${x.n} of ${x.goal}" class="${x.n >= x.goal ? 'met' : ''}" style="height:${Math.max(6, Math.round(100 * x.n / max))}%"></i>`).join('')}</div>`; };
+const history = h => { const hs = weekHistory(h); if (!hs.some(x => x.n > 0)) return ''; const max = Math.max(1, ...hs.map(x => Math.max(x.n, x.goal))); return `<div class="wk-hist" aria-label="Last six weeks">${hs.map(x => `<i title="${x.n} of ${x.goal}" class="${x.n >= x.goal ? 'met' : ''}" style="height:${Math.max(6, Math.round(100 * x.n / max))}%"></i>`).join('')}</div>`; };
 
 function editor(h) {
   const goalMode = habitGoal(h) > 0, count = habitTarget(h) > 1;

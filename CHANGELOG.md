@@ -10,6 +10,7 @@ Newest first. One line per change, in plain words. The full detail is in `git lo
 - **Add by voice.** A mic beside the add fields, in the add sheet and on Today and Tasks, and an "Add by voice" icon shortcut (long-press the app icon) open the phone's speech dialog. The words go through the plain-words parser ("Submit the report friday 5pm important"), a message shows what was understood with Undo, and "note ..." saves a note instead.
 - **Weather and clocks on Today**, kept small: one quiet line (temperature, sky, high and low, air quality) and a second only if you keep clocks or watch a rate. City, up to four clocks and the currency are in Settings, and a switch turns the whole line off. Free and keyless (Open-Meteo, Frankfurter).
 - **Bank spends from PennyWise.** `docs/sync/Code.gs` now accepts PennyWise's webhook (`docs/sync/PENNYWISE.md` has the steps), maps each expense to a category by its words, keeps every raw post on a Raw tab, and the app shows the unclear ones under "What was this?" in Money for a one-tap category.
+- **Polish pass.** Segmented controls lose their outer shadow and use a proper raised thumb in dark mode; buttons lose the glow; the mic sits beside Add; Today hides free gaps under an hour; habit history hides until there is some; the lead story is flat teal with readable actions.
 - **Sheet sync** (Settings): tasks, spends and who-owes-whom trade changed rows with your own Google Sheet through an Apps Script link (`docs/sync/Code.gs`), so Claude can see and add them.
 
 ## 2 Jan 2027 (first pass)

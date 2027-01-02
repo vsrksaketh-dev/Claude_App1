@@ -55,7 +55,7 @@ function timeline(k) {
   const gap = (a, b) => { const m = Math.round((b - a) / 6e4); return `<div class="tl-gap"><span></span><div class="gp"><span><b>Free ${dur(m)}</b> · ${hm(a)} to ${hm(b)}</span><button class="ghost" data-act="gapPlan" data-t="${hhmm(a)}">${icon('plus', 15)} Plan</button></div></div>`; };
   timed.forEach(e => {
     if (!nowShown && e.start > now && now >= dayStart - 36e5 && now < dayEnd) { out.push(nowLine()); nowShown = true; }
-    if (e.start - cursor >= 45 * 6e4 && cursor < dayEnd) out.push(gap(cursor, Math.min(e.start, dayEnd)));
+    if (e.start - cursor >= 60 * 6e4 && cursor < dayEnd) out.push(gap(cursor, Math.min(e.start, dayEnd)));
     out.push(tlRow(e));
     if (e.end > cursor) cursor = e.end;
   });
@@ -101,7 +101,7 @@ function render() {
   ${glanceHtml()}
   ${reviewDue() ? `<button class="banner" data-nav="review">${icon('spark', 20)}<span class="grow"><b>Your weekly review</b><span class="muted"> · five minutes: tidy what is open, pick next week's three</span></span>${icon('chevron', 18)}</button>` : ''}
   ${exSoon.length ? `<button class="banner ${examDays(exSoon[0]) <= 3 ? 'bad' : ''}" data-nav="academics">${icon('school', 20)}<span class="grow"><b>${esc(exSoon[0].subject)} in ${examDays(exSoon[0]) === 0 ? 'today' : examDays(exSoon[0]) + ' day' + (examDays(exSoon[0]) === 1 ? '' : 's')}</b><span class="muted">${tgt.left ? ` · revise ${tgt.perDay} topic${tgt.perDay === 1 ? '' : 's'} today` : ` · ${exSoon.length} paper${exSoon.length === 1 ? '' : 's'} ahead`}</span></span>${icon('chevron', 18)}</button>` : ''}
-  <form data-form="quick" data-keep class="capture">${icon('plus', 18)}<input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em><button class="primary">Add</button><button type="button" class="iconbtn mic" data-act="voiceAdd" aria-label="Add by voice">${icon('mic', 22)}</button></form>
+  <form data-form="quick" data-keep class="capture">${icon('plus', 18)}<input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em><button type="button" class="iconbtn mic" data-act="voiceAdd" aria-label="Add by voice">${icon('mic', 22)}</button><button class="primary">Add</button></form>
   ${errs.map(s => `<p class="chip warn" style="display:block">${esc(s.name)}: ${esc(s.error)}</p>`).join('')}
 
   <section class="card"><div class="sec-h"><h2>Today</h2>${hasCalendars() ? `<button class="ghost" data-act="calSync">Synced ${lastSync() ? ago(lastSync()) : 'never'}</button>` : '<button class="ghost" data-nav="settings">Connect calendar</button>'}</div>

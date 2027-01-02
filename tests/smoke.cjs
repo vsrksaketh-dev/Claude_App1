@@ -54,11 +54,11 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await nav('home');
 
   // Home: one capture bar, a ranked to-do list, ticked rows sink
-  await p.fill('[data-form=quick] [name=text]', 'Prepare marketing case'); await p.click('[data-form=quick] button');
+  await p.fill('[data-form=quick] [name=text]', 'Prepare marketing case'); await p.click('[data-form=quick] button.primary');
   ok('captured task is on the Anytime list at once', /Prepare marketing case/.test(await p.textContent('.card:has(h2:has-text("Anytime"))')));
   ok('the capture bar keeps the keyboard open', await p.evaluate(() => document.activeElement && document.activeElement.name === 'text'));
-  await p.fill('[data-form=quick] [name=text]', 'Call the placement cell'); await p.click('[data-form=quick] button');
-  await p.fill('[data-form=quick] [name=text]', 'Pack the laptop bag'); await p.click('[data-form=quick] button');
+  await p.fill('[data-form=quick] [name=text]', 'Call the placement cell'); await p.click('[data-form=quick] button.primary');
+  await p.fill('[data-form=quick] [name=text]', 'Pack the laptop bag'); await p.click('[data-form=quick] button.primary');
   const todoItems = () => p.locator('.card:has(h2:has-text("Anytime")) .list > li').allTextContents();
   await p.click('.card:has(h2:has-text("Anytime")) li:has-text("Call the placement cell") [data-act=taskDone]');
   const afterTick = await todoItems();
@@ -371,7 +371,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.click('[data-act=reviewDone] >> nth=0');
   ok('finishing the review returns Home and records it', /Anytime/.test(await view()) && await p.evaluate(async () => Object.values((await import('/js/core.js')).S.reviews).some(r => r.at)));
   // long-press menu on a task
-  await p.fill('[data-form=quick] [name=text]', 'Hold me'); await p.click('[data-form=quick] button');
+  await p.fill('[data-form=quick] [name=text]', 'Hold me'); await p.click('[data-form=quick] button.primary');
   await p.evaluate(() => document.querySelector('li.sw .sw-row') && [...document.querySelectorAll('li.sw')].find(x => /Hold me/.test(x.textContent)).scrollIntoView({ block: 'center' })); await p.waitForTimeout(700);
   const box = await p.locator('li.sw:has-text("Hold me") .sw-row').boundingBox();
   await p.mouse.move(box.x + 60, box.y + box.height / 2); await p.mouse.down(); await p.waitForTimeout(650);
@@ -548,7 +548,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   const hctx = await b.newContext({ viewport: { width: 390, height: 844 } });
   await hctx.addInitScript(() => { window.Capacitor = { isNativePlatform: () => false, Plugins: { Haptics: { impact: o => { (window.__buzz = window.__buzz || []).push(o.style); } } } }; });
   const hp = await hctx.newPage(); await hp.goto(`http://localhost:${port}/`); await hp.waitForSelector('h1');
-  await hp.fill('[data-form=quick] [name=text]', 'Buzz me'); await hp.click('[data-form=quick] button'); await hp.click('li:has-text("Buzz me") [data-act=taskDone]');
+  await hp.fill('[data-form=quick] [name=text]', 'Buzz me'); await hp.click('[data-form=quick] button.primary'); await hp.click('li:has-text("Buzz me") [data-act=taskDone]');
   ok('completing a task gives a short haptic tick', (await hp.evaluate(() => window.__buzz || [])).includes('LIGHT'));
   await hctx.close();
   // tab changes and a row growing into its sheet use View Transitions when motion is allowed (and are skipped with reduced motion)
