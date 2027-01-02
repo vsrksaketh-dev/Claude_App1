@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Night (dark): the app's deep violet-black page with a light lavender accent. -->
-    <color name="dd_bg">#F7110F19</color>
+    <color name="dd_bg">#F7121618</color>
     <color name="dd_wash1">#00000000</color>
     <color name="dd_wash2">#00000000</color>
     <color name="dd_inner">#00FFFFFF</color>

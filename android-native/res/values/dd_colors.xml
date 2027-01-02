@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Drift (light): the app's pale lavender page, ink text, one indigo accent. Nearly opaque so it reads on any wallpaper. -->
-    <color name="dd_bg">#F7F4F2FA</color>
+    <color name="dd_bg">#F7F6F8F9</color>
     <color name="dd_wash1">#00000000</color>
     <color name="dd_wash2">#00000000</color>
     <color name="dd_inner">#00FFFFFF</color>
