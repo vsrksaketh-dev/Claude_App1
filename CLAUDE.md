@@ -8,6 +8,7 @@ node scripts/build-www.mjs                        # compile js/ (JSX to JS) and 
 python3 -m http.server 8000 -d www                # serve the built app (the tests serve www/, never the repo root)
 node tests/smoke.cjs <path-to-playwright> 8000   # end-to-end smoke test (needs Chromium); it fixes the clock at noon and asks for reduced motion
 node tests/ics.test.mjs                          # calendar reader unit tests
+node tests/layout.cjs <path-to-playwright> 8000  # phone layout rules from docs/design/SPEC.md: 48 px hit areas, no overlaps, contrast, motion, keyboard (390x844 and 360x780, light and dark)
 node tests/nlp.test.mjs                          # quick-add parser unit tests
 sh tests/widgets/run.sh <path-to-playwright> 8000 # widget Java on the JVM against stand-in Android classes (needs java and `npm ci`)
 ```

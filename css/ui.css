@@ -1,0 +1,62 @@
+/* Design system v4 (docs/design/SPEC.md). Loaded after app.css: the measured rules every screen must meet.
+   Hit areas of 48 px, no overlaps, contrast of 4.5 to 1, motion within 300 ms. tests/layout.cjs checks all of it. */
+
+/* ---- hit areas ---- */
+button, [data-act], select, textarea, input:not([type=checkbox]):not([type=radio]):not([type=hidden]):not([type=file]), summary { min-height: 48px !important; }
+button.srch, button.me, button.iconbtn, button.x, .list li .ghost.x { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+button.ghost, button.pill, .seg button, .tabs button, .chip-btn, button.listen, button.nsort, button.layout, #nav button { min-height: 48px; }
+.seg button, .tabs button { min-width: 48px; }
+label.check, label:has(> input[type=checkbox]), label:has(> input[type=radio]) { min-height: 48px; display: flex; align-items: center; gap: 10px; }
+.capture select, .capture input[type=time], .capture input[type=date] { min-height: 48px; }
+.habit-preset, button.habitPreset { min-height: 48px; }
+
+/* A tick is a 24 px square inside a 48 px hit area, so it is easy to hit and still quiet to look at. */
+input[type=checkbox].tick { position: relative; width: 48px; height: 48px; min-width: 48px; min-height: 48px; margin: 0; border: 0; border-radius: 8px; background: transparent; }
+input[type=checkbox].tick::before { content: ""; position: absolute; inset: 12px; border-radius: 8px; border: 2px solid var(--faint); background: transparent center / 16px no-repeat; transition: background-color .16s, border-color .16s; }
+input[type=checkbox].tick:hover { border-color: transparent; }
+input[type=checkbox].tick:hover::before { border-color: var(--primary); }
+input[type=checkbox].tick:checked { background-color: transparent; border-color: transparent; background-image: none; }
+input[type=checkbox].tick:checked::before { background-color: var(--primary); border-color: var(--primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+:root[data-theme="dark"] input[type=checkbox].tick:checked::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300332E' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) input[type=checkbox].tick:checked::before { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300332E' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E"); } }
+
+/* Swipe actions live under the row, so they cannot be hit (or overlap anything) until the row is swiped open. */
+.sw-under { visibility: hidden; }
+li.sw.swiping .sw-under, li.sw.open .sw-under { visibility: visible; }
+.sw-under .sw-right button { min-height: 0; }
+
+/* ---- contrast ---- */
+#nav button { color: var(--muted); }
+#nav button.on { color: var(--primary); }
+.chip, .pcard .foot, .tmeta, .cal-key, .tnote { color: var(--muted); }
+
+/* ---- motion ---- */
+main.enter > * { animation-duration: .24s; }
+
+/* ---- remaining measured fixes ---- */
+#nav button.on { color: #0A5F59; }
+:root[data-theme="dark"] #nav button.on { color: var(--primary); }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) #nav button.on { color: var(--primary); } }
+button.gapPlan, [data-act=gapPlan], [data-act=listen], [data-act=storySave], [data-act=talkPoint], [data-act=noteLayout], a.chip, .chip[data-act] { min-height: 48px !important; min-width: 48px; display: inline-flex; align-items: center; justify-content: center; }
+.cal-cell { min-width: 48px; }
+.cal-grid, .cal-month, .cal-body > .cal-weeks { margin-inline: -4px; }
+.wk-dots { gap: 2px; }
+.wk-dots .wk { flex: 1 1 0; min-width: 48px; max-width: none; min-height: 48px; aspect-ratio: auto; }
+.stepper button { width: 48px; min-height: 48px; }
+
+/* counts are plain numbers, not badges */
+.cnt, i.cnt, .seg.pills .cnt { opacity: 1 !important; background: none; color: var(--muted); padding: 0; min-width: 0; font-style: normal; }
+.seg button .cnt, .seg button.on .cnt { color: var(--muted); } .seg button.on .cnt { color: #0A5F59; }
+.chip:not(.ok):not(.warn):not(.bad) { color: var(--ink); }
+
+/* accent text that meets 4.5 to 1 on white, on the tint and on the dark surfaces */
+:root { --primary-text: #0A5F59; }
+:root[data-theme="dark"] { --primary-text: #4FD1C5; --muted: #B3B7C2; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --primary-text: #4FD1C5; --muted: #B3B7C2; } }
+button.ghost, .seg button.on, .tabs button.on, .seg button.on .cnt, #nav button.on { color: var(--primary-text); }
+.chip.ok { color: #14623D; }
+:root[data-theme="dark"] .chip.ok { color: #7FE0A8; }
+.wk-dots { margin-inline: -16px; gap: 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .chip.ok { color: #7FE0A8; } }
+.habit-card b, .habit-card .streak, b.streak { color: var(--primary-text); }
+.recap-grid b { color: var(--primary-text); }

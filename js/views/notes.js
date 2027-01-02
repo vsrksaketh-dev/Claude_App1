@@ -61,7 +61,7 @@ function listView() {
   // ---- the Library: notebooks as book covers on a shelf, then the newest pages as thumbnails ----
   if (nb.book === 'all') {
     const cover = (id, name, n, color) => `<button class="cover" style="--bk:${color}" data-act="noteBook" data-id="${esc(id)}"><span class="spine"></span><span class="cname">${esc(name)}</span><span class="cn">${n} page${n === 1 ? '' : 's'}</span></button>`;
-    const shelf = `<div class="shelf">${S.books.map(x => cover(x.id, x.name, cnt(x.id), bookColor(x))).join('')}${inboxN ? cover('inbox', 'Inbox', inboxN, '#8A8F99') : ''}
+    const shelf = `<div class="shelf">${S.books.map(x => cover(x.id, x.name, cnt(x.id), bookColor(x))).join('')}${inboxN ? cover('inbox', 'Inbox', inboxN, '#5F6675') : ''}
       <button class="cover newbook" data-act="bookNew" aria-label="New notebook"><span class="plus">${icon('plus', 26)}</span><span class="cname">New notebook</span></button></div>`;
     return `${head('Notes', pages.length ? `${pages.length} page${pages.length === 1 ? '' : 's'} in ${S.books.length} notebook${S.books.length === 1 ? '' : 's'}` : 'Your notebooks', `<button class="iconbtn" data-act="pageNew" aria-label="New page">${icon('plus', 24)}</button>`)}
     ${search}${jot}
@@ -73,7 +73,7 @@ function listView() {
     <p class="muted nores" hidden>No page matches that search.</p>`;
   }
   // ---- inside one notebook ----
-  const title = b ? b.name : 'Inbox', color = b ? bookColor(b) : '#8A8F99';
+  const title = b ? b.name : 'Inbox', color = b ? bookColor(b) : '#5F6675';
   const manage = b && nb.manage ? `<section class="manage"><input class="book-name" data-bind="bookName" data-id="${esc(b.id)}" value="${esc(b.name)}" maxlength="40" aria-label="Notebook name">
     <div class="swatches" role="radiogroup" aria-label="Cover colour">${COVERS.map(c => `<button class="sw-c ${bookColor(b) === c ? 'on' : ''}" style="--bk:${c}" data-act="bookColor" data-id="${esc(b.id)}" data-c="${c}" aria-label="Cover ${c}"></button>`).join('')}</div>
     <button class="ghost danger" data-act="bookDel" data-id="${esc(b.id)}">${nb.confirm === 'b:' + b.id ? 'Tap again to delete the notebook' : 'Delete notebook'}</button>
@@ -91,7 +91,7 @@ const layoutToggle = () => `<button class="ghost layout" data-act="noteLayout" a
 const newBookForm = () => `<form data-form="book" class="newbook-form"><input name="name" placeholder="Notebook name, like Interview prep" maxlength="40" required aria-label="Notebook name" autocomplete="off"><button class="primary">Create</button></form>`;
 // A page as a thumbnail card: its title and the start of its text, drawn on the page's own paper, with where it lives.
 const pageCard = p => { const pr = checkProgress(p), txt = p.blocks.map(b => b.x).join(' ').replace(/\s+/g, ' ').trim().slice(0, 150), bk = book(p.bookId);
-  return `<article class="pcard paper-${esc(p.paper || 'blank')} ${p.pinned ? 'pinned' : ''}" data-pg data-menu="page:${esc(p.id)}" data-q="${esc((pageText(p) + ' ' + bookName(p.bookId)).toLowerCase())}" data-flip="p:${esc(p.id)}" style="--bk:${bk ? bookColor(bk) : '#8A8F99'}">
+  return `<article class="pcard paper-${esc(p.paper || 'blank')} ${p.pinned ? 'pinned' : ''}" data-pg data-menu="page:${esc(p.id)}" data-q="${esc((pageText(p) + ' ' + bookName(p.bookId)).toLowerCase())}" data-flip="p:${esc(p.id)}" style="--bk:${bk ? bookColor(bk) : '#5F6675'}">
     <button class="pcard-main" data-act="pageOpen" data-id="${esc(p.id)}"><b class="title">${esc(pageTitle(p))}</b>${txt ? `<span class="pre">${esc(txt)}</span>` : ''}
       <span class="foot"><i class="bkdot"></i>${esc(nb.book === 'all' ? bookName(p.bookId) : ago(p.upd || p.at))}${pr ? ` ${pr.done}/${pr.total}` : ''}</span></button></article>`; };
 

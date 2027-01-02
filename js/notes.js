@@ -11,7 +11,7 @@ export const bookName = id => (id && book(id)?.name) || 'Inbox';
 
 // Notebook covers and page paper. Both are optional fields (book.color, page.paper), so older data needs no migration.
 export const COVERS = ['#2F5D8A', '#1F7A6B', '#C05A34', '#7B5AA6', '#B08419', '#B83E5A', '#4B7A45', '#4C5563'];
-export const bookColor = b => (b && (b.color || COVERS[Math.max(0, S.books.indexOf(b)) % COVERS.length])) || '#8A8F99';
+export const bookColor = b => (b && (b.color || COVERS[Math.max(0, S.books.indexOf(b)) % COVERS.length])) || '#5F6675';
 export const PAPERS = [['blank', 'Blank'], ['lined', 'Lined'], ['grid', 'Grid'], ['dots', 'Dots']];
 export function ensureBook(name) {
   let b = S.books.find(x => x.name === name);
