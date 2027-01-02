@@ -1,110 +1,118 @@
 {
   "date": "2027-01-02",
-  "generated": "2027-01-02T12:23:23+05:30",
+  "generated": "2027-01-02T21:05:22+05:30",
   "items": [
+    {
+      "cat": "International",
+      "title": "Jeremy Bowen: Successful wars have clear strategic objectives - this one hasn't",
+      "summary": "The United States and Israel have reignited their war against Iran. But what is the objective of this conflict?",
+      "why": "",
+      "src": "BBC News",
+      "url": "https://www.bbc.co.uk/news/articles/c5399x2vlkvwo?at_medium=RSS&at_campaign=rss",
+      "img": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/7c5d/live/1125e6d0-069f-11f2-857b-116d6e26972c.jpg"
+    },
+    {
+      "cat": "International",
+      "title": "The curious case of India’s lost property detective",
+      "summary": "For Rakesh Sharma, retirement has done little to curb an obsession that has seen him return 2,000 forgotten belongings.",
+      "why": "",
+      "src": "Al Jazeera",
+      "url": "https://www.aljazeera.com/features/longform/2027/1/2/the-curious-case-of-indias-lost-property-detective?traffic_source=rss"
+    },
+    {
+      "cat": "International",
+      "title": "Trump holds news conference on renewed attacks on Iran",
+      "summary": "S. and Israel launched a wave of strikes that put the region on high alert and drew criticism from incoming Democratic leadership in Congress.",
+      "why": "",
+      "src": "NPR",
+      "url": "https://www.npr.org/2027/01/02/nx-s1-6099132/trump-iran-attacks-news-conference"
+    },
     {
       "cat": "International",
       "title": "What we know about US and Israel's latest strikes on Iran",
       "summary": "US says it dropped the 'Mother of All Bombs' on Iran, reported to be their most powerful non-nuclear munition.",
       "why": "",
       "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss"
+      "url": "https://www.bbc.co.uk/news/articles/ck9ddqxx042do?at_medium=RSS&at_campaign=rss",
+      "img": "https://ichef.bbci.co.uk/ace/standard/240/cpsprodpb/4ca7/live/02d945b0-0684-11f2-a8b9-5b0bac4d155f.jpg"
     },
     {
       "cat": "International",
-      "title": "Democrats pledge congressional push against new US-Israeli attacks on Iran",
-      "summary": "Representatives Khanna and Gonzales-Torres to introduce impeachment articles as Congress eyes blocking war funding.",
+      "title": "Eisenkot says joint US-Israel campaign against Iran was long planned",
+      "summary": "Israeli Prime Minister Gadi Eisenkot says the joint US-Israeli military campaign against Iran was planned.",
       "why": "",
       "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/news/2027/1/2/democrats-pledge-congressional-push-against-new-us-israeli-attacks-on-iran?traffic_source=rss"
+      "url": "https://www.aljazeera.com/video/newsfeed/2027/1/2/2-1-clip-eisenkot-us-israel-joint-campaign-iran-planned?traffic_source=rss"
     },
     {
       "cat": "International",
-      "title": "Analysis: Trump reignites Iran war and readies for fight with Congress",
-      "summary": "The president has launched major military actions in Cuba and Iran just days before Democrats take control of Congress, writes Anthony Zurcher.",
+      "title": "Cuba shows strike damage as U.S. intelligence offers cautious assessment",
+      "summary": "S. S.",
       "why": "",
-      "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/articles/cmkggry0lkxgo?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "cat": "International",
-      "title": "Mamelodi Sundowns’ Arthur Sales dies aged 24 after training-ground injury",
-      "summary": "Sales made his last appearance for Sundowns in their 2-0 defeat by PSG last month at the Intercontinental Cup in Qatar.",
-      "why": "",
-      "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/sports/2027/1/2/mamelodi-sundowns-arthur-sales-brazil-dead-training-ground-injury?traffic_source=rss"
-    },
-    {
-      "cat": "International",
-      "title": "Inside Havana shipyard targeted by US strikes",
-      "summary": "BBC correspondent Will Grant sees inside the destroyed Cuban military facility and naval shipyard, days after a US strike.",
-      "why": "",
-      "src": "BBC News",
-      "url": "https://www.bbc.co.uk/news/videos/c6pww7z5782ko?at_medium=RSS&at_campaign=rss"
-    },
-    {
-      "cat": "International",
-      "title": "Lamine Yamal available for Barcelona derby after month out with injury",
-      "summary": "Teenage prodigy Lamine Yamal has 15 goals and 16 assists in 19 games in all competitions for Barcelona this season.",
-      "why": "",
-      "src": "Al Jazeera",
-      "url": "https://www.aljazeera.com/sports/2027/1/2/lamine-yamal-barcelona-espanyol-injury-available-la-liga-spain?traffic_source=rss"
+      "src": "NPR",
+      "url": "https://www.npr.org/sections/the-picture-show/2027/01/01/nx-s1-6098709/cuba-drones-strikes-havana"
     },
     {
       "cat": "Indian",
-      "title": "DVAC books six prison officials for alleged ₹8.8-lakh embezzlement at Puzhal prison",
-      "summary": "The prison officials have been accused of misappropriating funds by manipulating records relating to the procurement of essential commodities for inmates",
+      "title": "Shaji, Samsudheen allege conspiracy behind calendar entries",
+      "summary": "M.",
       "why": "",
       "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/tamil-nadu/dvac-books-six-prison-officials-for-alleged-88-lakh-embezzlement-at-puzhal-prison/article71882786.ece"
+      "url": "https://www.thehindu.com/news/national/kerala/shaji-samsudheen-allege-conspiracy-behind-calendar-entries/article71884178.ece",
+      "img": "https://th-i.thgim.com/public/incoming/f7k6z0/article71884262.ece/alternates/LANDSCAPE_1200/Calender.jpeg"
     },
     {
       "cat": "Indian",
-      "title": "West Asia crisis: Multiple Air India long hauls diverting; flights to, via region to be impacted",
+      "title": "BJP revamps Minority Morcha, announces new team of national office-bearers",
       "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/west-asia-crisis-multiple-air-india-long-hauls-diverting-flights-to-via-region-to-be-impacted/articleshow/137239586.cms"
+      "url": "https://timesofindia.indiatimes.com/india/bjp-revamps-minority-morcha-announces-new-team-of-national-office-bearers/articleshow/137251402.cms",
+      "img": "https://static.toiimg.com/photo/msid-137251402,imgsize-2361532.cms"
     },
     {
       "cat": "Indian",
-      "title": "No third front or new party; will remain aligned with Congress ideology: Rohit Pawar",
-      "summary": "Rohit Pawar criticised the BJP-led governments at the Centre and in Maharashtra over their handling of farmers' distress, drought, women's microfinance debt and problems faced by shepherds, fishermen, students and youth",
+      "title": "Raja Warring Pitches 'Traditional' Opium As Alternative To 'Chitta' In Punjab",
+      "summary": "Amarinder Singh Raja Warring proposed that drug-addicted youngsters should be identified and issued cards by the Chief Minister's Office (CMO), allowing them access to traditional intoxicants such as opium and poppy husk.",
+      "why": "",
+      "src": "NDTV",
+      "url": "https://www.ndtv.com/india-news/youngsters-are-dying-amarinder-singh-raja-warring-pitches-opium-to-curb-chitta-in-punjab-12542982#publisher=newsstand",
+      "img": "https://c.ndtvimg.com/2026-08/0rmtrpmc_amrinder-singh-raja-warring_625x300_12_August_26.jpg?im=FitAndFill,algorithm=dnn,width=1280,height=720"
+    },
+    {
+      "cat": "Indian",
+      "title": "Man arrested for strangling wife to death in Bandlaguda",
+      "summary": "",
       "why": "",
       "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/maharashtra/no-third-front-or-new-party-will-remain-aligned-with-congress-ideology-rohit-pawar/article71882797.ece"
+      "url": "https://www.thehindu.com/news/national/telangana/man-arrested-for-strangling-wife-to-death-in-bandlaguda/article71883710.ece"
     },
     {
       "cat": "Indian",
-      "title": "India issues advisories for citizens in Israel, Iran as tensions escalate; shares helpline numbers",
-      "summary": "With renewed strikes intensifying regional tensions, Indian embassies in Iran and Israel issued safety advisories. Iran’s mission told nationals to remain indoors, follow news, await further instructions, and keep emergency contacts handy.",
+      "title": "Bihar reverses order to fill women's quota vacancies with men, retains 35% reservation",
+      "summary": "",
       "why": "",
       "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/india-issues-advisories-for-citizens-in-israel-iran-as-tensions-escalate-shares-helpline-numbers/articleshow/137239226.cms"
+      "url": "https://timesofindia.indiatimes.com/india/bihar-reverses-order-to-fill-womens-quota-vacancies-with-men-retains-35-reservation/articleshow/137247738.cms",
+      "img": "https://static.toiimg.com/photo/msid-137251196,imgsize-177629.cms"
     },
     {
       "cat": "Indian",
-      "title": "Telangana IAS transfers Jan 2027 | Major reshuffle; RV Karnan is new MD of Hyderabad Water Board",
-      "summary": "Chevvuru Hari Kiran, Commissioner, Prohibition and Excise was transferred and posted as GHMC Commissioner",
+      "title": "Setback For National People's Party In Manipur As MLA Quits Ahead Of Polls",
+      "summary": "Mayanglambam Rameshwar Singh sent his resignation letter to NPP National President Conrad K. Sangma.",
       "why": "",
-      "src": "The Hindu",
-      "url": "https://www.thehindu.com/news/national/telangana/telangana-ias-transfers-jan-2027-major-reshuffle-rv-karnan-is-new-md-of-hyderabad-water-board/article71882750.ece"
-    },
-    {
-      "cat": "Indian",
-      "title": "Air India, IndiGo issues travel advisory amid fresh escalations in Middle East",
-      "summary": "Air India and IndiGo warned passengers that Middle East airspace restrictions could delay, reroute or cancel some international flights. Both airlines said they were monitoring developments and revising schedules.",
-      "why": "",
-      "src": "Times of India",
-      "url": "https://timesofindia.indiatimes.com/india/air-india-issues-travel-advisory-amid-fresh-escalations-in-middle-east-warns-of-delays-cancellations/articleshow/137237473.cms"
+      "src": "NDTV",
+      "url": "https://www.ndtv.com/india-news/setback-for-national-peoples-party-as-mla-quits-ahead-of-manipur-polls-12542807#publisher=newsstand",
+      "img": "https://c.ndtvimg.com/2027-01/zh0o7tiji_npp-manipur_625x300_02_January_27.jpg?im=FeatureCrop,algorithm=dnn,width=1280,height=720"
     },
     {
       "cat": "Business",
-      "title": "Merger News: ACC-Ambuja Cements amalgamation becomes effective; check share swap ratio, record date",
-      "summary": "Merger News: Ambuja Cement and ACC merger has become effective from January 1, 2027. The merger record date is January 13.",
+      "title": "Anthropic issues apology after Claude chat and location leak to outsider: ‘Shouldn’t have sent it’",
+      "summary": "Anthropic Chief Technology Officer, Rahul Patil has admitted that the company ‘shouldn’t have sent’ user data to its third party vendor who didn't require it. Web and desktop users across all plans from June 2024 to December 2026 have been impacted by the data leak.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/merger-news-acc-ambuja-cements-amalgamation-becomes-effective-check-share-swap-ratio-record-date-11798865708540.html"
+      "url": "https://www.livemint.com/companies/news/anthropic-issues-apology-after-claude-chat-and-location-leak-to-outsider-shouldn-t-have-sent-it-11798899573245.html",
+      "img": "https://www.livemint.com/lm-img/img/2027/01/02/1600x900/logo/217921_1798902131136_4hW1_1798902136200_TCqb_6731118b-9464-4dd9-8c4d-f10214ac618b_vh0C.jpg"
     },
     {
       "cat": "Business",
@@ -116,35 +124,38 @@
     },
     {
       "cat": "Business",
-      "title": "Gurez avalanche: Army steps up search for 10 missing, plans mass evacuation",
-      "summary": "Army deploys NDRF team to Gund Gul Sheikh and plans to airlift bulldozer for burial ground; evacuation of 2,164 civilians to Bandipora prioritised ahead of fresh snowfall",
+      "title": "India better prepared for Gulf flare-up with fuel stocks, more LPG output",
+      "summary": "India subsequently stepped up purchases from Russia, the United States, Latin America and Africa, allowing refiners to substitute supplies from the Gulf with alternative grades",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/india-news/gurez-avalanche-army-steps-up-search-for-10-missing-plans-mass-evacuation-127010200218_1.html"
+      "url": "https://www.business-standard.com/india-news/india-better-prepared-for-gulf-flare-up-with-fuel-stocks-more-lpg-output-127010200525_1.html",
+      "img": "https://bsmedia.business-standard.com/_media/bs/img/hp/home-page/2027-01/02/9343/full/1783391535-797.jpg"
     },
     {
       "cat": "Business",
-      "title": "BYD logs weakest sales growth in 6 years as China EV price war intensifies, overseas expansion slows",
-      "summary": "BYD’s global sales rose just a little in 2026, reaching 4.6 million vehicles, as domestic competition intensified and overseas growth slowed.&nbsp;",
+      "title": "Air India ₹7.72 crore payroll fraud: What is the case against two ex-employees and their spouses?",
+      "summary": "By the time the discrepancies surfaced, both accused staffers had already resigned within days of each other, citing “better opportunity”.",
       "why": "",
       "src": "Mint",
-      "url": "https://www.livemint.com/companies/news/byd-logs-weakest-sales-growth-in-6-years-as-china-ev-price-war-intensifies-overseas-expansion-slows-11798858131955.html"
+      "url": "https://www.livemint.com/companies/news/air-india-7-72-crore-payroll-fraud-what-is-the-case-against-two-ex-employees-and-their-spouses-11798892987843.html",
+      "img": "https://www.livemint.com/lm-img/img/2027/01/02/1600x900/logo/PTI12-09-2026-000115B-0_1798893366966_SZaj_1798893378439_spjZ_acb05c2b-2cb2-432c-94bc-8c6d201a27db_Pavr.jpg"
     },
     {
       "cat": "Business",
-      "title": "Iran launches 'Operation Manifest Triumph'",
+      "title": "US strikes on Iran: Which airports are closed?",
       "summary": "",
       "why": "",
       "src": "Economic Times",
-      "url": "https://economictimes.indiatimes.com/news/international/world-news/iran-launches-operation-manifest-triumph-following-us-israel-strikes-declares-cross-border-war/articleshow/137240493.cms"
+      "url": "https://economictimes.indiatimes.com/world/us/flying-through-dubai-doha-or-tel-aviv-in-the-coming-weeks-what-happened-to-travelers-during-the-last-iran-strikes-and-how-to-protect-your-trip-now/articleshow/137248115.cms"
     },
     {
       "cat": "Business",
-      "title": "Iran-Israel conflict: Indian embassies issue fresh advisories for nationals",
-      "summary": "Indians in Iran have been advised to stay indoors and avoid unnecessary movement, while those in Israel have been told to remain near shelters and not travel to Ben Gurion Airport",
+      "title": "Manappuram Finance appoints Ashish Singh as MD & CEO for five-year term",
+      "summary": "Manappuram Finance has appointed Ashish Singh as MD & CEO for a five-year term, effective January 1, 2027, succeeding V P Nandakumar, who has assumed the role of chairman",
       "why": "",
       "src": "Business Standard",
-      "url": "https://www.business-standard.com/external-affairs-defence-security/news/india-issues-advisory-for-nationals-in-iran-israel-amid-us-israel-strikes-127010200172_1.html"
+      "url": "https://www.business-standard.com/companies/people/manappuram-finance-appoints-ashish-singh-as-md-ceo-for-five-year-term-127010200543_1.html",
+      "img": "https://bsmedia.business-standard.com/_media/bs/img/hp/home-page/2027-01/02/9343/full/1740285914-1434.jpg"
     },
     {
       "cat": "Tech",
@@ -160,7 +171,8 @@
       "summary": "Has someone ever recorded you with a Plaud AI voice recorder? It's possible that a hacker now has a complete recording, transcription, and / or AI summary of things you said.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder"
+      "url": "https://www.theverge.com/tech/1064085/plaud-data-breach-december-2026-ai-recorder",
+      "img": "https://platform.theverge.com/wp-content/uploads/sites/2/2025/08/plaud-note-pro.png?quality=90&#038;strip=all&#038;crop=0,0,100,100"
     },
     {
       "cat": "Tech",
@@ -168,7 +180,17 @@
       "summary": "Math describing a soap solution flowing past an obstacle matches quantum behavior.",
       "why": "",
       "src": "Ars Technica",
-      "url": "https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/"
+      "url": "https://arstechnica.com/science/2027/01/exotic-quantum-vortexes-can-be-modeled-with-soap-bubbles/",
+      "img": "https://cdn.arstechnica.net/wp-content/uploads/2026/12/GettyImages-1287697251-1152x648.jpg"
+    },
+    {
+      "cat": "Tech",
+      "title": "6 Best Gaming Monitors We Wholeheartedly Recommend Right Now",
+      "summary": "After your PC, there’s no more important part of your gaming setup than your monitor. After testing many of the latest models, here are our top picks.",
+      "why": "",
+      "src": "Wired",
+      "url": "https://www.wired.com/story/best-gaming-monitors/",
+      "img": "https://media.wired.com/photos/6b2b289d63d1ee8addbf44a4/master/pass/The-Best-Gaming-Monitors-to-Buy-Right-Now.jpg"
     },
     {
       "cat": "Tech",
@@ -184,15 +206,62 @@
       "summary": "Google has raised prices across its Pixel 11 lineup, with the 512GB model going from $1,019 to $1,099, as spotted earlier by Tom's Guide and Droid Life.",
       "why": "",
       "src": "The Verge",
-      "url": "https://www.theverge.com/tech/1063999/google-pixel-11-price-hike"
+      "url": "https://www.theverge.com/tech/1063999/google-pixel-11-price-hike",
+      "img": "https://platform.theverge.com/wp-content/uploads/sites/2/2026/08/Google-Pixel-11-Pro-review-photos-5.jpg?quality=90&#038;strip=all&#038;crop=0,0,100,100"
     },
     {
-      "cat": "Tech",
-      "title": "Bacterial debris can reset cells' internal clocks",
-      "summary": "Different cells respond differently, and we don't know what mediates the effect.",
+      "cat": "Work",
+      "title": "India Inc's challenge: How to raise productivity",
+      "summary": "India’s 2027 workforce agenda centres on productivity, talent-cost discipline and AI-led skills as firms shift from pilots to measurable business value. Experts from Grant Thornton Bharat, True Search, Aon, Executive Access India and TeamLease highlight blended human-AI teams, internal mobility, 9% baseline pay...",
       "why": "",
-      "src": "Ars Technica",
-      "url": "https://arstechnica.com/science/2027/01/bacterial-debris-can-reset-cells-internal-clocks/"
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/trends/india-incs-challenge-how-to-raise-productivity/137237400",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-1697124/137237400.cms"
+    },
+    {
+      "cat": "Work",
+      "title": "Job seeker loses 95k to airport job racket",
+      "summary": "A Bengaluru job seeker lost Rs 95,005 in a fake recruitment scam after cybercriminals posed as Airports Authority of India officials, demanding registration, training and GST fees via UPI. No interview followed, prompting a cybercrime complaint.",
+      "why": "",
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/trends/job-seeker-loses-95k-to-airport-job-racket/137237318",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-1638408/137237318.cms"
+    },
+    {
+      "cat": "Work",
+      "title": "Tata plans 10k crore project in Seraikela with 150 direct jobs",
+      "summary": "Tata Steel’s planned Rs 10,000 crore electrical steel project in Seraikela-Kharsawan could generate about 150 direct jobs including contractual hiring—and up to 1,500 total employment opportunities. Alongside a Rs 3,000 crore tinplate expansion in Jamshedpur and Rs 14,000 crore annual India capex, workforce...",
+      "why": "",
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/workplace-4-0/tata-plans-10k-crore-project-in-seraikela-with-150-direct-jobs/137237248",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-1883387/137237248.cms"
+    },
+    {
+      "cat": "Work",
+      "title": "Singapore pledges job support amid AI-driven workforce shifts",
+      "summary": "Singapore will strengthen employment support, workforce reskilling and graduate hiring assistance as AI reshapes job roles and the labour market softens, Prime Minister Lawrence Wong said in his 2027 New Year address.",
+      "why": "",
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/trends/singapore-pledges-job-support-amid-ai-driven-workforce-shifts/137223906",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-185018/137223906.cms"
+    },
+    {
+      "cat": "Work",
+      "title": "ABB India appoints former CFO TK Sridhar as Country MD",
+      "summary": "Drawing on over three decades of internal leadership, Sridhar said he will accelerate growth, deepen customer engagement and unlock the full potential of ABB’s technologies.",
+      "why": "",
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/trends/abb-india-appoints-former-cfo-tk-sridhar-as-country-md/137221485",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-432636/137221485.cms"
+    },
+    {
+      "cat": "Work",
+      "title": "Mahindra businesses well positioned to outperform in 2027, says Anish Shah",
+      "summary": "In his 2027 New Year message, Mahindra Group CEO Anish Shah urged employees to pursue bold ideas, accelerate growth and maintain agility after a resilient 2026. Highlighting a culture that pairs performance with care, he called for industry leadership and psychological safety to learn from setbacks as the...",
+      "why": "",
+      "src": "ET HRWorld",
+      "url": "https://hr.economictimes.indiatimes.com/news/leadership/mahindra-businesses-well-positioned-to-outperform-in-2027-says-anish-shah/137219362",
+      "img": "https://etimg.etb2bimg.com/thumb/img-size-49556/137219362.cms"
     }
   ]
 }
