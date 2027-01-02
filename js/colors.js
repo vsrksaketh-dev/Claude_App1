@@ -7,8 +7,8 @@ const COURSES = [
   [/^\s*(EE&EB|EEEB)\b|employee experience/i, '#E4A11B'], // Banana, a shade deeper so it reads on paper
   [/^\s*DTS\b|digital transformation/i, '#0B8043'],      // Basil
 ];
-const OTHERS = ['#039BE5', '#7986CB', '#33B679', '#E67C73', '#F4511E', '#616161', '#795548', '#009688'];
-const KIND = { due: '#C23B31', action: '#D9822B', mail: '#8C919A', task: 'var(--accent)', exam: '#C23B31' };
+const OTHERS = ['#039BE5', '#7986CB', '#33B679', '#5E6AD2', '#C2456F', '#616161', '#795548', '#009688'];
+const KIND = { due: '#C23B31', action: '#7E57C2', mail: '#8C919A', task: 'var(--accent)', exam: '#C23B31' };
 export const courseOf = title => { const t = String(title || ''); const m = t.match(/^\s*([A-Za-z&]{2,8})\s*[·:-]/); return m ? m[1].toUpperCase() : ''; };
 export function colorFor(item) {
   if (item.kind && item.kind !== 'event') return KIND[item.kind] || 'var(--accent)';

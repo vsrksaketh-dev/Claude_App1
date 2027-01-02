@@ -11,10 +11,10 @@ const plugin = name => {
 };
 
 // Save the backup as a file. In the app, open the Android share sheet (Drive, email, WhatsApp, Files...).
-export async function saveBackup(name, text) {
+export async function saveBackup(name, text, mime = 'application/json') {
   if (!isNative()) {
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(new Blob([text], { type: 'application/json' }));
+    a.href = URL.createObjectURL(new Blob([text], { type: mime }));
     a.download = name; a.click();
     return true;
   }

@@ -1,10 +1,17 @@
 // Entry point: loads modules, wires events, boots the app.
 import { ui, app, render, commit, go } from './core.js';
+import { mount } from './shell.jsx';
+import { icon } from './icons.js';
+import { quickNote } from './notes.js';
+import { toast, buzz } from './ui.js';
 import { save } from './store.js';
 import { countdownText } from './util.js';
 import { parseQuick, describe } from './nlp.js';
 import { watchErrors, logProblem } from './log.js';
 watchErrors(() => ui.view);
+mount(document.getElementById('root'));
+import { initLock } from './lock.js';
+initLock();
 import { isNative, initBackButton, autoBackup, initNotificationActions, readStateFile, writeStateFile } from './native.js';
 import { completeTask, toggleHabit, habitDone } from './logic.js';
 import { exportJSON, setMirror, adopt } from './store.js';
@@ -13,26 +20,48 @@ import { today, addDays } from './util.js';
 import { refreshReminders } from './reminders-run.js';
 import { syncAll, onCalendarChange } from './calendar.js';
 import { pushSoon, pushNow, syncFromWidgets, openTarget } from './widgets.js';
+import { syncNow, syncSoon } from './sync.js';
+import { voiceAdd, hear } from './voice.js';
+import { refreshGlance } from './glance.js';
 import './gestures.js';
-import './views/home.js';
-import './views/learn.js';
-import './taskui.js';
-import './views/tasks.js';
-import './views/notes.js';
-import './views/routine.js';
-import './views/search.js';
-import './views/academics.js';
-import './views/review.js';
-import './views/calendar.js';
-import './sections/settings.js';
+import './views/home.jsx';
+import './views/learn.jsx';
+import './taskui.jsx';
+import './views/tasks.jsx';
+import './views/notes.jsx';
+import './views/routine.jsx';
+import './views/money.jsx';
+import './views/search.jsx';
+import './views/academics.jsx';
+import './views/review.jsx';
+import './views/calendar.jsx';
+import './sections/settings.jsx';
 
 // Live preview under any quick-add box: what the typed words will set (date, time, priority, repeat).
-app.inputs.nlp = el => { const out = el.parentElement.querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
+app.inputs.nlp = el => { const out = (el.closest('form') || el.parentElement).querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
 Object.assign(app.actions, {
   sheetClose: () => { ui.sheet = null; },
+  // Listen: the phone's own voice reads a story aloud; tap again to stop. Quiet where the browser has no speech.
+  listen: d => { const ss = window.speechSynthesis; if (!ss) { toast('This phone has no speech voice set up.'); return; } if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(d.say || ''); u.lang = 'en-IN'; ss.speak(u); },
+  voiceAdd: () => { voiceAdd(commit); },
+  // A mic beside a text field: speak, and the words land in the field (the live preview reads them).
+  voiceFill: async d => { const i = document.querySelector(d.sel || '[data-form=capture] input[name=text]'); if (!i) return; try { const t = await hear(); if (t) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } else toast('I did not catch that. Try again.'); } catch (e) { toast(e.message || 'Voice is not available here.'); } },
+  capture: () => { ui.sheet = { kind: 'capture', as: ui.view === 'notes' ? 'note' : 'task' }; },
   sub: d => { ui.sub[d.group] = d.id; },
   openSource: d => { ui.view = d.view; if (d.section) ui.sub[d.view] = d.section; },
 });
+
+// The round add button: one field in plain words ("Submit DHRM fri 5pm !"), saved as a task or a note.
+app.sheets.capture = s => `<h2>Add</h2><form data-form="capture" class="capture-sheet" autocomplete="off">
+  <div class="with-mic"><input name="text" placeholder="Try: Submit DHRM fri 5pm !" aria-label="What to add" maxlength="200" required data-bind="nlp"><button type="button" class="iconbtn mic" data-act="voiceFill" aria-label="Speak">${icon('mic', 22)}</button></div><em class="parsed" hidden></em>
+  <div class="seg pills choose" role="radiogroup" aria-label="Save as"><label><input type="radio" name="as" value="task" ${s.as !== 'note' ? 'checked' : ''}><span>Task</span></label><label><input type="radio" name="as" value="note" ${s.as === 'note' ? 'checked' : ''}><span>Note</span></label></div>
+  <button class="primary wide">Add</button></form>`;
+app.forms.capture = f => {
+  const text = String(f.text || '').trim(); if (!text) return;
+  if (f.as === 'note') quickNote(text); else app.forms.task({ title: text });
+  ui.sheet = null; toast(f.as === 'note' ? 'Note saved' : 'Task added');
+};
+app.after.push(() => { if (ui.sheet && ui.sheet.kind === 'capture' && !ui.sheet.focused) { ui.sheet.focused = true; const i = document.querySelector('[data-form=capture] input[name=text]'); if (i) i.focus({ preventScroll: true }); } });
 
 document.addEventListener('click', e => {
   const to = e.target.closest('[data-go]');
@@ -41,7 +70,8 @@ document.addEventListener('click', e => {
   if (nav) { go(nav.dataset.nav, nav.dataset.sub ? { [nav.dataset.nav]: nav.dataset.sub } : undefined); return; }
   const el = e.target.closest('[data-act]');
   if (!el || !app.actions[el.dataset.act]) return;
-  if (el.type === 'checkbox' && el.checked) app.pop = el.closest('[data-flip]')?.dataset.flip || '';
+  if (el.type === 'checkbox' && el.checked) { app.pop = el.closest('[data-flip]')?.dataset.flip || ''; buzz(); }
+  app.vtSource = el.closest('li[data-flip], li.sw') || null;
   try { app.actions[el.dataset.act](el.dataset, el); } catch (err) { logProblem('action', err, `${ui.view} · ${el.dataset.act}`); }
   if (el.dataset.close) { if (ui.sheet && ui.sheet.kind === 'menu') ui.sheet = null; }
   commit();
@@ -52,7 +82,8 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   try { app.forms[form.dataset.form](Object.fromEntries(new FormData(form)), form); } catch (err) { logProblem('form', err, `${ui.view} · ${form.dataset.form}`); }
   commit();
-  // Quick-add bars keep the keyboard open so several tasks can be typed in a row.
+  // An add form empties itself once its words are saved; quick-add bars also keep the keyboard open so several can be typed in a row.
+  if (form.isConnected && (form.hasAttribute('data-keep') || form.hasAttribute('data-clear'))) { form.reset(); const ps = form.querySelector('.parsed'); if (ps) ps.hidden = true; }
   if (form.hasAttribute('data-keep')) { const again = document.querySelector(`[data-form="${form.dataset.form}"] input, [data-form="${form.dataset.form}"] textarea`); if (again) again.focus({ preventScroll: true }); }
 });
 document.addEventListener('input', e => {
@@ -91,7 +122,13 @@ async function loadNews() {
   document.addEventListener('visibilitychange', () => { if (!document.hidden) syncAll(); });
   setInterval(() => { if (!document.hidden) syncAll(true); }, 10 * 60e3);
   document.addEventListener('visibilitychange', () => { if (document.hidden) { refreshReminders(); pushNow(); } });
-  app.afterCommit = pushSoon;
+  app.afterCommit = () => { pushSoon(); syncSoon(() => { if (!typing()) render(); }); };
+  const glance = () => (S.showGlance === false ? Promise.resolve(false) : refreshGlance()).then(fresh => { if (fresh && !typing()) render(); }).catch(() => {});
+  glance(); setInterval(() => { if (!document.hidden) glance(); }, 30 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) glance(); });
+  const sheetSync = () => syncNow().then(r => { if (r && r.received && !typing()) commit(); });
+  sheetSync(); setInterval(() => { if (!document.hidden) sheetSync(); }, 5 * 60e3);
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) sheetSync(); });
   syncFromWidgets();
   pushSoon();
   window.addEventListener('widgetOpen', syncFromWidgets);

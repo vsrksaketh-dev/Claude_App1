@@ -2,7 +2,7 @@
 const { chromium } = require(process.argv[2]);
 (async () => {
   const b = await chromium.launch({ executablePath: process.env.CHROMIUM || '/opt/pw-browsers/chromium' });
-  const p = await b.newPage({ viewport: { width: 390, height: 844 } });
+  const p = await b.newPage({ viewport: { width: 390, height: 844 }, timezoneId: 'Asia/Kolkata' });
   await p.goto('http://localhost:'+(process.argv[4]||8123)+'/'); await p.waitForSelector('h1');
   await p.evaluate(async () => {
     const c = await import('/js/core.js'); const u = await import('/js/util.js'); const t = u.today();

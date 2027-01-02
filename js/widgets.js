@@ -83,6 +83,7 @@ export function applyOps(ops) {
 export function openTarget(target) {
   if (!target) return;
   let [view, a, b] = target.split(':');
+  if (view === 'voice') { if (app.actions.voiceAdd) app.actions.voiceAdd(); return; }   // the "Add by voice" icon shortcut
   if (view === 'track') view = 'home';
   if (view === 'plan') view = a === 'notes' ? 'notes' : 'tasks';   // the old Plan tab is now Tasks and Notes
   // Notes widget: open a page, start a new page, or jot

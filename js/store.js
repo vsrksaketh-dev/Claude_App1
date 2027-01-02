@@ -1,4 +1,6 @@
-// Persistent state. One JSON blob in localStorage, versioned so it can be migrated as the app grows.
+// Persistent state. One JSON blob, versioned so it can be migrated as the app grows. It lives in IndexedDB (through Dexie), which has
+// no 5 MB limit; a copy is also kept in localStorage as a safety net, so an older build of the app still finds the data.
+import Dexie from 'dexie';
 import { DEFAULT_HABITS } from './data.js';
 import { today, uid } from './util.js';
 
@@ -36,6 +38,8 @@ export const blank = () => ({
   cards: [],                   // { id, front, back, deck, due, interval, ease, reps, seen }
   learnDone: {},               // { date: { guess, framework, jargon, model, news } }
   guess: {},                   // { date: { text, revealed } }
+  noteSearches: [],            // searches kept in Notes (words, #tags or @people)
+  lessons: { done: {} },       // Learn > Lessons: { done: { 'YYYY-MM-DD': lessonId } }
   stats: { tasksDone: {}, cardsReviewed: {} },
   focus: {},                   // { date: minutes }
   focusTags: {},               // { date: { tag: minutes } }
@@ -43,6 +47,14 @@ export const blank = () => ({
   events: [], inboxDone: {},   // events: { id, title, date, time, mins, repeat?, until?, skip?: [dates], where, link } typed into the app
   apps: [], contacts: [], stars: [],                  // career module
   subs: [], expenses: [], budget: 0,                  // money module
+  spends: [],                  // { id, date, amt (rupees), cat, note, src }  money spent (Life > Money); syncs to the Sheet when sync is on
+  owes: [],                    // { id, who, amt, dir: 'owed' (they owe me) | 'owe' (I owe them), note, date, done }
+  health: {},                  // { date: { sleep, water, mood } }  phone only: never synced, never sent anywhere
+  sync: { last: 0, hashes: {} },  // what the Sheet link has already seen (ids and fingerprints), so only changes are sent
+  place: null,                 // { name, lat, lon } for the weather on Today (Settings); null means the default (Goa)
+  clocks: [],                  // { id, name, tz }  up to four places whose time shows on Today, e.g. family abroad
+  showGlance: true,            // the weather and clocks line on Today (Settings can switch it off)
+  watchCurrency: 'BRL',        // the rupee rate shown beside the clocks
   workouts: [],                // { id, date, type, min, note }
   meals: [], calGoal: 2200,    // meals: { id, date, meal, name, kcal }
 });
@@ -74,11 +86,23 @@ function migrate(o) {
   return n;
 }
 
+// Start-up: read both copies and keep the newer one (an older app wrote only localStorage; the first run after the move has only that).
+// Nothing is deleted from localStorage, so going back to an older build loses nothing that was saved before the move.
+export let storageFull = false;   // true when the newest save could not be written anywhere
+let db = null;
+try { db = new Dexie('daily-driver'); db.version(1).stores({ kv: 'key' }); } catch { db = null; }
+const readDexie = async () => { try { const row = db && await db.kv.get('state'); return row ? row.value : null; } catch { db = null; return null; } };
+const writeDexie = json => { if (!db) return Promise.resolve(); return db.kv.put({ key: 'state', value: json }).then(() => { storageFull = false; }).catch(() => { storageFull = true; }); };
+const stamp = raw => { try { return (JSON.parse(raw).meta || {}).savedAt || 0; } catch { return -1; } };
 let state;
-try {
-  const raw = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY);
-  state = raw ? migrate(JSON.parse(raw)) : blank();
-} catch { state = blank(); }
+{
+  const fromDb = await readDexie();
+  let local = null;
+  try { local = localStorage.getItem(KEY) || localStorage.getItem(OLD_KEY); } catch { /* blocked */ }
+  const pick = fromDb && (!local || stamp(fromDb) >= stamp(local)) ? fromDb : local;
+  try { state = pick ? migrate(JSON.parse(pick)) : blank(); } catch { state = blank(); }
+  if (pick && pick === local && db) writeDexie(JSON.stringify(state));   // first run on the new storage: copy everything across
+}
 
 let timeout;
 export const save = () => {
@@ -88,12 +112,12 @@ export const save = () => {
 // Every save also goes to a file in the app's private storage on the phone (see setMirror in main.js). The web view's storage
 // holds about 5 MB; the file has no such limit, and at start-up the newer of the two wins, so a full or cleared web view loses nothing.
 let mirror = null, mirrorTimer = 0;
-export let storageFull = false;
 export const setMirror = f => { mirror = f; };
 export const flush = () => {
   state.meta.savedAt = Date.now();
   const json = JSON.stringify(state);
-  try { localStorage.setItem(KEY, json); storageFull = false; } catch { storageFull = true; }
+  try { localStorage.setItem(KEY, json); } catch { /* the safety copy is best effort; IndexedDB holds the real one */ }
+  if (db) writeDexie(json); else { try { localStorage.setItem(KEY, json); storageFull = false; } catch { storageFull = true; } }
   if (mirror) { clearTimeout(mirrorTimer); mirrorTimer = setTimeout(() => mirror(JSON.stringify(state)), storageFull ? 0 : 1500); }
 };
 // Take over a state read from elsewhere (the phone file) without replacing the object every module already holds.
@@ -101,7 +125,9 @@ export function adopt(o) {
   const n = migrate(o);
   Object.keys(state).forEach(k => delete state[k]);
   Object.assign(state, n);
-  try { localStorage.setItem(KEY, JSON.stringify(state)); } catch { storageFull = true; }
+  const json = JSON.stringify(state);
+  try { localStorage.setItem(KEY, json); } catch { /* best effort */ }
+  writeDexie(json);
 }
 window.addEventListener('pagehide', flush);
 export const get = () => state;

@@ -12,4 +12,7 @@ const now = Date.parse('2026-11-14T06:00:00Z');
 const e = (title, src, h) => ({ title, src, link: 'https://x/' + title, desc: '', when: now - h * 3600e3 });
 const got = pick([e('Court rules on big merger deal', 'A', 1), e('Big merger deal ruled by court', 'B', 2), e('Old news', 'A', 90), e('Other story today', 'B', 3)], now);
 assert.deepEqual(got.map(x => x.title), ['Court rules on big merger deal', 'Other story today']);
+const pic = parseFeed('<rss><item><title>With a picture</title><link>https://ex.com/p</link><media:thumbnail url="https://img.ex/a.jpg?w=1&amp;h=2"/></item></rss>')[0];
+assert.equal(pic.img, 'https://img.ex/a.jpg?w=1&h=2');
+assert.deepEqual(got[0].also, ['B']);   // the same event from a second outlet is counted, not repeated
 console.log('news tests passed');

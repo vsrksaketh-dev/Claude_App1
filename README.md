@@ -5,7 +5,8 @@ A personal daily app: today timeline, tasks, notes, calendar, habits, and news w
 ## Run it
 
 ```sh
-python3 -m http.server 8000   # or any static server
+npm ci && node scripts/build-www.mjs
+python3 -m http.server 8000 -d www   # or any static server
 # open http://localhost:8000, then "Add to Home Screen" on your phone
 ```
 
@@ -13,7 +14,7 @@ Host the folder on GitHub Pages, Netlify or Cloudflare Pages to use it from your
 
 ## What is in it
 
-Five tabs, each a focused screen (Home, Tasks, Notes, Calendar, Learn). Settings is the round button at the top right. The look is frosted glass over a soft colour wash, in the spirit of ColorOS 17; light and dark are chosen in Settings, and the glass can be switched off there for solid panes.
+Five tabs: Today, Plan (Tasks and Calendar under one switch), Notes, Learn and Life (habits). Settings is the round button at the top right, and a round add button on every tab opens a plain-words capture sheet. The look is calm tonal cards, one bold display face, no lines or dividers.
 
 | Tab | What it does |
 | --- | --- |
