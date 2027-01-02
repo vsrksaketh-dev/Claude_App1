@@ -7,6 +7,7 @@ Newest first. One line per change, in plain words. The full detail is in `git lo
 - **Notes is now a library.** Notebooks are book covers on a shelf (choose a colour), pages are thumbnail cards on their own paper (blank, lined, grid, dots), with grid or list, pinned and recent, and a New page tile inside each notebook.
 - **Life** has Habits, Money (this month by category, add a spend, who owes whom) and Health (sleep, water, mood; stays on the phone).
 - Notes also got page templates (class, meeting, reading, interview prep, weekly review, journal), #tags with a tag row, [[links]] between pages with a Linked from list, and Today's note. Learn stories have a Listen button that uses the phone's voice. Every check box is now a rounded square.
+- **Add by voice.** A mic beside the add fields, in the add sheet and on Today and Tasks, and an "Add by voice" icon shortcut (long-press the app icon) open the phone's speech dialog. The words go through the plain-words parser ("Submit the report friday 5pm important"), a message shows what was understood with Undo, and "note ..." saves a note instead.
 - **Sheet sync** (Settings): tasks, spends and who-owes-whom trade changed rows with your own Google Sheet through an Apps Script link (`docs/sync/Code.gs`), so Claude can see and add them.
 
 ## 2 Jan 2027 (first pass)

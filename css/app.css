@@ -437,3 +437,7 @@ input[type=checkbox]:not(.tick):checked { background-color: var(--primary); bord
 .tagrow { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
 .tagrow button { flex: none; min-height: 44px; padding: 0 10px; color: var(--muted); } .tagrow button.on { color: var(--primary); background: var(--primary-c); } .tagrow i { font-style: normal; opacity: .6; margin-left: 3px; }
 .pg-links.linked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 6px 2px; } .pg-links.linked button { min-height: 40px; }
+
+.iconbtn.mic { color: var(--primary); flex: none; }
+.with-mic { display: flex; align-items: center; gap: 4px; } .with-mic input { flex: 1; min-width: 0; }
+.capture .iconbtn.mic { margin-left: 0; }

@@ -1,6 +1,7 @@
 // Entry point: loads modules, wires events, boots the app.
 import { ui, app, render, commit, go } from './core.js';
 import { mount } from './shell.jsx';
+import { icon } from './icons.js';
 import { quickNote } from './notes.js';
 import { toast, buzz } from './ui.js';
 import { save } from './store.js';
@@ -18,6 +19,7 @@ import { refreshReminders } from './reminders-run.js';
 import { syncAll, onCalendarChange } from './calendar.js';
 import { pushSoon, pushNow, syncFromWidgets, openTarget } from './widgets.js';
 import { syncNow, syncSoon } from './sync.js';
+import { voiceAdd, hear } from './voice.js';
 import './gestures.js';
 import './views/home.js';
 import './views/learn.js';
@@ -33,11 +35,14 @@ import './views/calendar.js';
 import './sections/settings.js';
 
 // Live preview under any quick-add box: what the typed words will set (date, time, priority, repeat).
-app.inputs.nlp = el => { const out = el.parentElement.querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
+app.inputs.nlp = el => { const out = (el.closest('form') || el.parentElement).querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
 Object.assign(app.actions, {
   sheetClose: () => { ui.sheet = null; },
   // Listen: the phone's own voice reads a story aloud; tap again to stop. Quiet where the browser has no speech.
   listen: d => { const ss = window.speechSynthesis; if (!ss) { toast('This phone has no speech voice set up.'); return; } if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(d.say || ''); u.lang = 'en-IN'; ss.speak(u); },
+  voiceAdd: () => { voiceAdd(commit); },
+  // A mic beside a text field: speak, and the words land in the field (the live preview reads them).
+  voiceFill: async d => { const i = document.querySelector(d.sel || '[data-form=capture] input[name=text]'); if (!i) return; try { const t = await hear(); if (t) { i.value = t; i.dispatchEvent(new Event('input', { bubbles: true })); i.focus(); } else toast('I did not catch that. Try again.'); } catch (e) { toast(e.message || 'Voice is not available here.'); } },
   capture: () => { ui.sheet = { kind: 'capture', as: ui.view === 'notes' ? 'note' : 'task' }; },
   sub: d => { ui.sub[d.group] = d.id; },
   openSource: d => { ui.view = d.view; if (d.section) ui.sub[d.view] = d.section; },
@@ -45,7 +50,7 @@ Object.assign(app.actions, {
 
 // The round add button: one field in plain words ("Submit DHRM fri 5pm !"), saved as a task or a note.
 app.sheets.capture = s => `<h2>Add</h2><form data-form="capture" class="capture-sheet" autocomplete="off">
-  <input name="text" placeholder="Try: Submit DHRM fri 5pm !" aria-label="What to add" maxlength="200" required data-bind="nlp"><em class="parsed" hidden></em>
+  <div class="with-mic"><input name="text" placeholder="Try: Submit DHRM fri 5pm !" aria-label="What to add" maxlength="200" required data-bind="nlp"><button type="button" class="iconbtn mic" data-act="voiceFill" aria-label="Speak">${icon('mic', 22)}</button></div><em class="parsed" hidden></em>
   <div class="seg pills choose" role="radiogroup" aria-label="Save as"><label><input type="radio" name="as" value="task" ${s.as !== 'note' ? 'checked' : ''}><span>Task</span></label><label><input type="radio" name="as" value="note" ${s.as === 'note' ? 'checked' : ''}><span>Note</span></label></div>
   <button class="primary wide">Add</button></form>`;
 app.forms.capture = f => {

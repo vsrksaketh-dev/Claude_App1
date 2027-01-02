@@ -10,9 +10,9 @@
             <extra android:name="target" android:value="plan:notes:add" />
         </intent>
     </shortcut>
-    <shortcut android:shortcutId="practice" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_problem" android:shortcutLongLabel="@string/sc_problem_long">
+    <shortcut android:shortcutId="voice_add" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_voice" android:shortcutLongLabel="@string/sc_voice_long">
         <intent android:action="android.intent.action.MAIN" android:targetPackage="app.dailydriver.personal" android:targetClass="app.dailydriver.personal.MainActivity">
-            <extra android:name="target" android:value="learn:cases" />
+            <extra android:name="target" android:value="voice:add" />
         </intent>
     </shortcut>
     <shortcut android:shortcutId="calendar" android:enabled="true" android:icon="@mipmap/ic_launcher" android:shortcutShortLabel="@string/sc_calendar" android:shortcutLongLabel="@string/sc_calendar_long">

@@ -19,4 +19,6 @@
     <string name="sc_problem_long">Problem of the day</string>
     <string name="sc_calendar">Calendar</string>
     <string name="sc_calendar_long">Open the calendar</string>
+    <string name="sc_voice">Add by voice</string>
+    <string name="sc_voice_long">Speak a task</string>
 </resources>

@@ -636,6 +636,24 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await nav('tasks');
   ok('check boxes and the add button are rounded squares, not circles', await p.evaluate(() => { const r = el => parseFloat(getComputedStyle(el).borderTopLeftRadius); const t = document.querySelector('input.tick'); const f = document.querySelector('.fab'); return (!t || r(t) < 12) && r(f) < f.getBoundingClientRect().width / 2 - 4; }));
 
+  // ---- voice add: a pretend speech dialog returns words; they become a task through the plain-words parser ----
+  const vctx = await b.newContext({ viewport: { width: 390, height: 844 } });
+  await vctx.addInitScript(() => { window.__said = ['Submit the report friday 5pm important', 'note ask Ravi about the deck', '']; window.Capacitor = { isNativePlatform: () => false, Plugins: { Voice: { listen: async () => ({ text: window.__said.shift() || '' }) } } }; });
+  const vp = await vctx.newPage(); await vp.goto(`http://localhost:${port}/`); await vp.waitForSelector('h1');
+  await vp.click('[data-form=quick] [data-act=voiceAdd]'); await vp.waitForSelector('#toast.on');
+  const vt = await vp.evaluate(async () => { const t = (await import('/js/core.js')).S.tasks.find(x => /Submit the report/.test(x.title)); return t && { due: t.due, time: t.time, imp: t.important }; });
+  ok('saying a task adds it with its date, time and priority', !!vt && !!vt.due && vt.time === '17:00' && vt.imp === true && /Undo/.test(await vp.textContent('#toast')));
+  await vp.click('#toast button'); ok('and Undo takes it back', await vp.evaluate(async () => !(await import('/js/core.js')).S.tasks.some(x => /Submit the report/.test(x.title))));
+  await vp.click('[data-form=quick] [data-act=voiceAdd]'); await vp.waitForTimeout(300);
+  ok('saying "note ..." saves a note instead', await vp.evaluate(async () => (await import('/js/core.js')).S.pages.some(x => /ask Ravi about the deck/.test(JSON.stringify(x)))));
+  await vp.click('[data-form=quick] [data-act=voiceAdd]'); await vp.waitForTimeout(300);
+  ok('silence says so and adds nothing', /did not catch/.test(await vp.textContent('#toast')));
+  await vp.evaluate(() => { window.__said = ['Call the bank tomorrow']; }); await vp.click('.fab'); await vp.waitForSelector('[data-form=capture]'); await vp.click('[data-form=capture] [data-act=voiceFill]'); await vp.waitForTimeout(300);
+  ok('the mic in the add sheet fills the field and the preview reads it', (await vp.inputValue('[data-form=capture] [name=text]')) === 'Call the bank tomorrow' && (await vp.textContent('[data-form=capture] .parsed')).trim().length > 0);
+  await vp.evaluate(() => { window.__said = ['Pick up the parcel monday']; const w = import('/js/widgets.js'); w.then(m => m.openTarget('voice:add')); }); await vp.waitForTimeout(400);
+  ok('the "Add by voice" shortcut target starts listening', await vp.evaluate(async () => (await import('/js/core.js')).S.tasks.some(x => /Pick up the parcel/.test(x.title))));
+  await vctx.close();
+
   ok('no console errors', errs.length === 0); if (errs.length) console.log(errs);
   await b.close();
 })();
