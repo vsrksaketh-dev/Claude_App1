@@ -1,4 +1,5 @@
 // Learn: the daily news, and a casebook for thinking like a consultant (aimed at HR transformation work).
+import { icon } from '../icons.js';
 import { S, ui, app, register } from '../core.js';
 import { today, esc, pick, fmtDay, uid } from '../util.js';
 import { empty, chip, tabs, pills, subOf, head } from '../ui.js';
@@ -19,7 +20,7 @@ const story = (n, lead) => {
   return `<div class="story${lead ? ' lead' : ''}"><div class="row"><span class="chip">${esc(n.cat)}</span>${n.kind === 'fact' ? '<span class="chip plain">Fact</span>' : ''}</div>
     ${link ? `<a class="storylink" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">${title}</a>` : title}${n.summary ? `<p${link ? ' class="clamp"' : ''}>${esc(n.summary)}</p>` : ''}
     ${n.why ? `<p class="why"><b>Why it matters.</b> ${esc(n.why)}</p>` : ''}
-    <div class="row between"><span class="muted">${esc(n.src)}</span><span class="row" style="gap:6px"><button class="ghost ${isSaved(n) ? 'on' : ''}" data-act="storySave" data-t="${esc(n.title)}" aria-pressed="${isSaved(n)}">${isSaved(n) ? 'Saved' : 'Save'}</button>${saved ? '<span class="chip ok">In Notes</span>' : n.i !== undefined ? `<button class="ghost" data-act="talkPoint" data-i="${n.i}">Talking point</button>` : ''}${link ? `<a class="chip" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Read</a>` : ''}</span></div></div>`;
+    <div class="row between"><span class="muted">${esc(n.src)}</span><span class="row" style="gap:6px"><button class="ghost" data-act="listen" data-say="${esc(n.title + '. ' + (n.summary || ''))}" aria-label="Listen to this story">${icon('sound', 18)}<span>Listen</span></button><button class="ghost ${isSaved(n) ? 'on' : ''}" data-act="storySave" data-t="${esc(n.title)}" aria-pressed="${isSaved(n)}">${isSaved(n) ? 'Saved' : 'Save'}</button>${saved ? '<span class="chip ok">In Notes</span>' : n.i !== undefined ? `<button class="ghost" data-act="talkPoint" data-i="${n.i}">Talking point</button>` : ''}${link ? `<a class="chip" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer">Read</a>` : ''}</span></div></div>`;
 };
 function newsTab() {
   const cat = CATS.some(c => c[0] === ui.sub.newsCat) ? ui.sub.newsCat : 'All';

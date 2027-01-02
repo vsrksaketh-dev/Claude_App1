@@ -164,8 +164,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.click('[data-act=theme][data-id=dark]'); ok('dark theme applies', (await p.evaluate(() => document.documentElement.dataset.theme)) === 'dark');
   await p.click('[data-act=theme][data-id=light]'); ok('light theme applies', (await p.evaluate(() => document.documentElement.dataset.theme)) === 'light');
   await p.click('[data-act=theme][data-id=system]'); ok('system theme clears the override', (await p.evaluate(() => document.documentElement.dataset.theme)) === undefined);
-  await p.click('[data-act=glass]'); ok('glass can be switched off', (await p.evaluate(() => document.documentElement.dataset.glass)) === 'off');
-  await p.click('[data-act=glass]'); ok('and back on', (await p.evaluate(() => document.documentElement.dataset.glass)) === undefined);
+  ok('the old glass switch is gone (there is no glass any more)', await p.locator('[data-act=glass]').count() === 0);
   ok('no module switches any more', await p.locator('[data-act=module]').count() === 0);
   await p.click('[data-nav=routine]'); await p.fill('[data-form=habit] [name=name]', 'Workout'); await p.click('[data-form=habit] button.primary'); ok('habit added in Routine', /Workout/.test(await view()));
   await nav('home'); ok('and it shows on Home', /Workout/.test(await p.textContent('.habit-row')));
@@ -567,6 +566,30 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1');
   ok('whichever copy is newer wins at start-up', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Newer from an older build') && !c.S.tasks.some(t => t.title === 'Saved before the move'); }));
   await legacy.close();
+
+  // ---- notes: templates, #tags, [[links]] with backlinks, the daily note ----
+  await nav('notes');
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
+  await p.click('[data-act=bookStarter][data-id="Class notes"]'); await p.click('[data-act=pageFrom][data-id=meeting]');
+  ok('a template starts a page with headed sections', await p.locator('.blk.t-h').count() === 3 && /Meeting:/.test(await p.inputValue('.pg-title')));
+  await p.click('.blk.t-b textarea'); await p.keyboard.type('Agreed the plan #placement and see [[Kotter in 8 steps]]');
+  await p.click('[data-act=pageClose]'); await p.click('[data-act=noteBook][data-id=all]');
+  ok('#tags in a page show up as tags in the library', await p.locator('.tagrow [data-id="#placement"]').count() === 1);
+  await p.click('.tagrow [data-id="#placement"]'); ok('choosing a tag narrows the pages to it', await p.locator('[data-pg]:visible').count() === 1);
+  await p.click('.tagrow [data-id="#placement"]'); ok('choosing it again clears the filter', await p.locator('[data-pg]:visible').count() === 1 && (await p.inputValue('[data-bind=noteSearch]').catch(() => '')) === '');
+  await p.click('[data-act=pageOpen] >> nth=0');
+  ok('a [[link]] to a page that does not exist is offered as a new page', await p.locator('.linked [data-act=openLink]:has-text("Kotter in 8 steps")').count() === 1 && /\(new\)/.test(await p.textContent('.linked')));
+  await p.click('.linked [data-act=openLink]'); await p.fill('.pg-title', 'Kotter in 8 steps'); await p.click('[data-act=pageClose]');
+  await p.click('.pcard:has-text("Meeting") [data-act=pageOpen]');
+  ok('the linked page now opens, and lists the page that links to it', await p.locator('.linked [data-act=openLink]:has-text("Kotter")').count() === 1 && !/\(new\)/.test(await p.textContent('.linked')));
+  await p.click('.linked [data-act=openLink]');
+  ok('it shows a "Linked from" backlink', /Linked from/.test(await p.textContent('.linked')) && await p.locator('.linked [data-act=pageOpen]:has-text("Meeting")').count() === 1);
+  await p.click('[data-act=pageClose]'); await p.click('[data-act=noteBook][data-id=all]').catch(() => {});
+  await p.click('[data-act=dailyNote]'); ok("Today's note opens a page with the day's headings", /Daily note/.test(await p.inputValue('.pg-title')) && await p.locator('.blk.t-h').count() >= 3);
+  await p.click('[data-act=pageClose]'); await p.click('[data-act=dailyNote]'); await p.click('[data-act=pageClose]');
+  ok("and asking again opens the same page, not another", await p.evaluate(async () => (await import('/js/core.js')).S.pages.filter(x => /^Daily note/.test(x.title)).length === 1));
+  await nav('learn'); ok('each news story has a Listen button', await p.locator('[data-act=listen]').count() > 0);
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
 
   // ---- Folio: library, Life (money, health), sheet sync, no circles ----
   await nav('notes');

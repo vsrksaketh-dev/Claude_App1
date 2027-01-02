@@ -56,3 +56,30 @@ export function checklistToTasks(p) {
   });
   return n;
 }
+
+// Templates: each starts a page with headings and empty lines to fill in.
+export const TEMPLATES = [
+  ['class', 'Class', 'Class: ', [['h', 'Key ideas'], ['b', ''], ['h', 'Questions'], ['b', ''], ['h', 'To do'], ['c', '']]],
+  ['meeting', 'Meeting', 'Meeting: ', [['h', 'Who and why'], ['p', ''], ['h', 'Notes'], ['b', ''], ['h', 'Next steps'], ['c', '']]],
+  ['reading', 'Reading', 'Reading: ', [['h', 'What it says'], ['p', ''], ['h', 'What I think'], ['p', ''], ['h', 'Quotes'], ['q', '']]],
+  ['interview', 'Interview prep', 'Interview prep: ', [['h', 'The firm'], ['b', ''], ['h', 'My stories'], ['b', ''], ['h', 'Questions to ask'], ['b', ''], ['h', 'Practice'], ['c', '']]],
+  ['weekly', 'Weekly review', 'Week of ', [['h', 'What went well'], ['b', ''], ['h', 'What to improve'], ['b', ''], ['h', 'Next week, top three'], ['n', ''], ['n', ''], ['n', '']]],
+  ['journal', 'Journal', 'Journal: ', [['h', 'Today'], ['p', ''], ['h', 'Grateful for'], ['b', ''], ['h', 'Tomorrow'], ['c', '']]],
+];
+export function fromTemplate(id, bookId = '') {
+  const t = TEMPLATES.find(x => x[0] === id); if (!t) return null;
+  const d = new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
+  return addPage({ title: t[2] + (id === 'weekly' || id === 'journal' || id === 'class' || id === 'meeting' ? d : ''), bookId, blocks: t[3].map(([k, x]) => blk(k, x)) });
+}
+// Tags are words after a hash in a page ("#placement"); links are names in double brackets ("[[Kotter in 8 steps]]").
+export const tagsOf = p => { const out = new Set(); (pageText(p).match(/(?:^|\s)#[\p{L}\d_-]+/gu) || []).forEach(t => out.add(t.trim().toLowerCase())); return [...out]; };
+export const allTags = () => { const m = new Map(); S.pages.filter(p => !p.trashed).forEach(p => tagsOf(p).forEach(t => m.set(t, (m.get(t) || 0) + 1))); return [...m].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])); };
+export const linkNames = p => [...new Set((pageText(p).match(/\[\[([^\]]+)\]\]/g) || []).map(x => x.slice(2, -2).trim()).filter(Boolean))];
+export const findByTitle = name => S.pages.find(p => !p.trashed && pageTitle(p).toLowerCase() === String(name).toLowerCase());
+export const backlinks = p => { const me = pageTitle(p).toLowerCase(); return S.pages.filter(q => q !== p && !q.trashed && linkNames(q).some(n => n.toLowerCase() === me)); };
+// Today's note: one page a day with the agenda as a starting point.
+export function dailyNote(agenda) {
+  const title = 'Daily note ' + new Date().toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+  const have = S.pages.find(p => !p.trashed && p.title === title); if (have) return have;
+  return addPage({ title, blocks: [blk('h', 'Today'), ...agenda.map(x => blk('c', x)), blk('h', 'Notes'), blk('p', ''), blk('h', 'Grateful for'), blk('b', '')] });
+}

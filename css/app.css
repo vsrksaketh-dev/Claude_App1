@@ -427,3 +427,13 @@ details > summary::-webkit-details-marker { display: none; }
 .hcol { display: grid; gap: 4px; justify-items: stretch; text-align: center; font: 600 11px var(--font); color: var(--faint); }
 .hcol .track { position: relative; height: 56px; border-radius: 8px; background: var(--c2); overflow: hidden; }
 .hcol .track i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--primary); border-radius: 0; }
+
+/* every check box is a rounded square */
+input[type=checkbox]:not(.tick) { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0; border-radius: var(--r-sq); border: 2px solid var(--faint); background: transparent center / 16px no-repeat; cursor: pointer; }
+input[type=checkbox]:not(.tick):checked { background-color: var(--primary); border-color: var(--primary); background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7'/%3E%3C/svg%3E"); }
+.sheet .capture { flex-wrap: nowrap; }
+.tplrow { display: flex; align-items: center; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 2px 0; }
+.tplrow::-webkit-scrollbar { display: none; } .tplrow button { flex: none; min-height: 40px; padding: 0 14px; font-size: 14px; } .tplrow .muted { flex: none; font-size: 13px; }
+.tagrow { display: flex; gap: 2px; overflow-x: auto; scrollbar-width: none; flex: 1; }
+.tagrow button { flex: none; min-height: 44px; padding: 0 10px; color: var(--muted); } .tagrow button.on { color: var(--primary); background: var(--primary-c); } .tagrow i { font-style: normal; opacity: .6; margin-left: 3px; }
+.pg-links.linked { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 8px 6px 2px; } .pg-links.linked button { min-height: 40px; }

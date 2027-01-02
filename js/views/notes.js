@@ -8,7 +8,9 @@ import { extractLinks } from '../links.js';
 import { saveFile, fileURL, openFile, removeFile, isImage, sizeText } from '../files.js';
 import { toast } from '../ui.js';
 import { icon } from '../icons.js';
-import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook, COVERS, bookColor, PAPERS } from '../notes.js';
+import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook, COVERS, bookColor, PAPERS, TEMPLATES, fromTemplate, allTags, tagsOf, linkNames, findByTitle, backlinks, dailyNote } from '../notes.js';
+import { agendaOn } from '../agenda.js';
+import { today } from '../util.js';
 
 const nb = ui.nb = { view: null, book: 'all', page: null, q: '', blk: null, confirm: '', focus: null, newBook: false, sort: 'recent', more: false, fmt: 'type', layout: 'grid', manage: false };
 const STARTERS = ['Interview prep', 'Case notes', 'Class notes', 'Ideas', 'Reading list'];
@@ -59,6 +61,7 @@ function listView() {
       <button class="cover newbook" data-act="bookNew" aria-label="New notebook"><span class="plus">${icon('plus', 26)}</span><span class="cname">New notebook</span></button></div>`;
     return `${head('Notes', pages.length ? `${pages.length} page${pages.length === 1 ? '' : 's'} in ${S.books.length} notebook${S.books.length === 1 ? '' : 's'}` : 'Your notebooks', `<button class="iconbtn" data-act="pageNew" aria-label="New page">${icon('plus', 24)}</button>`)}
     ${search}${jot}
+    <div class="switchrow"><button class="tonal" data-act="dailyNote">Today's note</button>${tagRow()}</div>
     <section class="lib-sec"><div class="sec-h"><h2>Notebooks</h2>${tn ? `<button class="ghost" data-act="noteBook" data-id="trash">Trash ${tn}</button>` : ''}</div>${nb.newBook ? newBookForm() : ''}${shelf}
       ${!S.books.length ? `<div class="starters"><span class="muted">Start with one:</span>${STARTERS.map(n => `<button class="tonal" data-act="bookStarter" data-id="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</section>
     ${pinned.length ? `<section class="lib-sec"><div class="sec-h"><h2>Pinned</h2></div><div class="pgrid">${pinned.map(pageCard).join('')}</div></section>` : ''}
@@ -75,9 +78,11 @@ function listView() {
   return `<header class="top nbhead" style="--bk:${color}"><div><button class="ghost back" data-act="noteBook" data-id="all">${icon('back', 20)}<span>Library</span></button><h1>${esc(title)}</h1><p class="sub">${all.length} page${all.length === 1 ? '' : 's'}</p></div><div class="top-r">${b ? `<button class="iconbtn" data-act="bookManage" aria-label="Notebook settings">${icon('more', 22)}</button>` : ''}</div></header>
   ${manage}
   <div class="notes-tools">${search}<button class="ghost nsort" data-act="noteSort" aria-label="Sort: ${SORT_L[nb.sort] || 'Recent'}. Tap to change">${icon('sort', 18)}<span>${SORT_L[nb.sort] || 'Recent'}</span></button>${layoutToggle()}</div>
+  <div class="tplrow" aria-label="Start from a template"><span class="muted">Start from</span>${TEMPLATES.map(t => `<button class="tonal" data-act="pageFrom" data-id="${t[0]}">${esc(t[1])}</button>`).join('')}</div>
   <div class="${nb.layout === 'list' ? 'plist' : 'pgrid'} inbook"><button class="pcard newpg" data-act="pageNew" aria-label="New page"><span class="plus">${icon('plus', 28)}</span><span>New page</span></button>${[...pinned, ...rest].map(nb.layout === 'list' ? pageRow : pageCard).join('')}</div>
   <p class="muted nores" hidden>No page matches that search.</p>`;
 }
+const tagRow = () => { const t = allTags().slice(0, 12); return t.length ? `<div class="tagrow">${t.map(([k, n]) => `<button class="ghost ${nb.q === k ? 'on' : ''}" data-act="noteTag" data-id="${esc(k)}">${esc(k)} <i>${n}</i></button>`).join('')}</div>` : ''; };
 const layoutToggle = () => `<button class="ghost layout" data-act="noteLayout" aria-label="${nb.layout === 'list' ? 'Show as grid' : 'Show as list'}">${icon(nb.layout === 'list' ? 'grid' : 'text', 20)}</button>`;
 const newBookForm = () => `<form data-form="book" class="newbook-form"><input name="name" placeholder="Notebook name, like Interview prep" maxlength="40" required aria-label="Notebook name" autocomplete="off"><button class="primary">Create</button></form>`;
 // A page as a thumbnail card: its title and the start of its text, drawn on the page's own paper, with where it lives.
@@ -98,6 +103,8 @@ const blockRow = (b, all, i) => {
   return `<div class="blk t-${b.t} ${b.d ? 'done' : ''} ${nb.blk === b.id ? 'cur' : ''}" style="--lv:${lvl}" data-flip="b:${esc(b.id)}">${mark}<textarea rows="1" data-grow data-controlled data-blk="${esc(b.id)}" data-bind="blkText" data-id="${esc(b.id)}" aria-label="Line"${ph}>${esc(b.x)}</textarea></div>`;
 };
 
+const linkSection = p => { const out = linkNames(p), back = backlinks(p); if (!out.length && !back.length) return '';
+  return `<div class="pg-links linked">${out.length ? `<span class="muted">Links</span>${out.map(n => `<button class="tonal" data-act="openLink" data-name="${esc(n)}">${esc(n)}${findByTitle(n) ? '' : ' (new)'}</button>`).join('')}` : ''}${back.length ? `<span class="muted">Linked from</span>${back.map(q => `<button class="ghost" data-act="pageOpen" data-id="${esc(q.id)}">${esc(pageTitle(q))}</button>`).join('')}` : ''}</div>`; };
 function pageView() {
   const p = cur();
   const sel = p.bookId && book(p.bookId) ? p.bookId : '';
@@ -119,6 +126,7 @@ function pageView() {
     <div class="pg-files">${(p.files || []).filter(isImage).map(f => `<button class="thumb" data-act="fileView" data-id="${esc(f.id)}" aria-label="Open ${esc(f.name)}"><img data-file="${esc(f.id)}" alt="${esc(f.name)}"></button>`).join('')}</div>
     ${(p.files || []).filter(f => !isImage(f)).length ? `<ul class="list files">${p.files.filter(f => !isImage(f)).map(f => `<li><div class="grow"><span class="title">${esc(f.name)}</span><div class="muted">${esc(sizeText(f.size))}</div></div><button class="ghost" data-act="fileOpen" data-id="${esc(f.id)}">Open</button><button class="ghost danger x" data-act="fileDel" data-id="${esc(f.id)}" aria-label="Remove file">×</button></li>`).join('')}</ul>` : ''}
     <div class="pg-add"><button class="ghost addline" data-act="blkAdd">${icon('plus', 17)}<span>Add a line</span></button><label class="attach"><input type="file" data-bind="fileAdd" accept="image/*,application/pdf,.doc,.docx,.ppt,.pptx,.xls,.xlsx,.txt,.csv" multiple hidden><span>${icon('clip', 17)}Photo or file</span></label></div>
+    ${linkSection(p)}
     ${links.length ? `<div class="pg-links"><span class="muted">Links on this page</span>${linkBtns(links)}</div>` : ''}
     ${pr && pr.done < pr.total ? `<div class="row"><button data-act="pageTasks" data-id="${esc(p.id)}">Turn open checklist items into tasks</button></div>` : ''}</section>
   <div class="fmtbar" role="toolbar" aria-label="Format the current line">${nb.fmt === 'line'
@@ -156,6 +164,10 @@ register({
     noteBook: d => { nb.book = d.id; nb.confirm = ''; nb.newBook = false; nb.manage = false; nb.q = ''; },
     noteSort: d => { const o = ['recent', 'created', 'az']; nb.sort = d.id || o[(o.indexOf(nb.sort) + 1) % o.length]; },
     bookNew: () => { nb.newBook = !nb.newBook; },
+    pageFrom: d => { const p = fromTemplate(d.id, nb.book !== 'all' && nb.book !== 'inbox' && nb.book !== 'trash' ? nb.book : ''); if (p) { open(p.id); nb.focus = { sel: '.pg-title' }; } },
+    noteTag: d => { nb.q = nb.q === d.id ? '' : d.id; },
+    dailyNote: () => { const t = today(); const p = dailyNote(agendaOn(t).filter(e => e.kind !== 'mail').map(e => e.title)); open(p.id); },
+    openLink: d => { let p = findByTitle(d.name); if (!p) p = addPage({ title: d.name }); open(p.id); },
     bookManage: () => { nb.manage = !nb.manage; },
     bookColor: d => { const b = book(d.id); if (b) b.color = d.c; },
     noteLayout: () => { nb.layout = nb.layout === 'list' ? 'grid' : 'list'; },
@@ -191,7 +203,8 @@ register({
     book: f => { const n = (f.name || '').trim(); if (n) { nb.book = ensureBook(n).id; nb.newBook = false; } },
   },
   inputs: {
-    noteSearch: el => {
+    noteSearch: el => { nb.q = el.value; applyFilter(); },
+    noteSearchOld: el => {
       nb.q = el.value; const q = el.value.trim().toLowerCase(); let shown = 0;
       document.querySelectorAll('[data-pg]').forEach(li => { li.hidden = !!q && !li.dataset.q.includes(q); if (!li.hidden) shown++; });
       document.querySelectorAll('#view .lib-sec').forEach(sec => { if (sec.querySelector('[data-pg]')) sec.hidden = !!q && !sec.querySelector('[data-pg]:not([hidden])'); });
@@ -215,6 +228,14 @@ register({
   },
 });
 
+// Hide the page cards that do not match the search words or #tag (also used right after a redraw, so a chosen tag stays applied).
+function applyFilter() {
+  const q = (nb.q || '').trim().toLowerCase(); let shown = 0;
+  document.querySelectorAll('[data-pg]').forEach(li => { li.hidden = !!q && !li.dataset.q.includes(q); if (!li.hidden) shown++; });
+  document.querySelectorAll('#view .lib-sec').forEach(sec => { if (sec.querySelector('[data-pg]')) sec.hidden = !!q && !sec.querySelector('[data-pg]:not([hidden])'); });
+  const n = document.querySelector('.nores'); if (n) n.hidden = !q || shown > 0;
+}
+app.after.push(() => { if (ui.view === 'notes' && !nb.page && nb.q) applyFilter(); });
 // Press and hold a page in the list for its menu.
 app.menus.page = id => { const p = page(id); if (!p || p.trashed) return [];
   return [{ label: 'Open', icon: icon('edit', 19), act: 'pageOpen', data: { id } }, { label: p.pinned ? 'Unpin' : 'Pin to the top', icon: icon('bookmark', 19), act: 'pagePin', data: { id } },

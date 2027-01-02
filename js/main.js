@@ -36,6 +36,8 @@ import './sections/settings.js';
 app.inputs.nlp = el => { const out = el.parentElement.querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
 Object.assign(app.actions, {
   sheetClose: () => { ui.sheet = null; },
+  // Listen: the phone's own voice reads a story aloud; tap again to stop. Quiet where the browser has no speech.
+  listen: d => { const ss = window.speechSynthesis; if (!ss) { toast('This phone has no speech voice set up.'); return; } if (ss.speaking) { ss.cancel(); return; } const u = new SpeechSynthesisUtterance(d.say || ''); u.lang = 'en-IN'; ss.speak(u); },
   capture: () => { ui.sheet = { kind: 'capture', as: ui.view === 'notes' ? 'note' : 'task' }; },
   sub: d => { ui.sub[d.group] = d.id; },
   openSource: d => { ui.view = d.view; if (d.section) ui.sub[d.view] = d.section; },
