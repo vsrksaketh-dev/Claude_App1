@@ -45,6 +45,10 @@ export const blank = () => ({
   events: [], inboxDone: {},   // events: { id, title, date, time, mins, repeat?, until?, skip?: [dates], where, link } typed into the app
   apps: [], contacts: [], stars: [],                  // career module
   subs: [], expenses: [], budget: 0,                  // money module
+  spends: [],                  // { id, date, amt (rupees), cat, note, src }  money spent (Life > Money); syncs to the Sheet when sync is on
+  owes: [],                    // { id, who, amt, dir: 'owed' (they owe me) | 'owe' (I owe them), note, date, done }
+  health: {},                  // { date: { sleep, water, mood } }  phone only: never synced, never sent anywhere
+  sync: { last: 0, hashes: {} },  // what the Sheet link has already seen (ids and fingerprints), so only changes are sent
   workouts: [],                // { id, date, type, min, note }
   meals: [], calGoal: 2200,    // meals: { id, date, meal, name, kcal }
 });

@@ -63,15 +63,16 @@ function timeline(k) {
   return out.join('');
 }
 
-// The opening card: what is happening now, or what comes next today, with a live countdown. A calm version when the day is done.
+// The "up next" group: what is happening now, or what comes next today, with a live countdown. Quiet when the day is done.
 function heroNext(t) {
   const now = Date.now();
   const list = agendaOn(t).filter(e => !e.allDay && e.kind !== 'mail' && !e.done).sort((a, b) => a.start - b.start);
   const cur = list.find(e => e.kind === 'event' && e.start <= now && e.end > now), nxt = list.find(e => e.start > now), e = cur || nxt;
-  if (!e) return `<section class="hero-next calm"><small>${list.length ? 'That was the day' : 'Nothing timed today'}</small><h2>${list.length ? 'You are all done for now' : 'A clear day, make it yours'}</h2></section>`;
-  const place = e.where ? `<span>${icon('pin', 15)}${esc(e.where)}</span>` : '', links = linkBtns(e.links);
-  return `<section class="hero-next" style="--c:${colorFor(e)}"><small>${cur ? 'Happening now' : 'Up next'}</small><h2>${esc(e.title)}</h2>
-    <div class="when"><span>${icon('clock', 15)}${hm(e.start)}${e.end > e.start ? ' to ' + hm(e.end) : ''}</span>${place}${cur ? `<span>until ${hm(e.end)}</span>` : `<span data-countdown="${e.start}">${esc(countdownText(e.start))}</span>`}</div>${links}</section>`;
+  if (!e) return `<section class="next-group calm"><small>${list.length ? 'That was the day' : 'Nothing timed today'}</small><h2>${list.length ? 'You are all done for now' : 'A clear day'}</h2></section>`;
+  const place = e.where ? `<span>${icon('pin', 15)}${esc(e.where)}</span>` : '';
+  return `<section class="next-group" style="--c:${colorFor(e)}"><small>${cur ? 'Happening now' : 'Up next'}</small><h2>${esc(e.title)}</h2>
+    ${cur ? `<span class="cd">until ${hm(e.end)}</span>` : `<span class="cd" data-countdown="${e.start}">${esc(countdownText(e.start))}</span>`}
+    <div class="when"><span>${icon('clock', 15)}${hm(e.start)}${e.end > e.start ? ' to ' + hm(e.end) : ''}</span>${place}</div>${linkBtns(e.links)}</section>`;
 }
 const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
 
@@ -94,9 +95,8 @@ function render() {
   const j = S.profile.joining, jn = j && /^\d{4}-\d{2}-\d{2}$/.test(j) ? daysFromToday(j) : -1;
   const countdown = jn > 0 ? ` · ${jn} days to ${esc(S.profile.company || 'day one')}` : jn === 0 ? ` · ${esc(S.profile.company || 'Day one')} starts today` : '';
   return `
-  <header class="top today-head"><div><p class="eyebrow">${greet()}${S.profile.name ? ', ' + esc(S.profile.name.split(' ')[0]) : ''}</p><h1>${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</h1><p class="sub">${d.toLocaleDateString('en-IN', { weekday: 'long' })}${countdown ? esc(countdown.replace(/^ · /, ', ')) : ''}</p></div><div class="top-r">${me()}</div></header>
+  <header class="top today-head"><div><p class="eyebrow">${greet()}${S.profile.name ? ', ' + esc(S.profile.name.split(' ')[0]) : ''} · ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</p><h1>${d.toLocaleDateString('en-IN', { weekday: 'long' })}</h1><p class="sub">${esc(summary)}${late ? ` · <span class="late">${late} overdue</span>` : ''}${countdown ? esc(countdown) : ''}</p></div><div class="top-r">${me()}</div></header>
   ${heroNext(t)}
-  <div class="stats"><button class="stat" data-nav="tasks"><b>${dueNow.length}</b><span>Due today</span></button><button class="stat ${late ? 'hot' : ''}" data-nav="tasks"><b>${late}</b><span>Overdue</span></button><button class="stat ${hs.length && hs.every(x => habitDone(x, t)) ? 'good' : ''}" data-nav="routine"><b>${hs.filter(x => habitDone(x, t)).length}/${hs.length}</b><span>Habits</span></button></div>
   ${reviewDue() ? `<button class="banner" data-nav="review">${icon('spark', 20)}<span class="grow"><b>Your weekly review</b><span class="muted"> · five minutes: tidy what is open, pick next week's three</span></span>${icon('chevron', 18)}</button>` : ''}
   ${exSoon.length ? `<button class="banner ${examDays(exSoon[0]) <= 3 ? 'bad' : ''}" data-nav="academics">${icon('school', 20)}<span class="grow"><b>${esc(exSoon[0].subject)} in ${examDays(exSoon[0]) === 0 ? 'today' : examDays(exSoon[0]) + ' day' + (examDays(exSoon[0]) === 1 ? '' : 's')}</b><span class="muted">${tgt.left ? ` · revise ${tgt.perDay} topic${tgt.perDay === 1 ? '' : 's'} today` : ` · ${exSoon.length} paper${exSoon.length === 1 ? '' : 's'} ahead`}</span></span>${icon('chevron', 18)}</button>` : ''}
   <form data-form="quick" data-keep class="capture">${icon('plus', 18)}<input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em><button class="primary">Add</button></form>

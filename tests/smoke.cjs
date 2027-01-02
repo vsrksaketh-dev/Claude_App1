@@ -24,7 +24,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   ok('home is the day: a big date, the Today timeline and Anytime tasks, not news', await p.locator('.today-head h1').count() === 1 && /Today/.test(await view()) && /Anytime/.test(await view()) && !(await p.locator('.story').count()));
   ok('bottom bar has five tabs: Today, Plan, Notes, Learn, Life', (await p.locator('#nav button').allTextContents()).join() === 'Today,Plan,Notes,Learn,Life' && (await p.locator('#nav [data-nav=track]').count()) === 0);
-  ok('the Drift look: Bricolage titles, Figtree text, a lavender page, tonal cards with no borders', await p.evaluate(() => { const cs = el => getComputedStyle(el); const card = document.querySelector('.card'); return /Bricolage/.test(cs(document.querySelector('h1')).fontFamily) && /Figtree/.test(cs(document.body).fontFamily) && cs(document.body).backgroundColor === 'rgb(244, 242, 250)' && cs(card).backgroundColor === 'rgb(255, 255, 255)' && parseFloat(cs(card).borderTopWidth) === 0 && parseFloat(cs(card).borderTopLeftRadius) >= 24; }));
+  ok('the Folio look: Bricolage titles, Figtree text, a quiet grey page, white groups with no borders', await p.evaluate(() => { const cs = el => getComputedStyle(el); const card = document.querySelector('.card'); return /Bricolage/.test(cs(document.querySelector('h1')).fontFamily) && /Figtree/.test(cs(document.body).fontFamily) && cs(document.body).backgroundColor === 'rgb(242, 243, 245)' && cs(card).backgroundColor === 'rgb(255, 255, 255)' && parseFloat(cs(card).borderTopWidth) === 0 && parseFloat(cs(card).borderTopLeftRadius) >= 20; }));
   ok('no lines between things: list rows, sections and the bottom bar show no visible borders', await p.evaluate(() => [...document.querySelectorAll('li, section, header, #nav, .tl-row, .list > *')].every(el => { const c = getComputedStyle(el); return ['Top', 'Bottom', 'Left', 'Right'].every(side => parseFloat(c['border' + side + 'Width']) === 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(c['border' + side + 'Color'])); })));
   ok('the bottom bar has icons over its labels', await p.locator('#nav button svg').count() === 5);
 
@@ -100,12 +100,12 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   // Notes: books, pages and the block editor
   await nav('notes');
-  ok('Notes is its own tab with an empty state and starter books', /Nothing here yet/.test(await view()) && await p.locator('[data-act=bookStarter]').count() === 5);
-  await p.fill('[data-form=jot] [name=text]', 'Idea: ask about change adoption metrics'); await p.click('[data-form=jot] button.primary');
-  ok('a quick jot becomes a page in the Inbox', /change adoption metrics/.test(await view()) && /Inbox/.test(await p.textContent('.bookbar')));
+  ok('Notes opens as a library with an empty shelf and starter notebooks', /Your notebooks/.test(await view()) && await p.locator('.shelf .cover.newbook').count() === 1 && await p.locator('[data-act=bookStarter]').count() === 5);
+  await p.fill('[data-form=jot] [name=text]', 'Idea: ask about change adoption metrics'); await p.click('[data-form=jot] button');
+  ok('a quick jot becomes a page in the Inbox notebook', /change adoption metrics/.test(await view()) && await p.locator('.shelf .cover:has-text("Inbox")').count() === 1);
   ok('the jot box keeps focus for the next one', await p.evaluate(() => document.activeElement && document.activeElement.name === 'text'));
   await p.click('[data-act=bookNew]'); await p.fill('[data-form=book] [name=name]', 'Interview prep'); await p.click('[data-form=book] button.primary');
-  ok('a book can be created and opened', /Interview prep/.test(await p.textContent('.bookbar button.on')));
+  ok('a notebook can be created and opened', /Interview prep/.test(await p.textContent('h1')) && await p.locator('.pcard.newpg').count() === 1);
   await p.click('[data-act=pageNew]');
   ok('a new page opens in the editor inside the current book with the title focused', await p.locator('.pg-title').count() === 1 && await p.evaluate(() => document.activeElement && document.activeElement.classList.contains('pg-title')) && (await p.inputValue('.pg-info select')) !== '');
   await p.fill('.pg-title', 'Deloitte HCOT questions');
@@ -125,7 +125,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.click('[data-act=blkType][data-t=c]'); await p.click('[data-act=pageTasks]');
   ok('open checklist items can become tasks', await p.evaluate(async () => (await import('/js/core.js')).S.tasks.some(t => t.title === 'Prepare two stories')));
   await p.click('[data-act=pagePin] >> nth=0'); await p.click('[data-act=pageClose]');
-  ok('closing the page returns to the list with the page pinned and titled', /Deloitte HCOT questions/.test(await p.textContent('.card:has(h2:has-text("Pinned")) ul')));
+  ok('closing the page returns to the notebook with the page pinned and titled', await p.locator('.pcard.pinned:has-text("Deloitte HCOT questions")').count() === 1);
   await p.fill('[data-bind=noteSearch]', 'kroll'); ok('search narrows the pages', await p.locator('[data-pg]:visible').count() === 1);
   await p.fill('[data-bind=noteSearch]', 'zzzz'); ok('and shows none for no match', await p.locator('[data-pg]:visible').count() === 0); await p.fill('[data-bind=noteSearch]', '');
   await p.click('[data-act=noteBook][data-id=all]'); ok('All shows every page', await p.locator('[data-pg]').count() === 2);
@@ -134,10 +134,10 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await nav('learn'); await p.click('[data-act=talkPoint] >> nth=0');
   ok('Talking point saves a page and marks the story', await p.locator('.chip.ok:has-text("In Notes")').count() === 1);
   await nav('notes');
-  ok('the talking point sits in its own book with what happened, why it matters and my view', /Talking points/.test(await p.textContent('.bookbar')));
-  await p.click('.pg:has-text("Talking points") [data-act=pageOpen]');
+  ok('the talking point sits in its own notebook', await p.locator('.shelf .cover:has-text("Talking points")').count() === 1);
+  await p.click('.pcard:has-text("Talking points") [data-act=pageOpen]');
   ok('and has the three headed sections', await p.locator('.blk.t-h').count() === 3 && /What happened/.test(await p.inputValue('.blk.t-h >> nth=0 >> textarea')));
-  await p.click('[data-act=pageClose]'); await p.click('[data-act=noteBook][data-id=all]');
+  await p.click('[data-act=pageClose]');
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
 
   // Home: the Today timeline (events in time order, the now line, free gaps you can fill with a task)
@@ -277,15 +277,15 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks = c.S.tasks.filter(t => !['remt'].includes(t.id) && t.title !== 'Call the recruiter'); c.S.reminders.on = false; c.commit(); });
   // Robustness pass: notes trash and wrapping, task steps/snooze/undo/filters, repeating events, search, saved news
   await nav('notes');
-  await p.fill('[data-form=jot] [name=text]', 'Averyveryverylongwordwithoutspaces'.repeat(6)); await p.click('[data-form=jot] button.primary');
+  await p.fill('[data-form=jot] [name=text]', 'Averyveryverylongwordwithoutspaces'.repeat(6)); await p.click('[data-form=jot] button');
   ok('a long jot keeps all its text and never spills past the screen', await p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1) && await p.evaluate(async () => (await import('/js/core.js')).S.pages.some(x => JSON.stringify(x).includes('Averyveryverylongwordwithoutspaces'.repeat(6)))));
   ok('the bottom bar stays visible in Notes', await p.locator('#nav').isVisible());
-  await p.click('.pg:has-text("Averyvery") [data-act=pageOpen]');
+  await p.click('.pcard:has-text("Averyvery") [data-act=pageOpen]');
   ok('the bottom bar stays visible while editing a page', await p.locator('#nav').isVisible() && await p.locator('.fmtbar').isVisible());
   await p.click('[data-act=pageMore]'); await p.click('[data-act=pageDel]');
-  ok('a deleted page goes to Trash', await p.locator('.bookbar .trash').count() === 1);
-  await p.click('.bookbar .trash'); await p.click('[data-act=pageRestore] >> nth=0');
-  ok('and can be restored', await p.locator('.pg:has-text("Averyvery")').count() === 1);
+  ok('a deleted page goes to Trash', await p.locator('[data-act=noteBook][data-id=trash]').count() === 1);
+  await p.click('[data-act=noteBook][data-id=trash]'); await p.click('[data-act=pageRestore] >> nth=0');
+  ok('and can be restored', await p.locator('.pcard:has-text("Averyvery")').count() === 1);
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
   await nav('tasks');
   await p.fill('[data-form=task] [name=title]', 'Prepare HCOT case deck'); await p.click('[data-form=task] button.primary');
@@ -567,6 +567,51 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1');
   ok('whichever copy is newer wins at start-up', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Newer from an older build') && !c.S.tasks.some(t => t.title === 'Saved before the move'); }));
   await legacy.close();
+
+  // ---- Folio: library, Life (money, health), sheet sync, no circles ----
+  await nav('notes');
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
+  await p.click('[data-act=bookStarter][data-id="Class notes"]');
+  ok('a notebook opens with its own cover colour in the header', await p.evaluate(() => /rgb/.test(getComputedStyle(document.querySelector('.nbhead .back')).color)) && /Class notes/.test(await p.textContent('h1')));
+  await p.click('[data-act=bookManage]'); await p.click('.swatches .sw-c >> nth=3');
+  ok('a notebook cover colour can be chosen', await p.evaluate(async () => (await import('/js/core.js')).S.books[0].color === '#7B5AA6'));
+  await p.click('[data-act=pageNew]'); await p.fill('.pg-title', 'Lined page'); await p.selectOption('[data-bind=pagePaper]', 'lined');
+  ok('a page can be on lined, grid or dotted paper', await p.locator('.editor.paper-lined').count() === 1);
+  await p.click('[data-act=pageClose]');
+  ok('pages show as thumbnail cards on their paper, and can switch to a list', await p.locator('.pcard.paper-lined').count() === 1); await p.click('[data-act=noteLayout]');
+  ok('the list layout uses rows', await p.locator('.plist .pg').count() === 1); await p.click('[data-act=noteLayout]');
+  await p.click('[data-act=noteBook][data-id=all]');
+  ok('the library shows the notebook as a cover with a page count', await p.locator('.shelf .cover:has-text("Class notes"):has-text("1 page")').count() === 1);
+  // Life: Habits, Money, Health
+  await p.click('#nav [data-nav=life]');
+  ok('Life has three parts: Habits, Money and Health', (await p.locator('#view .tabs button').allTextContents()).join() === 'Habits,Money,Health');
+  await p.click('#view .tabs [data-id=money]');
+  await p.fill('[data-form=spendAdd] [name=amt]', '250'); await p.fill('[data-form=spendAdd] [name=note]', 'Lunch'); await p.click('[data-form=spendAdd] label:has-text("Travel")'); await p.click('[data-form=spendAdd] button.primary');
+  ok('a spend is saved with its category and shows in this month total', await p.evaluate(async () => (await import('/js/core.js')).S.spends.some(x => x.amt === 250 && x.cat === 'travel' && x.note === 'Lunch')) && /₹250/.test(await p.textContent('.money-total')));
+  await p.fill('[data-form=oweAdd] [name=who]', 'Ravi'); await p.fill('[data-form=oweAdd] [name=amt]', '500'); await p.click('[data-form=oweAdd] button');
+  ok('who owes whom is tracked with a running total', /You are owed ₹500/.test(await view()) && await p.evaluate(async () => (await import('/js/core.js')).S.owes.some(o => o.who === 'Ravi' && o.dir === 'owed')));
+  await p.click('.list li:has-text("Ravi") [data-act=oweDone]'); ok('an owed amount can be settled', !/You are owed/.test(await view()));
+  await p.click('#view .tabs [data-id=health]'); await p.click('[data-act=healthStep][data-k=water][data-d="1"]'); await p.click('[data-act=healthStep][data-k=water][data-d="1"]'); await p.click('[data-act=healthMood][data-n="4"]');
+  ok('the health log keeps water and mood for today', await p.evaluate(async () => { const c = await import('/js/core.js'), u = await import('/js/util.js'); const h = c.S.health[u.today()]; return h && h.water === 2 && h.mood === 4; }) && /stay on this phone/.test(await view()));
+  // sheet sync against a pretend Apps Script link: changed rows go out, rows from elsewhere come in, health never leaves, the link is not in backups
+  const posts = [];
+  await p.context().route('https://sheet.test/**', async r => {
+    if (r.request().method() === 'POST') { posts.push(JSON.parse(r.request().postData())); return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, now: Date.now() }) }); }
+    return r.fulfill({ contentType: 'application/json', body: JSON.stringify({ ok: true, now: Date.now(), tasks: [{ id: 'fromclaude', title: 'Call the bank', due: '', time: '', priority: 'high', status: 'open', updated: Date.now() }], spends: [], owes: [] }) });
+  });
+  await p.evaluate(() => localStorage.setItem('daily-driver-sync', JSON.stringify({ url: 'https://sheet.test/exec', key: 'secret-key-123' })));
+  const res = await p.evaluate(async () => { const s = await import('/js/sync.js'); return s.syncNow(); });
+  ok('sync sends what changed here (tasks and spends) and nothing else', !res.error && posts.length === 1 && posts[0].spends.some(x => x.note === 'Lunch') && posts[0].tasks.length > 0 && !JSON.stringify(posts[0]).includes('"water"') && !('health' in posts[0]));
+  ok('sync brings in a task added elsewhere, with its priority', await p.evaluate(async () => (await import('/js/core.js')).S.tasks.some(t => t.id === 'fromclaude' && t.title === 'Call the bank' && t.important === true)));
+  const again = await p.evaluate(async () => (await import('/js/sync.js')).syncNow());
+  ok('a second sync with no changes sends nothing', again.sent === 0 && posts.length === 1);
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks = c.S.tasks.filter(t => t.title !== 'Call the bank'); });
+  await p.evaluate(async () => (await import('/js/sync.js')).syncNow());
+  ok('deleting a task here is sent as a deleted mark', posts.length === 2 && posts[1].tasks.some(t => t.id === 'fromclaude' && t.deleted === '1'));
+  ok('the link and key are not in the backup data', await p.evaluate(async () => { const j = (await import('/js/store.js')).exportJSON(); return !j.includes('secret-key-123') && !j.includes('sheet.test'); }));
+  // no circles: check boxes, the add button and the bottom bar are rounded squares
+  await nav('tasks');
+  ok('check boxes and the add button are rounded squares, not circles', await p.evaluate(() => { const r = el => parseFloat(getComputedStyle(el).borderTopLeftRadius); const t = document.querySelector('input.tick'); const f = document.querySelector('.fab'); return (!t || r(t) < 12) && r(f) < f.getBoundingClientRect().width / 2 - 4; }));
 
   ok('no console errors', errs.length === 0); if (errs.length) console.log(errs);
   await b.close();

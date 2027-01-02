@@ -3,9 +3,11 @@
 import { icon } from '../icons.js';
 import { S, ui, register, remove } from '../core.js';
 import { today, esc, uid, fmtDay } from '../util.js';
-import { empty, chip, head } from '../ui.js';
+import { empty, chip, head, tabs, subOf } from '../ui.js';
+import { moneyTab, healthTab } from './money.js';
 import { habitGoal, habitTarget, habitWeek, weekDone, habitStreak, streakText, habitLabel, weekTags, weekHistory, habitDone, habitCount, toggleHabit, setHabit, habitsOn, habitInfo } from '../logic.js';
 
+const LIFE_TABS = [['habits', 'Habits'], ['money', 'Money'], ['health', 'Health']];
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
 const ORDER = [1, 2, 3, 4, 5, 6, 0];
 const WHEN = [['morning', 'Morning'], ['afternoon', 'Afternoon'], ['evening', 'Evening'], ['anytime', 'Anytime']];
@@ -52,12 +54,15 @@ function card(h) {
 }
 
 function render() {
+  const lifeSub = subOf('life', LIFE_TABS);
+  if (lifeSub === 'money') return `${head('Life', 'Money')}${tabs('life', LIFE_TABS)}${moneyTab()}`;
+  if (lifeSub === 'health') return `${head('Life', 'Health')}${tabs('life', LIFE_TABS)}${healthTab()}`;
   const hs = live(), t = today();
   const due = habitsOn(t), done = due.filter(h => habitDone(h, t)).length;
   const goals = hs.filter(h => habitGoal(h));
   const met = goals.filter(h => weekDone(h) >= habitGoal(h)).length;
   const sessions = hs.reduce((a, h) => a + habitWeek(h).filter(d => d.done).length, 0);
-  return `${head('Life', hs.length ? `Habits: ${done} of ${due.length} due today` : 'Small habits, steady weeks')}
+  return `${head('Life', hs.length ? `Habits: ${done} of ${due.length} due today` : 'Small habits, steady weeks')}${tabs('life', LIFE_TABS)}
   ${hs.length ? `<section class="card recap"><h2>This week</h2><div class="recap-grid"><div><b>${sessions}</b><span>habit check-ins</span></div>${goals.length ? `<div><b>${met}/${goals.length}</b><span>weekly goals met</span></div>` : ''}<div><b>${hs.reduce((a, h) => Math.max(a, habitStreak(h)), 0)}</b><span>best streak</span></div></div></section>` : ''}
   ${hs.map(card).join('') || `<section class="card">${empty('No habits yet. Pick one below or make your own.')}</section>`}
   <section class="card"><h2>Add a habit</h2>

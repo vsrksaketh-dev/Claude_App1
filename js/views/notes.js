@@ -8,9 +8,9 @@ import { extractLinks } from '../links.js';
 import { saveFile, fileURL, openFile, removeFile, isImage, sizeText } from '../files.js';
 import { toast } from '../ui.js';
 import { icon } from '../icons.js';
-import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook } from '../notes.js';
+import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook, COVERS, bookColor, PAPERS } from '../notes.js';
 
-const nb = ui.nb = { view: null, book: 'all', page: null, q: '', blk: null, confirm: '', focus: null, newBook: false, sort: 'recent', more: false, fmt: 'type' };
+const nb = ui.nb = { view: null, book: 'all', page: null, q: '', blk: null, confirm: '', focus: null, newBook: false, sort: 'recent', more: false, fmt: 'type', layout: 'grid', manage: false };
 const STARTERS = ['Interview prep', 'Case notes', 'Class notes', 'Ideas', 'Reading list'];
 const TRASH_DAYS = 30;
 const when = ms => fmtDay(dateKey(new Date(ms)));
@@ -50,25 +50,41 @@ function listView() {
   const inboxN = pages.filter(p => !p.bookId || !book(p.bookId)).length;
   const cnt = id => pages.filter(p => p.bookId === id).length;
   const b = book(nb.book), tn = trash().length;
-  const chipB = (id, label, n) => `<button role="tab" aria-selected="${nb.book === id}" class="${nb.book === id ? 'on' : ''}" data-act="noteBook" data-id="${esc(id)}"><span>${esc(label)}</span> <i>${n}</i></button>`;
-  const bookBar = `<div class="bookbar" role="tablist" aria-label="Books">${chipB('all', 'All', pages.length)}${inboxN || nb.book === 'inbox' ? chipB('inbox', 'Inbox', inboxN) : ''}${S.books.map(x => chipB(x.id, x.name, cnt(x.id))).join('')}
-    <button class="add" data-act="bookNew">+ Book</button>${tn ? `<button class="trash" data-act="noteBook" data-id="trash">Trash <i>${tn}</i></button>` : ''}</div>`;
-  const newBook = nb.newBook ? `<form data-form="book" class="capture"><input name="name" placeholder="Book name, like Interview prep" maxlength="40" required aria-label="Book name"><button class="primary">Create</button></form>` : '';
-  const manage = b ? `<section class="card book-manage"><div class="row between"><input class="book-name" data-bind="bookName" data-id="${esc(b.id)}" value="${esc(b.name)}" maxlength="40" aria-label="Book name"><button class="ghost danger" data-act="bookDel" data-id="${esc(b.id)}">${nb.confirm === 'b:' + b.id ? 'Tap again to delete' : 'Delete book'}</button></div>
-    ${nb.confirm === 'b:' + b.id ? `<p class="muted">Its ${cnt(b.id)} page${cnt(b.id) === 1 ? '' : 's'} move to the Inbox. Nothing is lost.</p>` : '<p class="muted">Tap the name to rename the book.</p>'}</section>` : '';
+  const search = pages.length > 1 ? `<label class="nsearch">${icon('search', 18)}<input type="search" data-bind="noteSearch" value="${esc(nb.q)}" placeholder="Search all notes" aria-label="Search notes"></label>` : '';
+  const jot = `<form data-form="jot" data-keep class="jot"><input name="text" placeholder="Jot something down" aria-label="Quick note" required autocomplete="off"><button class="tonal">Save</button></form>`;
+  // ---- the Library: notebooks as book covers on a shelf, then the newest pages as thumbnails ----
+  if (nb.book === 'all') {
+    const cover = (id, name, n, color) => `<button class="cover" style="--bk:${color}" data-act="noteBook" data-id="${esc(id)}"><span class="spine"></span><span class="cname">${esc(name)}</span><span class="cn">${n} page${n === 1 ? '' : 's'}</span></button>`;
+    const shelf = `<div class="shelf">${S.books.map(x => cover(x.id, x.name, cnt(x.id), bookColor(x))).join('')}${inboxN ? cover('inbox', 'Inbox', inboxN, '#8A8F99') : ''}
+      <button class="cover newbook" data-act="bookNew" aria-label="New notebook"><span class="plus">${icon('plus', 26)}</span><span class="cname">New notebook</span></button></div>`;
+    return `${head('Notes', pages.length ? `${pages.length} page${pages.length === 1 ? '' : 's'} in ${S.books.length} notebook${S.books.length === 1 ? '' : 's'}` : 'Your notebooks', `<button class="iconbtn" data-act="pageNew" aria-label="New page">${icon('plus', 24)}</button>`)}
+    ${search}${jot}
+    <section class="lib-sec"><div class="sec-h"><h2>Notebooks</h2>${tn ? `<button class="ghost" data-act="noteBook" data-id="trash">Trash ${tn}</button>` : ''}</div>${nb.newBook ? newBookForm() : ''}${shelf}
+      ${!S.books.length ? `<div class="starters"><span class="muted">Start with one:</span>${STARTERS.map(n => `<button class="tonal" data-act="bookStarter" data-id="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</section>
+    ${pinned.length ? `<section class="lib-sec"><div class="sec-h"><h2>Pinned</h2></div><div class="pgrid">${pinned.map(pageCard).join('')}</div></section>` : ''}
+    ${rest.length ? `<section class="lib-sec"><div class="sec-h"><h2>Recent pages</h2>${layoutToggle()}</div><div class="${nb.layout === 'list' ? 'plist' : 'pgrid'}">${rest.slice(0, 40).map(nb.layout === 'list' ? pageRow : pageCard).join('')}</div></section>` : ''}
+    <p class="muted nores" hidden>No page matches that search.</p>`;
+  }
+  // ---- inside one notebook ----
+  const title = b ? b.name : 'Inbox', color = b ? bookColor(b) : '#8A8F99';
+  const manage = b && nb.manage ? `<section class="manage"><input class="book-name" data-bind="bookName" data-id="${esc(b.id)}" value="${esc(b.name)}" maxlength="40" aria-label="Notebook name">
+    <div class="swatches" role="radiogroup" aria-label="Cover colour">${COVERS.map(c => `<button class="sw-c ${bookColor(b) === c ? 'on' : ''}" style="--bk:${c}" data-act="bookColor" data-id="${esc(b.id)}" data-c="${c}" aria-label="Cover ${c}"></button>`).join('')}</div>
+    <button class="ghost danger" data-act="bookDel" data-id="${esc(b.id)}">${nb.confirm === 'b:' + b.id ? 'Tap again to delete the notebook' : 'Delete notebook'}</button>
+    ${nb.confirm === 'b:' + b.id ? `<p class="muted">Its ${cnt(b.id)} page${cnt(b.id) === 1 ? '' : 's'} move to the Inbox. Nothing is lost.</p>` : ''}</section>` : '';
   const SORT_L = { recent: 'Recent', created: 'Newest', az: 'A to Z' };
-  const tools = pages.length > 1 ? `<div class="notes-tools"><label class="nsearch">${icon('search', 17)}<input type="search" data-bind="noteSearch" value="${esc(nb.q)}" placeholder="Search notes" aria-label="Search notes"></label>
-    <button class="ghost nsort" data-act="noteSort" aria-label="Sort: ${SORT_L[nb.sort] || 'Recent'}. Tap to change">${icon('sort', 17)}<span>${SORT_L[nb.sort] || 'Recent'}</span></button></div>` : '';
-  const sub = pages.length ? `${pages.length} page${pages.length === 1 ? '' : 's'}${S.books.length ? ` · ${S.books.length} book${S.books.length === 1 ? '' : 's'}` : ''}` : 'Your second brain';
-  return `${head('Notes', sub, `<button class="newpage" data-act="pageNew" aria-label="New page">${icon('plus', 22)}</button>`)}
-  <form data-form="jot" data-keep class="capture"><input name="text" placeholder="Jot something down" aria-label="Quick note" required><button class="primary">Save</button></form>
-  ${bookBar}${newBook}${manage}${tools}
-  ${all.length ? `${pinned.length ? `<section class="card"><h2>Pinned</h2><ul class="list pages">${pinned.map(pageRow).join('')}</ul></section>` : ''}
-    ${rest.length ? `<section class="card">${pinned.length ? '<h2>Pages</h2>' : ''}<ul class="list pages">${rest.map(pageRow).join('')}</ul></section>` : ''}
-    <p class="muted nores" hidden>No page matches that search.</p>`
-    : `<section class="card">${empty(pages.length ? 'No pages in this book yet. Tap New page.' : 'Nothing here yet. Jot a thought above, or start a page. Share a link from any app and it lands here too.')}
-      ${!S.books.length ? `<div class="starters"><span class="muted">Start a book:</span>${STARTERS.map(n => `<button class="pill" data-act="bookStarter" data-id="${esc(n)}">${esc(n)}</button>`).join('')}</div>` : ''}</section>`}`;
+  return `<header class="top nbhead" style="--bk:${color}"><div><button class="ghost back" data-act="noteBook" data-id="all">${icon('back', 20)}<span>Library</span></button><h1>${esc(title)}</h1><p class="sub">${all.length} page${all.length === 1 ? '' : 's'}</p></div><div class="top-r">${b ? `<button class="iconbtn" data-act="bookManage" aria-label="Notebook settings">${icon('more', 22)}</button>` : ''}</div></header>
+  ${manage}
+  <div class="notes-tools">${search}<button class="ghost nsort" data-act="noteSort" aria-label="Sort: ${SORT_L[nb.sort] || 'Recent'}. Tap to change">${icon('sort', 18)}<span>${SORT_L[nb.sort] || 'Recent'}</span></button>${layoutToggle()}</div>
+  <div class="${nb.layout === 'list' ? 'plist' : 'pgrid'} inbook"><button class="pcard newpg" data-act="pageNew" aria-label="New page"><span class="plus">${icon('plus', 28)}</span><span>New page</span></button>${[...pinned, ...rest].map(nb.layout === 'list' ? pageRow : pageCard).join('')}</div>
+  <p class="muted nores" hidden>No page matches that search.</p>`;
 }
+const layoutToggle = () => `<button class="ghost layout" data-act="noteLayout" aria-label="${nb.layout === 'list' ? 'Show as grid' : 'Show as list'}">${icon(nb.layout === 'list' ? 'grid' : 'text', 20)}</button>`;
+const newBookForm = () => `<form data-form="book" class="newbook-form"><input name="name" placeholder="Notebook name, like Interview prep" maxlength="40" required aria-label="Notebook name" autocomplete="off"><button class="primary">Create</button></form>`;
+// A page as a thumbnail card: its title and the start of its text, drawn on the page's own paper, with where it lives.
+const pageCard = p => { const pr = checkProgress(p), txt = p.blocks.map(b => b.x).join(' ').replace(/\s+/g, ' ').trim().slice(0, 150), bk = book(p.bookId);
+  return `<article class="pcard paper-${esc(p.paper || 'blank')} ${p.pinned ? 'pinned' : ''}" data-pg data-menu="page:${esc(p.id)}" data-q="${esc((pageText(p) + ' ' + bookName(p.bookId)).toLowerCase())}" data-flip="p:${esc(p.id)}" style="--bk:${bk ? bookColor(bk) : '#8A8F99'}">
+    <button class="pcard-main" data-act="pageOpen" data-id="${esc(p.id)}"><b class="title">${esc(pageTitle(p))}</b>${txt ? `<span class="pre">${esc(txt)}</span>` : ''}
+      <span class="foot"><i class="bkdot"></i>${esc(nb.book === 'all' ? bookName(p.bookId) : ago(p.upd || p.at))}${pr ? ` ${pr.done}/${pr.total}` : ''}</span></button></article>`; };
 
 let nIdx = 0;
 const blockRow = (b, all, i) => {
@@ -95,8 +111,9 @@ function pageView() {
       <button class="ghost pin ${p.pinned ? 'on' : ''}" data-act="pagePin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned ? 'Unpin' : 'Pin'} page">${icon('bookmark', 20)}</button>
       <button class="ghost" data-act="pageMore" aria-expanded="${nb.more}" aria-label="More for this page">${icon('more', 20)}</button></span></div>
   ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
-  <section class="card editor"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
+  <section class="card editor paper-${esc(p.paper || 'blank')}"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
     <div class="pg-info"><select data-bind="pageBook" aria-label="Book"><option value="" ${sel === '' ? 'selected' : ''}>Inbox</option>${S.books.map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
+      <select data-bind="pagePaper" aria-label="Paper">${PAPERS.map(([k, l]) => `<option value="${k}" ${(p.paper || 'blank') === k ? 'selected' : ''}>${l} paper</option>`).join('')}</select>
       <span class="muted" data-words>${wordCount(p)} words · saved ${esc(ago(p.upd || p.at))}</span>${pr ? `<span class="muted ${pr.done === pr.total ? 'alldone' : ''}">${pr.done}/${pr.total} done</span>` : ''}</div>
     <div class="blocks">${p.blocks.map((b, i) => blockRow(b, p.blocks, i)).join('')}</div>
     <div class="pg-files">${(p.files || []).filter(isImage).map(f => `<button class="thumb" data-act="fileView" data-id="${esc(f.id)}" aria-label="Open ${esc(f.name)}"><img data-file="${esc(f.id)}" alt="${esc(f.name)}"></button>`).join('')}</div>
@@ -136,9 +153,12 @@ function shortcut(b) {
 register({
   id: 'notes', label: 'Notes', render,
   actions: {
-    noteBook: d => { nb.book = d.id; nb.confirm = ''; nb.newBook = false; },
+    noteBook: d => { nb.book = d.id; nb.confirm = ''; nb.newBook = false; nb.manage = false; nb.q = ''; },
     noteSort: d => { const o = ['recent', 'created', 'az']; nb.sort = d.id || o[(o.indexOf(nb.sort) + 1) % o.length]; },
     bookNew: () => { nb.newBook = !nb.newBook; },
+    bookManage: () => { nb.manage = !nb.manage; },
+    bookColor: d => { const b = book(d.id); if (b) b.color = d.c; },
+    noteLayout: () => { nb.layout = nb.layout === 'list' ? 'grid' : 'list'; },
     bookStarter: d => { nb.book = ensureBook(d.id).id; },
     bookDel: d => { if (nb.confirm !== 'b:' + d.id) { nb.confirm = 'b:' + d.id; return; } S.pages.forEach(p => { if (p.bookId === d.id) p.bookId = ''; }); S.books = S.books.filter(b => b.id !== d.id); nb.book = 'all'; nb.confirm = ''; },
     pageNew: () => { const p = addPage({ bookId: nb.book !== 'all' && nb.book !== 'inbox' && nb.book !== 'trash' ? nb.book : '' }); open(p.id); nb.focus = { sel: '.pg-title' }; },
@@ -174,7 +194,7 @@ register({
     noteSearch: el => {
       nb.q = el.value; const q = el.value.trim().toLowerCase(); let shown = 0;
       document.querySelectorAll('[data-pg]').forEach(li => { li.hidden = !!q && !li.dataset.q.includes(q); if (!li.hidden) shown++; });
-      document.querySelectorAll('#view section.card:has(.pages)').forEach(sec => { sec.hidden = !!q && !sec.querySelector('[data-pg]:not([hidden])'); });
+      document.querySelectorAll('#view .lib-sec').forEach(sec => { if (sec.querySelector('[data-pg]')) sec.hidden = !!q && !sec.querySelector('[data-pg]:not([hidden])'); });
       const n = document.querySelector('.nores'); if (n) n.hidden = !q || shown > 0;
     },
     fileAdd: el => {
@@ -184,6 +204,7 @@ register({
     },
     bookName: el => { const b = book(el.dataset.id); if (b) b.name = el.value.slice(0, 40) || b.name; },
     pageTitle: el => { const p = cur(); if (p) { p.title = el.value.replace(/\n/g, ' '); touch(p); grow(el); } },
+    pagePaper: el => { const p = cur(); if (p) { p.paper = el.value; touch(p); const ed = document.querySelector('.editor'); if (ed) ed.className = 'card editor paper-' + el.value; } },
     pageBook: el => { const p = cur(); if (p) { p.bookId = el.value; touch(p); } },
     blkText: el => {
       const p = cur(), b = p?.blocks.find(x => x.id === el.dataset.id); if (!b) return;

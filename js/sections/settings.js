@@ -7,6 +7,7 @@ import { saveBackup, isNative, notifyPermission, notifyTest, listAutoBackups, re
 import { refreshReminders } from '../reminders-run.js';
 import { readLog, clearLog, logText, VERSION } from '../log.js';
 import { pushNow } from '../widgets.js';
+import { getLink, setLink, syncNow, syncStatus } from '../sync.js';
 import { getSources, addSource, removeSource, syncAll, getHidden, setHidden } from '../calendar.js';
 
 const DAYS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
@@ -21,6 +22,12 @@ function render() {
 
   <div class="card"><h2>Profile</h2><form data-form="profile" class="inline">${field('Your name', 'name', `value="${esc(S.profile.name)}"`)}${field('Roll number', 'roll', `value="${esc(S.profile.roll)}"`)}${field('Starting at (optional)', 'company', `value="${esc(S.profile.company)}" placeholder="e.g. Deloitte"`)}${field('Start date (optional)', 'joining', `type="date" value="${esc(S.profile.joining)}"`)}<button>Save</button></form>
     <p class="muted">Your name appears in the greeting. A start date adds a countdown to Home.</p></div>
+
+  <div class="card"><h2>Sheet sync</h2>
+    <p class="muted" style="padding:0 12px 8px">Trade tasks, spends and who owes whom with your own Google Sheet, so Claude and other tools see them too. Health stays on this phone. Set up the link once with docs/sync/Code.gs.</p>
+    <form data-form="syncSave" class="syncbox">${field('Link (web app URL)', 'url', `type="url" value="${esc((getLink() || {}).url || '')}" placeholder="https://script.google.com/macros/s/..."`)}${field('Key', 'key', `type="password" value="${esc((getLink() || {}).key || '')}" placeholder="the SYNC_KEY you set"`)}
+      <div class="row"><button class="primary">${getLink() ? 'Save' : 'Turn on'}</button>${getLink() ? '<button type="button" class="tonal" data-act="syncNow">Sync now</button><button type="button" class="ghost danger" data-act="syncOff">Turn off</button>' : ''}</div>
+      <p class="muted">${syncStatus.error ? esc(syncStatus.error) : syncStatus.at ? 'Synced ' + Math.max(1, Math.round((Date.now() - syncStatus.at) / 6e4)) + ' min ago.' : getLink() ? 'Not synced yet.' : 'Off.'} The link stays on this phone only, never in backups.</p></form></div>
 
   <div class="card"><h2>Google Calendar</h2>
     ${getSources().length ? `<ul class="list">${getSources().map(s => `<li><div class="grow"><span class="title">${esc(s.name)}</span><div class="muted">${s.error ? esc(s.error) : s.at ? `${s.count} events synced ${Math.max(0, Math.round((Date.now() - s.at) / 6e4))} min ago` : 'Not synced yet'}</div></div><button class="ghost danger" data-act="calRemove" data-id="${s.id}">Remove</button></li>`).join('')}</ul><div class="row" style="margin-top:10px"><button data-act="calSync">Sync now</button></div>` : '<p class="muted">Not connected yet.</p>'}
@@ -65,6 +72,8 @@ function render() {
 register({
   id: 'settings', label: 'Settings', render,
   actions: {
+    syncNow: () => { syncNow().then(() => commit()); },
+    syncOff: () => { setLink('', ''); },
     theme: d => { S.theme = d.id; },
     widgetsNow: () => { pushNow(); },
     nudgeTest: () => { notifyTest().then(ok => alert(ok ? 'A test nudge will arrive in a few seconds.' : 'Notifications are blocked. Allow them for Daily Driver in Android settings.')); },
@@ -88,6 +97,7 @@ register({
     wipe: () => { if (confirm('Erase all data on this device? Export a backup first.')) { reset(); location.reload(); } },
   },
   forms: {
+    syncSave: f => { setLink(f.url, f.key); if (getLink()) syncNow().then(() => commit()); },
     calHide: f => { setHidden(f.words); },
     calAdd: f => {
       try { addSource(f.name, f.url); } catch (e) { alert(e.message); return; }
