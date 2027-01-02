@@ -27,7 +27,7 @@ import './gestures.js';
 import './views/home.jsx';
 import './views/learn.js';
 import './taskui.js';
-import './views/tasks.js';
+import './views/tasks.jsx';
 import './views/notes.js';
 import './views/routine.js';
 import './views/money.js';

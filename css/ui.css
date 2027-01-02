@@ -81,3 +81,17 @@ button.ghost, .seg button.on, .tabs button.on, .seg button.on .cnt, #nav button.
 .habits .habit-chip .strip i:last-child { outline: 2px solid var(--primary-c); outline-offset: 1px; }
 .habits .habit-chip.done .hn { color: var(--primary-text); }
 .habits .habit-chip > i { display: none; }
+
+/* ---- Plan ---- */
+.v-plan { display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); }
+.weekstrip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin-inline: -8px; }
+.weekstrip .wd { display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 84px; padding: 6px 0; background: transparent; border-radius: var(--r-row); color: var(--ink); }
+.weekstrip .wd:active { background: var(--c2); }
+.weekstrip .wl { font: 600 13px/1 var(--font); color: var(--muted); }
+.weekstrip .wd b { display: grid; place-items: center; width: 36px; height: 36px; border-radius: 10px; font: 700 20px/1 var(--display); }
+.weekstrip .wd.today b { background: var(--primary); color: var(--on-primary); }
+.weekstrip .load { position: relative; display: block; width: 6px; height: 24px; border-radius: 3px; background: var(--c3); overflow: hidden; }
+.weekstrip .load::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: var(--h); min-height: 3px; background: var(--primary); border-radius: 3px; }
+.seg.pills { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
+.seg.pills::-webkit-scrollbar { display: none; }
+.seg.pills button { flex: 0 0 auto; }

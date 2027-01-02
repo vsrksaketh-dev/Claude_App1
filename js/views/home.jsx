@@ -2,6 +2,7 @@
 // classes in their course colours, timed tasks, deadlines, the now line and free gaps you can fill with a task. Below it: anytime
 // tasks, what is waiting from your inbox, and the habits as a row of dots. Banners appear only when they matter (exams close,
 // the weekly review on Sunday and Monday).
+import { Html } from '../leaf.jsx';
 import { h, Fragment } from 'preact';
 import { S, ui, app, register, remove, render as rerender } from '../core.js';
 import { today, addDays, daysFromToday, esc, fmtDay, uid, countdownText } from '../util.js';
@@ -66,8 +67,6 @@ function timeline(k) {
 }
 
 // ---- components ----
-// A box for HTML made by the shared helpers (task rows with their swipe layers, the glance line, the timeline), which keep their own markup.
-const Html = ({ html, tag = 'div' }) => h(tag, { class: tag === 'div' ? 'leaf' : undefined, dangerouslySetInnerHTML: { __html: html } });
 
 // The one big thing on Today: what is happening now, or the next item, with its live countdown as the largest type on the screen.
 function Hero({ t }) {
