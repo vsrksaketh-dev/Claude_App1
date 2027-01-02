@@ -2,6 +2,7 @@
 // classes in their course colours, timed tasks, deadlines, the now line and free gaps you can fill with a task. Below it: anytime
 // tasks, what is waiting from your inbox, and the habits as a row of dots. Banners appear only when they matter (exams close,
 // the weekly review on Sunday and Monday).
+import { h, Fragment } from 'preact';
 import { S, ui, app, register, remove, render as rerender } from '../core.js';
 import { today, addDays, daysFromToday, esc, fmtDay, uid, countdownText } from '../util.js';
 import { empty, check, me, linkBtns, toast } from '../ui.js';
@@ -64,18 +65,45 @@ function timeline(k) {
   return out.join('');
 }
 
-// The "up next" group: what is happening now, or what comes next today, with a live countdown. Quiet when the day is done.
-function heroNext(t) {
+// ---- components ----
+// A box for HTML made by the shared helpers (task rows with their swipe layers, the glance line, the timeline), which keep their own markup.
+const Html = ({ html, tag = 'div' }) => h(tag, { class: tag === 'div' ? 'leaf' : undefined, dangerouslySetInnerHTML: { __html: html } });
+
+// The one big thing on Today: what is happening now, or the next item, with its live countdown as the largest type on the screen.
+function Hero({ t }) {
   const now = Date.now();
   const list = agendaOn(t).filter(e => !e.allDay && e.kind !== 'mail' && !e.done).sort((a, b) => a.start - b.start);
   const cur = list.find(e => e.kind === 'event' && e.start <= now && e.end > now), nxt = list.find(e => e.start > now), e = cur || nxt;
-  if (!e) return `<section class="next-group calm"><small>${list.length ? 'That was the day' : 'Nothing timed today'}</small><h2>${list.length ? 'You are all done for now' : 'A clear day'}</h2></section>`;
-  const place = e.where ? `<span>${icon('pin', 15)}${esc(e.where)}</span>` : '';
-  return `<section class="next-group" style="--c:${colorFor(e)}"><small>${cur ? 'Happening now' : 'Up next'}</small><h2>${esc(e.title)}</h2>
-    ${cur ? `<span class="cd">until ${hm(e.end)}</span>` : `<span class="cd" data-countdown="${e.start}">${esc(countdownText(e.start))}</span>`}
-    <div class="when"><span>${icon('clock', 15)}${hm(e.start)}${e.end > e.start ? ' to ' + hm(e.end) : ''}</span>${place}</div>${linkBtns(e.links)}</section>`;
+  if (!e) return <section class="upnext calm"><p class="up-big">{list.length ? 'Done' : 'Clear'}</p><h2 class="up-title">{list.length ? 'That was the day' : 'Nothing timed today'}</h2></section>;
+  return (
+    <section class="upnext" style={{ '--c': colorFor(e) }}>
+      {cur ? <p class="up-big">Now</p> : <p class="up-big" data-countdown={e.start}>{countdownText(e.start)}</p>}
+      <h2 class="up-title">{e.title}</h2>
+      <p class="up-meta"><span>{hm(e.start)}{cur ? ' until ' + hm(e.end) : e.end > e.start ? ' to ' + hm(e.end) : ''}</span>{e.where ? <span>{e.where}</span> : null}</p>
+      <Html html={linkBtns(e.links)} />
+    </section>
+  );
 }
-const greet = () => { const h = new Date().getHours(); return h < 5 ? 'Late night' : h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : h < 21 ? 'Good evening' : 'Good night'; };
+
+// Each habit: its name, the last seven days as squares (today is the tap target), and a streak or count.
+function Habits({ hs, t }) {
+  const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
+  return (
+    <section class="card habits">
+      <div class="sec-h"><h2>Habits {hs.length ? <span class="cnt">{hs.filter(x => habitDone(x, t)).length}/{hs.length}</span> : null}</h2><button class="ghost" data-nav="routine">Routine</button></div>
+      {hs.length ? <Fragment><div class="habit-row">{hs.map(x => {
+        const dn = habitDone(x, t), lab = habitLabel(x, t), part = !dn && (habitGoal(x) ? Number(lab.split('/')[0]) > 0 : habitTarget(x) > 1 && Number(lab.split('/')[0]) > 0);
+        return (
+          <button class={'habit-chip ' + (dn ? 'done' : part ? 'part' : '')} data-act="habit" data-id={x.id} aria-pressed={dn} data-flip={'h:' + x.id}>
+            <span class="hn">{x.name}</span>
+            <span class="strip" aria-hidden="true">{days.map(k => <i class={habitDone(x, k) ? 'on' : ''} />)}</span>
+            {lab ? <em>{lab}</em> : null}
+          </button>
+        );
+      })}</div><Html html={tagAsk()} /></Fragment> : <p class="muted">All caught up for today.</p>}
+    </section>
+  );
+}
 
 function render() {
   const t = today(), d = new Date();
@@ -94,31 +122,38 @@ function render() {
   const summary = [classes ? `${classes} class${classes === 1 ? '' : 'es'}` : '', dueNow.length ? `${dueNow.length} task${dueNow.length === 1 ? '' : 's'} due` : '', deadlines ? `${deadlines} deadline${deadlines === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') || 'A clear day';
   const errs = getSources().filter(s => s.error);
   const j = S.profile.joining, jn = j && /^\d{4}-\d{2}-\d{2}$/.test(j) ? daysFromToday(j) : -1;
-  const countdown = jn > 0 ? ` · ${jn} days to ${esc(S.profile.company || 'day one')}` : jn === 0 ? ` · ${esc(S.profile.company || 'Day one')} starts today` : '';
-  return `
-  <header class="top today-head"><div><p class="eyebrow">${greet()}${S.profile.name ? ', ' + esc(S.profile.name.split(' ')[0]) : ''} · ${d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })}</p><h1>${d.toLocaleDateString('en-IN', { weekday: 'long' })}</h1><p class="sub">${esc(summary)}${late ? ` · <span class="late">${late} overdue</span>` : ''}${countdown ? esc(countdown) : ''}</p></div><div class="top-r">${me()}</div></header>
-  ${heroNext(t)}
-  ${glanceHtml()}
+  const countdown = jn > 0 ? ` · ${jn} days to ${S.profile.company || 'day one'}` : jn === 0 ? ` · ${S.profile.company || 'Day one'} starts today` : '';
+  const leafTop = `  ${glanceHtml()}
   ${reviewDue() ? `<button class="banner" data-nav="review">${icon('spark', 20)}<span class="grow"><b>Your weekly review</b><span class="muted"> · five minutes: tidy what is open, pick next week's three</span></span>${icon('chevron', 18)}</button>` : ''}
-  ${exSoon.length ? `<button class="banner ${examDays(exSoon[0]) <= 3 ? 'bad' : ''}" data-nav="academics">${icon('school', 20)}<span class="grow"><b>${esc(exSoon[0].subject)} in ${examDays(exSoon[0]) === 0 ? 'today' : examDays(exSoon[0]) + ' day' + (examDays(exSoon[0]) === 1 ? '' : 's')}</b><span class="muted">${tgt.left ? ` · revise ${tgt.perDay} topic${tgt.perDay === 1 ? '' : 's'} today` : ` · ${exSoon.length} paper${exSoon.length === 1 ? '' : 's'} ahead`}</span></span>${icon('chevron', 18)}</button>` : ''}
-  <form data-form="quick" data-keep class="capture">${icon('plus', 18)}<input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off"><em class="parsed" hidden></em><button type="button" class="iconbtn mic" data-act="voiceAdd" aria-label="Add by voice">${icon('mic', 22)}</button><button class="primary">Add</button></form>
-  ${errs.map(s => `<p class="chip warn" style="display:block">${esc(s.name)}: ${esc(s.error)}</p>`).join('')}
-
-  <section class="card"><div class="sec-h"><h2>Today</h2>${hasCalendars() ? `<button class="ghost" data-act="calSync">Synced ${lastSync() ? ago(lastSync()) : 'never'}</button>` : '<button class="ghost" data-nav="settings">Connect calendar</button>'}</div>
+  ${exSoon.length ? `<button class="banner ${examDays(exSoon[0]) <= 3 ? 'bad' : ''}" data-nav="academics">${icon('school', 20)}<span class="grow"><b>${esc(exSoon[0].subject)} in ${examDays(exSoon[0]) === 0 ? 'today' : examDays(exSoon[0]) + ' day' + (examDays(exSoon[0]) === 1 ? '' : 's')}</b><span class="muted">${tgt.left ? ` · revise ${tgt.perDay} topic${tgt.perDay === 1 ? '' : 's'} today` : ` · ${exSoon.length} paper${exSoon.length === 1 ? '' : 's'} ahead`}</span></span>${icon('chevron', 18)}</button>` : ''}`;
+  const leafErrs = `  ${errs.map(s => `<p class="chip warn" style="display:block">${esc(s.name)}: ${esc(s.error)}</p>`).join('')}`;
+  const leafToday = `  <section class="card"><div class="sec-h"><h2>Today</h2>${hasCalendars() ? `<button class="ghost" data-act="calSync">Synced ${lastSync() ? ago(lastSync()) : 'never'}</button>` : '<button class="ghost" data-nav="settings">Connect calendar</button>'}</div>
     <div class="tl">${timeline(t) || ''}</div>
-    ${firstTom || tomorrow.length ? `<p class="muted tomorrow">Tomorrow: ${tomorrow.length} item${tomorrow.length === 1 ? '' : 's'}${firstTom ? `, first ${esc(firstTom.title)} at ${hm(firstTom.start)}` : ''}</p>` : '<p class="muted tomorrow">Tomorrow is clear.</p>'}</section>
-
-  ${top.length ? `<section class="card"><h2>This week's three</h2><ul class="list">${top.map(x => taskRow(x)).join('')}</ul></section>` : ''}
-
-  <section class="card"><div class="sec-h"><h2>Anytime ${anytime.length ? `<span class="cnt">${anytime.length}</span>` : ''}</h2><button class="ghost" data-nav="tasks">All tasks</button></div>
-    ${anytime.length || finished.length ? `<ul class="list">${anytime.slice(0, 7).map(x => taskRow(x, { when: x.due && x.due < t })).join('')}${finished.map(doneRow).join('')}</ul>${anytime.length > 7 ? `<button class="ghost" data-nav="tasks">${anytime.length - 7} more in Tasks</button>` : ''}` : empty('Nothing waiting. Add a task above in plain words.')}</section>
-
-  ${acts.length || nd.length ? `<section class="card"><h2>Coming up and from your inbox</h2><ul class="list">
+    ${firstTom || tomorrow.length ? `<p class="muted tomorrow">Tomorrow: ${tomorrow.length} item${tomorrow.length === 1 ? '' : 's'}${firstTom ? `, first ${esc(firstTom.title)} at ${hm(firstTom.start)}` : ''}</p>` : '<p class="muted tomorrow">Tomorrow is clear.</p>'}</section>`;
+  const leafThree = `  ${top.length ? `<section class="card"><h2>This week's three</h2><ul class="list">${top.map(x => taskRow(x)).join('')}</ul></section>` : ''}`;
+  const leafAnytime = `  <section class="card"><div class="sec-h"><h2>Anytime ${anytime.length ? `<span class="cnt">${anytime.length}</span>` : ''}</h2><button class="ghost" data-nav="tasks">All tasks</button></div>
+    ${anytime.length || finished.length ? `<ul class="list">${anytime.slice(0, 7).map(x => taskRow(x, { when: x.due && x.due < t })).join('')}${finished.map(doneRow).join('')}</ul>${anytime.length > 7 ? `<button class="ghost" data-nav="tasks">${anytime.length - 7} more in Tasks</button>` : ''}` : empty('Nothing waiting. Add a task above in plain words.')}</section>`;
+  const leafInbox = `  ${acts.length || nd.length ? `<section class="card"><h2>Coming up and from your inbox</h2><ul class="list">
     ${acts.map(e => `<li class="${e.done ? 'done' : ''}" data-flip="a:${esc(e.key)}">${check('actToggle', e.key, e.done)}<div class="grow"><span class="title">${esc(e.label)}</span><div class="muted">${e.mail ? esc(e.note || 'Important email') : esc(fmtDay(new Date(e.start).toLocaleDateString('en-CA'))) + (e.allDay ? '' : ' · ' + esc(hm(e.start)))}</div></div>${linkBtns(e.links)}</li>`).join('')}
-    ${nd.map(n => `<li><span class="grow muted">${n}</span></li>`).join('')}</ul></section>` : ''}
-
-  ${S.habits.some(x => !x.archived) ? `<section class="card"><div class="sec-h"><h2>Habits ${hs.length ? `<span class="cnt">${hs.filter(x => habitDone(x, t)).length}/${hs.length}</span>` : ''}</h2><button class="ghost" data-nav="routine">Routine</button></div>
-    ${hs.length ? `<div class="dots habit-row">${hs.map(x => { const dn = habitDone(x, t), lab = habitLabel(x, t), part = !dn && (habitGoal(x) ? Number(lab.split('/')[0]) > 0 : habitTarget(x) > 1 && Number(lab.split('/')[0]) > 0); return `<button class="habit-chip ${dn ? 'done' : part ? 'part' : ''}" data-act="habit" data-id="${esc(x.id)}" aria-pressed="${dn}" data-flip="h:${esc(x.id)}"><i></i><span>${esc(x.name)}</span>${lab ? `<em>${lab}</em>` : ''}</button>`; }).join('')}</div>${tagAsk()}` : '<p class="muted">All caught up for today.</p>'}</section>` : ''}`;
+    ${nd.map(n => `<li><span class="grow muted">${n}</span></li>`).join('')}</ul></section>` : ''}`;
+  const hab = S.habits.some(x => !x.archived) ? { hs, t } : null;
+  return (
+    <div class="v-home">
+      <header class="top today-head"><div><h1>{d.toLocaleDateString('en-IN', { weekday: 'long' })}</h1>
+        <p class="sub">{d.toLocaleDateString('en-IN', { day: 'numeric', month: 'long' })} · {summary}{late ? <span class="late"> · {late} overdue</span> : null}{countdown}</p></div>
+        <div class="top-r"><Html html={me()} /></div></header>
+      <Hero t={t} />
+      <Html html={leafTop} />
+      <form data-form="quick" data-keep class="capture"><input name="text" placeholder="Add a task in plain words" aria-label="Add a task" maxlength="160" required data-bind="nlp" autocomplete="off" /><em class="parsed" hidden></em>
+        <button type="button" class="iconbtn mic" data-act="voiceAdd" aria-label="Add by voice"><Html tag="span" html={icon('mic', 22)} /></button><button class="primary">Add</button></form>
+      <Html html={leafErrs} />
+      <Html html={leafToday} />
+      <Html html={leafThree} />
+      <Html html={leafAnytime} />
+      <Html html={leafInbox} />
+      {hab ? <Habits hs={hs} t={t} /> : null}
+    </div>
+  );
 }
 
 // Right after finishing a habit that keeps a type (Gym: Push, Pull, Legs...), one tap records what it was.

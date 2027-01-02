@@ -24,7 +24,7 @@ import { syncNow, syncSoon } from './sync.js';
 import { voiceAdd, hear } from './voice.js';
 import { refreshGlance } from './glance.js';
 import './gestures.js';
-import './views/home.js';
+import './views/home.jsx';
 import './views/learn.js';
 import './taskui.js';
 import './views/tasks.js';

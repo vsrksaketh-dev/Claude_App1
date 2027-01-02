@@ -30,7 +30,9 @@ function App({ s }) {
   const tab = tabOf(s.view);
   return (
     <Fragment>
-      <Host tag="main" id="view" class={s.enter ? 'enter' : ''} aria-live="polite" html={s.html} />
+      {typeof s.html === 'string'
+        ? <Host key="html" tag="main" id="view" class={s.enter ? 'enter' : ''} aria-live="polite" html={s.html} />
+        : <main key={'v-' + s.view} id="view" class={s.enter ? 'enter' : ''} aria-live="polite">{s.html}</main>}
       <nav id="nav" aria-label="Sections">
         {TABS.map(t => (
           <button key={t.id} data-nav={t.id} class={t.id === tab ? 'on' : ''} aria-label={t.label} aria-current={t.id === tab ? 'page' : undefined}>
