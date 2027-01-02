@@ -2,7 +2,13 @@
 
 Newest first. One line per change, in plain words. The full detail is in `git log`.
 
-## 2 Jan 2027
+## 2 Jan 2027 (rebuilt)
+- **Folio redesign, from the ground up.** Grey page, white groups, one teal accent; no lines and no circles anywhere (check boxes and buttons are rounded squares). Tasks: composer at the top in plain words with date and time chips. Today: greeting, an "up next" group with a live countdown, rows instead of tiles.
+- **Notes is now a library.** Notebooks are book covers on a shelf (choose a colour), pages are thumbnail cards on their own paper (blank, lined, grid, dots), with grid or list, pinned and recent, and a New page tile inside each notebook.
+- **Life** has Habits, Money (this month by category, add a spend, who owes whom) and Health (sleep, water, mood; stays on the phone).
+- **Sheet sync** (Settings): tasks, spends and who-owes-whom trade changed rows with your own Google Sheet through an Apps Script link (`docs/sync/Code.gs`), so Claude can see and add them.
+
+## 2 Jan 2027 (first pass)
 - **New look and structure ("Drift").** New type (Bricolage Grotesque and Figtree), new palette (lavender page, indigo, coral add button), no lines or dividers anywhere, big rounded tonal cards, spring motion. Five tabs: Today, Plan (Tasks and Calendar together), Notes, Learn, Life (habits). One round add button on every tab opens a plain-words capture sheet.
 - Today opens with a card for what is on now or next (with a live countdown) and three stat tiles.
 - Screens now update in place (Preact shell plus a DOM merge): scroll, typing and focus survive every redraw. Tab changes and a task opening its sheet use view transitions. One layer scale, keyboard aware; buttons at least 48 dp; haptic tick on complete.

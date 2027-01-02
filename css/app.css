@@ -288,8 +288,9 @@ body.kb-open #toast { bottom: calc(var(--kb) + 70px); }
 button.nsort, button.layout { flex: none; display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; color: var(--muted); }
 section.lib-sec { padding: 10px 14px 16px; }
 section.lib-sec .sec-h h2 { padding-left: 0; }
-.shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 6px; }
-.cover { position: relative; display: grid; align-content: end; gap: 2px; aspect-ratio: 3 / 4; padding: 12px 10px 12px 18px; text-align: left; white-space: normal; border-radius: 6px 14px 14px 6px; background: var(--bk); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--bk) 35%, transparent); overflow: hidden; }
+.shelf { display: flex; gap: 12px; margin: 6px -14px 0; padding: 4px 14px 10px; overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: 14px; scrollbar-width: none; }
+.shelf::-webkit-scrollbar { display: none; }
+.cover { position: relative; flex: 0 0 112px; scroll-snap-align: start; display: grid; align-content: end; gap: 2px; aspect-ratio: 3 / 4; padding: 12px 10px 12px 18px; text-align: left; white-space: normal; border-radius: 6px 14px 14px 6px; background: var(--bk); color: #fff; box-shadow: 0 6px 14px color-mix(in srgb, var(--bk) 35%, transparent); overflow: hidden; }
 .cover:hover { background: var(--bk); filter: brightness(1.05); }
 .cover .spine { position: absolute; left: 0; top: 0; bottom: 0; width: 9px; background: rgba(0, 0, 0, .22); }
 .cover .cname { font: 700 16px/1.15 var(--display); letter-spacing: -.01em; overflow-wrap: anywhere; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
@@ -421,3 +422,8 @@ details > summary::-webkit-details-marker { display: none; }
 .list > li, .list > li.sw, .sw-row, .list > li.sw .sw-row { box-shadow: none !important; border: 0 !important; }
 .list > li.sw { background: transparent; }
 [hidden] { display: none !important; }
+
+.hchart { display: grid; grid-template-columns: repeat(7, 1fr); gap: 8px; margin-top: 6px; }
+.hcol { display: grid; gap: 4px; justify-items: stretch; text-align: center; font: 600 11px var(--font); color: var(--faint); }
+.hcol .track { position: relative; height: 56px; border-radius: 8px; background: var(--c2); overflow: hidden; }
+.hcol .track i { position: absolute; left: 0; right: 0; bottom: 0; background: var(--primary); border-radius: 0; }

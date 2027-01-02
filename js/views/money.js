@@ -37,10 +37,11 @@ const HEALTH = [['sleep', 'Sleep', 0.5, 'h', 24], ['water', 'Water', 1, 'glasses
 export function healthTab() {
   const t = today(), h = S.health[t] || {};
   const days = Array.from({ length: 7 }, (_, i) => addDays(t, i - 6));
-  const bars = key => `<div class="wk-hist" style="width:auto;height:34px;gap:6px">${days.map(d => { const v = (S.health[d] || {})[key] || 0; const max = key === 'sleep' ? 10 : 10; return `<i class="${v ? 'met' : ''}" style="height:${Math.max(6, Math.min(100, v / max * 100))}%" title="${esc(fmtDay(d))}: ${v}"></i>`; }).join('')}</div>`;
+  const cap = { sleep: 10, water: 10, mood: 5 };
+  const bars = key => `<div class="hchart">${days.map(d => { const v = (S.health[d] || {})[key] || 0; return `<div class="hcol" title="${esc(fmtDay(d))}: ${v}"><div class="track"><i style="height:${Math.min(100, v / cap[key] * 100)}%"></i></div><span>${new Date(d + 'T12:00').toLocaleDateString('en-IN', { weekday: 'narrow' })}</span></div>`; }).join('')}</div>`;
   return `<section class="card"><h2>Today</h2><div class="steppers">${HEALTH.map(([k, label, step, unit]) => `<div class="stepper"><span class="grow">${label}<div class="tmeta"><span>${unit}</span></div></span><button data-act="healthStep" data-k="${k}" data-d="-${step}" aria-label="Less ${label}">-</button><b>${h[k] || 0}</b><button data-act="healthStep" data-k="${k}" data-d="${step}" aria-label="More ${label}">+</button></div>`).join('')}</div>
     <h2 style="margin-top:8px">Mood</h2><div class="moods" role="radiogroup" aria-label="Mood">${[1, 2, 3, 4, 5].map(n => `<button class="${h.mood === n ? 'on' : ''}" data-act="healthMood" data-n="${n}" aria-pressed="${h.mood === n}">${n}</button>`).join('')}</div></section>
-  <section class="card"><h2>Last 7 days</h2><div style="padding:0 14px 14px;display:grid;gap:14px"><div><span class="muted">Sleep</span>${bars('sleep')}</div><div><span class="muted">Water</span>${bars('water')}</div><div><span class="muted">Mood</span>${bars('mood')}</div></div></section>
+  <section class="card"><h2>Last 7 days</h2><div style="padding:0 14px 14px;display:grid;gap:16px"><div><span class="muted">Sleep</span>${bars('sleep')}</div><div><span class="muted">Water</span>${bars('water')}</div><div><span class="muted">Mood</span>${bars('mood')}</div></div></section>
   <p class="hint">Health entries stay on this phone. They are never synced or shared.</p>`;
 }
 
