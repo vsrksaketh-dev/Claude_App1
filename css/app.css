@@ -516,3 +516,6 @@ button.ghost { display: inline-flex; align-items: center; gap: 6px; }
 #lock input { text-align: center; font-size: 28px; letter-spacing: .4em; min-height: 56px; }
 #lock .lock-msg { min-height: 1.3em; margin: 0; color: var(--red, #C0392B); }
 body.locked > :not(#lock) { visibility: hidden; }
+
+/* ---- a file picker that looks like a tonal button ---- */
+.tonal-label span { display: inline-flex; align-items: center; min-height: 48px; padding: 0 20px; border-radius: var(--r-ctl); background: var(--primary-c); color: var(--on-primary-c); font: 650 15px/1.2 var(--font); cursor: pointer; }

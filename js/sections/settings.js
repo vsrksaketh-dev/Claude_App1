@@ -7,6 +7,8 @@ import { saveBackup, isNative, notifyPermission, notifyTest, listAutoBackups, re
 import { refreshReminders } from '../reminders-run.js';
 import { readLog, clearLog, logText, VERSION } from '../log.js';
 import { pushNow } from '../widgets.js';
+import { pageMd, fileName, mdToPage } from '../markdown.js';
+import { pageTitle, addPage } from '../notes.js';
 import { lockInfo, setPin, setAfter, clearPin, validPin, lockNow } from '../lock.js';
 import { ZONES, CURRENCIES, DEFAULT_PLACE, findPlace, addClock, refreshGlance } from '../glance.js';
 import { getLink, setLink, syncNow, syncStatus } from '../sync.js';
@@ -23,6 +25,10 @@ function render() {
 
   <div class="card"><h2>Profile</h2><form data-form="profile" class="inline">${field('Your name', 'name', `value="${esc(S.profile.name)}"`)}${field('Roll number', 'roll', `value="${esc(S.profile.roll)}"`)}${field('Starting at (optional)', 'company', `value="${esc(S.profile.company)}" placeholder="e.g. Deloitte"`)}${field('Start date (optional)', 'joining', `type="date" value="${esc(S.profile.joining)}"`)}<button>Save</button></form>
     <p class="muted">Your name appears in the greeting. A start date adds a countdown to Home.</p></div>
+
+  <div class="card"><h2>Notes files</h2>
+    <p class="muted">Save your notes as Markdown text, which Obsidian, Notion and most editors open. Import reads .md and .txt files as new pages in the Inbox.</p>
+    <div class="row"><button class="tonal" data-act="notesExport">Export all notes</button><label class="attach tonal-label"><input type="file" data-bind="mdImport" accept=".md,.markdown,.txt,text/markdown,text/plain" multiple hidden><span>Import Markdown or text</span></label></div></div>
 
   <div class="card"><h2>App lock</h2>
     ${lockInfo().on ? `<p class="muted">A PIN is asked when the app opens and after it has been away for a while.</p>
@@ -86,6 +92,11 @@ function render() {
 register({
   id: 'settings', label: 'Settings', render,
   actions: {
+    notesExport: () => {
+      const pages = S.pages.filter(p => !p.trashed); if (!pages.length) { alert('There are no notes to export yet.'); return; }
+      const bn = id => (S.books.find(b => b.id === id) || {}).name || 'Inbox';
+      saveBackup(`daily-driver-notes-${today()}.md`, pages.map(p => pageMd(p, pageTitle(p), bn(p.bookId))).join('\n---\n\n'), 'text/markdown').catch(() => alert('Could not export the notes.'));
+    },
     lockOff: () => { if (confirm('Turn the app lock off?')) clearPin(); },
     lockTest: () => { lockNow(); },
     glanceToggle: () => { S.showGlance = S.showGlance === false; },
@@ -113,7 +124,13 @@ register({
     },
     wipe: () => { if (confirm('Erase all data on this device? Export a backup first.')) { reset(); location.reload(); } },
   },
-  inputs: { lockAfter: el => setAfter(el.value) },
+  inputs: {
+    lockAfter: el => setAfter(el.value),
+    mdImport: el => {
+      const files = [...el.files]; if (!files.length) return;
+      Promise.all(files.map(f => f.text().then(t => { const x = mdToPage(t, f.name.replace(/\.\w+$/, '')); addPage({ title: x.title, blocks: x.blocks }); }))).then(() => { el.value = ''; commit(); });
+    },
+  },
   forms: {
     lockSet: f => { if (f.pin !== f.again) { alert('The two PINs are different.'); return; } if (!validPin(f.pin)) { alert('Use 4 to 8 digits.'); return; } setPin(f.pin, lockInfo().after).then(() => commit()); },
     placeSave: f => { const n = String(f.city || '').trim(); if (!n) return; findPlace(n).then(p => { if (p) { S.place = p; refreshGlance(true).then(() => commit()); } else alert('I could not find that place.'); commit(); }).catch(() => alert('Could not look that up. Check your connection.')); },

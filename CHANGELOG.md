@@ -3,6 +3,7 @@
 Newest first. One line per change, in plain words. The full detail is in `git log`.
 
 ## 2 Jan 2027 (rebuilt)
+- **Notes as Markdown.** A page's menu has Export as Markdown; Settings > Notes files exports every note in one file and imports .md or .txt files (headings, lists, checks, quotes) as new pages. Bold, highlight, nesting and tables are kept on export. Photos and files are not included.
 - **Lessons and more news.** Learn has a Lessons tab: one short idea a day on change, HR models, metrics, HR tech and consulting method, with a Got it tick, a streak, the last six days and Save to notes. The news script reads more sources (NPR, NDTV, Moneycontrol, Wired) and a new Work category (Harvard Business Review, ET HRWorld, MIT Sloan Management Review, McKinsey Insights). Those feed addresses could not be tried from here; the script skips any that fail.
 - **App lock.** Settings > App lock sets a PIN (4 to 8 digits). The app asks for it when it opens and when you come back after every time, 1, 5 or 30 minutes away; five wrong tries wait 30 seconds. It hides the screen only: notes are not encrypted and the home screen widgets still show their contents.
 - **Earlier versions of a note.** While you write, a page keeps its previous text (one version per ten minutes, the last eight). The page menu has Earlier versions; restoring one keeps the current text as another version.

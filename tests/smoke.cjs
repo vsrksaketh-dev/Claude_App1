@@ -685,6 +685,32 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('a clock shows the local time in another place, with tomorrow or yesterday when the day differs', /Sister/.test(await p.textContent('.glance .clocks')) && /\d{1,2}:\d{2}(am|pm)/.test(await p.textContent('.glance .clk')));
   await p.click('[data-nav=settings]'); await p.selectOption('[data-form=currencySave] [name=cur]', 'USD'); await p.click('[data-form=currencySave] button'); await p.waitForTimeout(500); await nav('home');
   ok('the watched currency can be changed', /₹100 = \$1\.20/.test(await p.textContent('.glance .clocks')));
+  // ---- notes as Markdown ----
+  ok('Markdown conversion covers marks, lists, checks, quotes and tables', await p.evaluate(async () => {
+    const { pageMd, mdToPage } = await import('/js/markdown.js');
+    const tx = (text, marks) => ({ type: 'text', text, marks });
+    const doc = { type: 'doc', content: [
+      { type: 'heading', attrs: { level: 2 }, content: [tx('Plan')] },
+      { type: 'paragraph', content: [tx('Say '), tx('it first', [{ type: 'bold' }]), tx(' and ', undefined), tx('mark', [{ type: 'highlight' }])] },
+      { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [tx('one')] }, { type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph', content: [tx('nested')] }] }] }] }] },
+      { type: 'taskList', content: [{ type: 'taskItem', attrs: { checked: true }, content: [{ type: 'paragraph', content: [tx('done')] }] }, { type: 'taskItem', attrs: { checked: false }, content: [{ type: 'paragraph', content: [tx('open')] }] }] },
+      { type: 'blockquote', content: [{ type: 'paragraph', content: [tx('quoted')] }] },
+      { type: 'table', content: [{ type: 'tableRow', content: [{ type: 'tableHeader', content: [{ type: 'paragraph', content: [tx('A')] }] }, { type: 'tableHeader', content: [{ type: 'paragraph', content: [tx('B')] }] }] }, { type: 'tableRow', content: [{ type: 'tableCell', content: [{ type: 'paragraph', content: [tx('1')] }] }, { type: 'tableCell', content: [{ type: 'paragraph', content: [tx('2')] }] }] }] },
+    ] };
+    const md = pageMd({ doc }, 'My page', 'Class notes');
+    const back = mdToPage(md);
+    return /^# My page\n\nNotebook: Class notes/.test(md) && md.includes('**it first**') && md.includes('==mark==') && md.includes('  - nested') && md.includes('- [x] done') && md.includes('- [ ] open') && md.includes('> quoted') && md.includes('| A | B |') && md.includes('| --- | --- |')
+      && back.title === 'My page' && back.blocks.some(b => b.t === 'c' && b.d && b.x === 'done') && back.blocks.some(b => b.t === 'b' && b.l === 1 && b.x === 'nested') && back.blocks.some(b => b.t === 'h' && b.x === 'Plan');
+  }));
+  await p.evaluate(async () => { const c = await import('/js/core.js'); const { addPage, blk } = await import('/js/notes.js'); addPage({ title: 'Export me', blocks: [blk('b', 'first'), blk('c', 'second')] }); c.commit(); });
+  await p.click('[data-nav=settings]');
+  const dl = p.waitForEvent('download'); await p.click('[data-act=notesExport]'); const f = await dl;
+  ok('Export all notes downloads one Markdown file', /^daily-driver-notes-.*\.md$/.test(f.suggestedFilename()));
+  await p.setInputFiles('[data-bind=mdImport]', [{ name: 'kept.md', mimeType: 'text/markdown', buffer: Buffer.from('# Kept idea\n\n- alpha\n- [x] beta\n') }]);
+  await p.waitForFunction(async () => (await import('/js/core.js')).S.pages.some(x => x.title === 'Kept idea'));
+  ok('Importing a Markdown file makes a page with its list and check', await p.evaluate(async () => { const x = (await import('/js/core.js')).S.pages.find(q => q.title === 'Kept idea'); return x.blocks.length === 2 && x.blocks[1].t === 'c' && x.blocks[1].d === true; }));
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
+  await nav('home');
   // ---- app lock ----
   await p.click('[data-nav=settings]');
   await p.fill('[data-form=lockSet] [name=pin]', '2468'); await p.fill('[data-form=lockSet] [name=again]', '2468'); await p.click('[data-form=lockSet] button.primary');

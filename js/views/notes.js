@@ -10,6 +10,8 @@ import { toast } from '../ui.js';
 import { icon } from '../icons.js';
 import { blk, page, book, bookName, addPage, quickNote, pageText, pageTitle, pagePreview, checkProgress, wordCount, checklistToTasks, ensureBook, COVERS, bookColor, PAPERS, TEMPLATES, fromTemplate, allTags, tagsOf, linkNames, findByTitle, backlinks, dailyNote } from '../notes.js';
 import { agendaOn } from '../agenda.js';
+import { pageMd, fileName } from '../markdown.js';
+import { saveBackup } from '../native.js';
 import { mountEditor, destroyEditor, editorPage, hasEditor, docToBlocks, runCmd, insertCmd, focusStart, focusEnd, activeCmds, canUndo, canRedo } from '../editor.js';
 import { save } from '../store.js';
 import { today } from '../util.js';
@@ -104,7 +106,7 @@ function pageView() {
   return `<div class="pg-top"><button class="ghost pg-back" data-act="pageClose">${icon('back', 19)}<span>Notes</span></button><span class="row pg-acts">
       <button class="ghost pin ${p.pinned ? 'on' : ''}" data-act="pagePin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned ? 'Unpin' : 'Pin'} page">${icon('bookmark', 20)}</button>
       <button class="ghost" data-act="pageMore" aria-expanded="${nb.more}" aria-label="More for this page">${icon('more', 20)}</button></span></div>
-  ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost" data-act="pageHistory" data-id="${esc(p.id)}">${icon('undo', 17)}<span>Earlier versions</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
+  ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost" data-act="pageHistory" data-id="${esc(p.id)}">${icon('undo', 17)}<span>Earlier versions</span></button><button class="ghost" data-act="pageExport" data-id="${esc(p.id)}">${icon('file', 17)}<span>Export as Markdown</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
   <section class="card editor paper-${esc(p.paper || 'blank')}"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
     <div class="pg-info"><select data-bind="pageBook" aria-label="Book"><option value="" ${sel === '' ? 'selected' : ''}>Inbox</option>${S.books.map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
       <select data-bind="pagePaper" aria-label="Paper">${PAPERS.map(([k, l]) => `<option value="${k}" ${(p.paper || 'blank') === k ? 'selected' : ''}>${l} paper</option>`).join('')}</select>
@@ -209,6 +211,7 @@ register({
     fileOpen: d => { const f = (cur()?.files || []).find(x => x.id === d.id); if (f) openFile(f).catch(() => toast('That file could not be opened.')); },
     fileDel: d => { const p = cur(); const f = (p?.files || []).find(x => x.id === d.id); if (!f) return; p.files = p.files.filter(x => x.id !== f.id); nb.view = null; touch(p); toast(`Removed ${f.name}`, () => { p.files.push(f); }); setTimeout(() => { if (!p.files.some(x => x.id === f.id)) removeFile(f); }, 7000); },
     pageTasks: d => { const p = page(d.id); if (p) checklistToTasks(p); },
+    pageExport: d => { const p = page(d.id); if (!p) return; nb.more = false; const t = pageTitle(p); saveBackup(fileName(t), pageMd(p, t, bookName(p.bookId)), 'text/markdown').catch(() => toast('Could not export the page.')); },
     pageHistory: () => { nb.more = false; ui.sheet = { kind: 'history' }; },
     histRestore: d => {
       const p = cur(), v = p && (p.hist || []).find(x => String(x.t) === d.t); if (!v) return;
