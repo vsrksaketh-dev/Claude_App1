@@ -49,7 +49,8 @@ export function docToBlocks(doc) {
         const b = blk(t, first ? tx(first) : '', Math.min(2, lvl)); if (t === 'c') b.d = !!(it.attrs && it.attrs.checked); out.push(b);
         (it.content || []).filter(x => /List$/.test(x.type)).forEach(sub => walk(sub, lvl + 1));
       });
-    } else if (n.type === 'table') c.forEach(r => out.push(blk('p', (r.content || []).map(tx).join(' | '))));
+    } else if (n.type === 'details') c.forEach(x => (x.type === 'detailsSummary' ? out.push(blk('p', tx(x))) : (x.content || []).forEach(y => walk(y, lvl))));
+    else if (n.type === 'table') c.forEach(r => out.push(blk('p', (r.content || []).map(tx).join(' | '))));
     else c.forEach(x => walk(x, lvl));
   };
   (doc.content || []).forEach(n => walk(n, 0));
@@ -85,8 +86,8 @@ export async function mountEditor(host, page, { onChange, onSelect, onSlash }) {
   });
   ed = new T.Editor({
     element: host,
-    extensions: [T.StarterKit.configure({ heading: { levels: [1, 2, 3] } }), T.TaskList, T.TaskItem.configure({ nested: true }), T.Highlight, T.Table.configure({ resizable: false }), T.TableRow, T.TableHeader, T.TableCell, Callout, EmptyTask,
-      T.Placeholder.configure({ placeholder: 'Start typing. Try - for bullets, [] for a checklist, # for a heading, / for more' })],
+    extensions: [T.StarterKit.configure({ heading: { levels: [1, 2, 3] } }), T.TaskList, T.TaskItem.configure({ nested: true }), T.Highlight, T.Table.configure({ resizable: false }), T.TableRow, T.TableHeader, T.TableCell, Callout, EmptyTask, T.Details.configure({ persist: true, HTMLAttributes: { class: 'toggle' } }), T.DetailsSummary, T.DetailsContent,
+      T.Placeholder.configure({ includeChildren: true, placeholder: ({ node }) => (node.type.name === 'detailsSummary' ? 'Title of this fold' : 'Write, or type / for blocks') })],
     content: page.doc || blocksToDoc(page.blocks),
     editorProps: {
       attributes: { class: 'pm', 'aria-label': 'Page text', spellcheck: 'true' },
@@ -115,6 +116,7 @@ const CMD = {
   bulletList: e => e.chain().focus().toggleBulletList().run(), orderedList: e => e.chain().focus().toggleOrderedList().run(), taskList: e => e.chain().focus().toggleTaskList().run(),
   quote: e => e.chain().focus().toggleBlockquote().run(), callout: e => e.chain().focus().toggleCallout().run(), code: e => e.chain().focus().toggleCodeBlock().run(),
   table: e => e.chain().focus().insertTable({ rows: 3, cols: 3, withHeaderRow: true }).run(),
+  details: e => (e.isActive('details') ? e.chain().focus().unsetDetails().run() : e.chain().focus().setDetails().updateAttributes('details', { open: true }).run()),
   indent: sink, outdent: lift, undo: e => e.chain().focus().undo().run(), redo: e => e.chain().focus().redo().run(),
 };
 export function runCmd(c) { if (ed && CMD[c]) CMD[c](ed); }
@@ -125,6 +127,22 @@ export function insertCmd(c) {
   runCmd(c);
 }
 const ACTIVE = { paragraph: e => e.isActive('paragraph') && !e.isActive('bulletList') && !e.isActive('orderedList') && !e.isActive('taskList') && !e.isActive('blockquote'), h2: e => e.isActive('heading'), bold: e => e.isActive('bold'), italic: e => e.isActive('italic'), highlight: e => e.isActive('highlight'),
-  bulletList: e => e.isActive('bulletList'), orderedList: e => e.isActive('orderedList'), taskList: e => e.isActive('taskList'), quote: e => e.isActive('blockquote'), callout: e => e.isActive('callout'), table: e => e.isActive('table') };
+  bulletList: e => e.isActive('bulletList'), orderedList: e => e.isActive('orderedList'), taskList: e => e.isActive('taskList'), quote: e => e.isActive('blockquote'), callout: e => e.isActive('callout'), table: e => e.isActive('table'), details: e => e.isActive('details') };
 export const activeCmds = () => (ed ? Object.keys(ACTIVE).filter(k => { try { return ACTIVE[k](ed); } catch { return false; } }) : []);
 export const canUndo = () => !!ed && ed.can().undo(), canRedo = () => !!ed && ed.can().redo();
+
+// The word being typed that could be completed: [[page, #tag or @person. Returns { kind, q } or null.
+export function typing() {
+  if (!ed || !ed.isFocused) return null;
+  const { $from, empty } = ed.state.selection; if (!empty) return null;
+  const before = $from.parent.textBetween(0, $from.parentOffset, '\n', ' ').slice(-60);
+  const m = before.match(/(\[\[)([^\[\]]*)$/) || before.match(/(?:^|\s)([#@])([\p{L}\d_-]*)$/u);
+  return m ? { kind: m[1], q: m[2] } : null;
+}
+export function complete(text) {
+  const t = typing(); if (!t) return;
+  const to = ed.state.selection.from; ed.chain().focus().insertContentAt({ from: to - t.q.length - t.kind.length, to }, text + ' ').run();
+}
+export const insertText = text => ed && ed.chain().focus().insertContent(text).run();
+// The line the caret is on, as plain text (for "make this line a task").
+export const lineText = () => (ed ? ed.state.selection.$from.parent.textContent.trim() : '');

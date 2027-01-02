@@ -1,15 +1,18 @@
 // Sheet sync. The phone keeps its own copy and, when a link is set in Settings, trades changed rows with the private Apps Script web app
 // (docs/sync/Code.gs) that writes them to the note-to-self Sheet, where Claude and other tools can read them too.
-//   Tasks, spends and who-owes-whom sync. Health never does. Notes are not part of this.
+//   Tasks, spends and who-owes-whom sync. Health never does. Notes go one way, and only if you switch it on: a Markdown copy of each page
+//   that changed is written to a folder in your own Drive, so Claude can search them there. Nothing comes back from that folder.
 //   The link (URL and key) is kept in its own storage key, never in the app's state, so it is not in backups or the public repo.
 // Rules: only rows that changed since the last sync are sent; a row deleted here is sent as a deleted mark; the newer `updated` wins on the Sheet;
 // rows that arrive from elsewhere (a task Claude added) are added or updated here. Offline or failing: nothing is lost, the next sync sends it again.
 import { S } from './core.js';
 import { uid } from './util.js';
+import { pageTitle, bookName } from './notes.js';
+import { pageMd } from './markdown.js';
 
 const KEY = 'daily-driver-sync';
 export const getLink = () => { try { const v = JSON.parse(localStorage.getItem(KEY) || 'null'); return v && v.url && v.key ? v : null; } catch { return null; } };
-export const setLink = (url, key) => { try { if (url && key) localStorage.setItem(KEY, JSON.stringify({ url: url.trim(), key: key.trim() })); else localStorage.removeItem(KEY); } catch { /* storage blocked */ } };
+export const setLink = (url, key, notes = false) => { try { if (url && key) localStorage.setItem(KEY, JSON.stringify({ url: url.trim(), key: key.trim(), notes })); else localStorage.removeItem(KEY); } catch { /* storage blocked */ } };
 export const syncStatus = { at: 0, error: '', busy: false };
 
 // One list's row shape, both ways.
@@ -50,6 +53,11 @@ function localChanges(now) {
   }
   return out;
 }
+// Pages changed since their last copy, at most 20 a sync so one request never grows too large; a page in Trash takes its copy with it.
+function noteChanges() {
+  const seen = S.sync.hashes, mark = p => `${p.upd || p.at}${p.trashed ? 'x' : ''}`;
+  return S.pages.filter(p => seen['note:' + p.id] !== mark(p) && !(p.trashed && !seen['note:' + p.id])).slice(0, 20).map(p => ({ id: p.id, title: pageTitle(p), deleted: p.trashed ? '1' : '', md: p.trashed ? '' : pageMd(p, pageTitle(p), bookName(p.bookId)), mark: mark(p) }));
+}
 const count = c => c.tasks.length + c.spends.length + c.owes.length;
 
 export async function syncNow() {
@@ -59,10 +67,13 @@ export async function syncNow() {
   syncStatus.busy = true; syncStatus.error = '';
   try {
     const now = Date.now(), changes = localChanges(now);
-    if (count(changes)) {
-      const r = await fetch(link.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: link.key, ...changes }) });
+    const notes = link.notes ? noteChanges() : [];
+    if (count(changes) || notes.length) {
+      const r = await fetch(link.url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: link.key, ...changes, ...(notes.length ? { notes } : {}) }) });
       const j = await r.json();
       if (!j.ok) throw new Error(j.error || 'The Sheet link refused the changes.');
+      if (notes.length && j.notes === undefined) syncStatus.error = 'The link works, but it is an older script: paste the new docs/sync/Code.gs to keep notes in Drive.';
+      else notes.forEach(x => { S.sync.hashes['note:' + x.id] = x.mark; });
       for (const kind of Object.keys(KINDS)) for (const row of changes[kind]) { const hk = kind + ':' + row.id; if (row.deleted) delete S.sync.hashes[hk]; else { const x = KINDS[kind].list().find(y => y.id === row.id); if (x) S.sync.hashes[hk] = fp(kind, x); } }
     }
     const r2 = await fetch(`${link.url}${link.url.includes('?') ? '&' : '?'}key=${encodeURIComponent(link.key)}&since=${S.sync.last || 0}`);

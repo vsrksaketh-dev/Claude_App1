@@ -1,7 +1,7 @@
 // Builds the web app into www/ (what Capacitor bundles and what the tests serve).
 // js/ files are compiled one by one (JSX becomes plain JS, module names stay the same, so `import('/js/core.js')` still works);
 // preact, dexie and minisearch are bundled into www/vendor and found through the import map in index.html.
-import { cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
+import { existsSync, cpSync, rmSync, mkdirSync, readdirSync, readFileSync, writeFileSync, statSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { build, transform } from 'esbuild';
 
@@ -18,6 +18,7 @@ await build({ entryPoints: Object.fromEntries(Object.entries(vendor).map(([k, v]
 const walk = dir => readdirSync(dir).flatMap(f => (statSync(join(dir, f)).isDirectory() ? walk(join(dir, f)) : [join(dir, f)]));
 for (const f of walk('js')) {
   const out = 'www/' + f.replace(/\.jsx$/, '.js');
+  if (f.endsWith('.jsx') && existsSync(f.slice(0, -1))) throw new Error(`${f} and ${f.slice(0, -1)} would both become ${out}: rename one`);
   mkdirSync(out.replace(/\/[^/]+$/, ''), { recursive: true });
   if (!['.js', '.jsx'].includes(extname(f))) { cpSync(f, out); continue; }
   let code = readFileSync(f, 'utf8');

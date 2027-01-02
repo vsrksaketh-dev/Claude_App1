@@ -15,6 +15,7 @@ function block(n, ind = '') {
     case 'heading': return ['#'.repeat(n.attrs?.level || 2) + ' ' + inline(n)];
     case 'blockquote': return c.flatMap(x => block(x)).map(l => '> ' + l);
     case 'callout': return c.flatMap(x => block(x)).map((l, i) => '> ' + (i === 0 ? '**Note:** ' : '') + l);
+    case 'details': return [`**${inline(c.find(x => x.type === 'detailsSummary') || {})}**`, ...(c.find(x => x.type === 'detailsContent')?.content || []).flatMap(x => block(x))];
     case 'codeBlock': return ['```', c.map(x => x.text || '').join(''), '```'];
     case 'bulletList': case 'orderedList': case 'taskList':
       return c.flatMap((li, i) => {

@@ -5,6 +5,7 @@
  *  2. Project Settings > Script properties: add SYNC_KEY (a long random secret) and SHEET_ID (the id from the Sheet's address).
  *  3. Deploy > New deployment > Web app. Execute as: Me. Who has access: Anyone. Copy the web app URL.
  *  4. In the app: Settings > Sheet sync. Paste the URL and the same SYNC_KEY.
+ * Notes (only when switched on in the app) are saved as Markdown files in a Drive folder named "Daily Driver notes", made on first use.
  * The tabs (Tasks, Spends, Owed, Raw) are created on first use. Bank spends from PennyWise arrive too: see docs/sync/PENNYWISE.md. Columns are the row fields plus `updated` (ms) and `deleted`.
  * The newer `updated` wins per row. Deleted rows stay as marked rows. Health entries are never sent here.
  */
@@ -51,8 +52,24 @@ function doPost(e) {
         else { sh.appendRow(row); at[String(r.id)] = sh.getLastRow(); }
       });
     });
-    return out_({ ok: true, now: Date.now() });
+    return out_({ ok: true, now: Date.now(), notes: saveNotes_(body.notes || []) });
   } finally { lock.releaseLock(); }
+}
+
+// One Markdown file per page, in one folder. Script properties remember which file belongs to which page, so a renamed page keeps its file.
+function saveNotes_(notes) {
+  if (!notes.length) return 0;
+  var p = props_(), id = p.getProperty('NOTES_FOLDER'), dir = null, n = 0;
+  if (id) { try { dir = DriveApp.getFolderById(id); } catch (x) { dir = null; } }
+  if (!dir) { dir = DriveApp.createFolder('Daily Driver notes'); p.setProperty('NOTES_FOLDER', dir.getId()); }
+  notes.forEach(function (r) {
+    var key = 'note_' + r.id, fid = p.getProperty(key), f = null, name = String(r.title || 'Untitled').replace(/[\\/:*?"<>|]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 90) + '.md';
+    if (fid) { try { f = DriveApp.getFileById(fid); } catch (x) { f = null; } }
+    if (r.deleted) { if (f) f.setTrashed(true); p.deleteProperty(key); n++; return; }
+    if (f) { f.setContent(String(r.md)); f.setName(name); } else p.setProperty(key, dir.createFile(name, String(r.md), 'text/markdown').getId());
+    n++;
+  });
+  return n;
 }
 
 // ---- PennyWise (bank SMS spends) ----

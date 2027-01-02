@@ -16,4 +16,13 @@ assert.equal(n({ amount: 40, merchant: 'Corner shop' }).cat, 'other', 'unclear s
 assert.equal(n({ amount: 40, merchant: 'Corner shop', date: '2027-01-02' }).id, n({ amount: 40, merchant: 'Corner shop', date: '2027-01-02' }).id, 'no id: a stable one is made, so a repeat post does not double');
 assert.equal(list([{ amount: 1 }]).length, 1); assert.equal(list({ transactions: [{ amount: 1 }, { amount: 2 }] }).length, 2);
 assert.equal(list({ data: { transactions: [{ amount: 1 }] } }).length, 1); assert.equal(list({ amount: 5 }).length, 1); assert.equal(list({ hello: 1 }).length, 0);
-console.log('pennywise mapping tests passed');
+// Notes copies: made once, rewritten in place, renamed with the page, and binned with it.
+const files = {}, store = {}; let made = 0;
+ctx.PropertiesService = { getScriptProperties: () => ({ getProperty: k => store[k] ?? null, setProperty: (k, v) => { store[k] = v; }, deleteProperty: k => { delete store[k]; } }) };
+const file = (id, name, body) => (files[id] = { name, body, trashed: false, getId: () => id, setContent(b) { this.body = b; }, setName(x) { this.name = x; }, setTrashed(t) { this.trashed = t; } });
+ctx.DriveApp = { createFolder: () => ({ getId: () => 'dir' }), getFolderById: () => ({ createFile: (a, b) => file('f' + ++made, a, b) }), getFileById: id => files[id] };
+ctx.DriveApp.createFolder = () => ({ getId: () => 'dir', createFile: (a, b) => file('f' + ++made, a, b) });
+assert.equal(ctx.saveNotes_([{ id: 'a', title: 'Plan: A/B', md: '# one' }]), 1); assert.equal(files.f1.name, 'Plan A B.md');
+ctx.saveNotes_([{ id: 'a', title: 'Renamed', md: '# two' }]); assert.equal(made, 1); assert.equal(files.f1.name, 'Renamed.md'); assert.equal(files.f1.body, '# two');
+ctx.saveNotes_([{ id: 'a', deleted: '1' }]); assert.equal(files.f1.trashed, true); assert.equal(store.note_a, undefined);
+console.log('sheet script tests passed');

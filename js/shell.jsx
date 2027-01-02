@@ -1,7 +1,7 @@
 // The app shell, drawn with Preact: the screen, the bottom bar, the round add button and the sheet.
-// Screens still build HTML strings (their own files); this shell merges that HTML into the page (morph.js), so a tap or the
+// Screens return Preact trees (js/views). The few HTML strings left (menus, the add sheet) are merged in place (morph.js), so a tap or the
 // minute timer changes only what differs and never resets scroll, focus or the caret. Everything that floats sits on one layer
-// scale (css/v3.css, --z-*) and keeps clear of the keyboard and the phone's safe areas (--kb, env(safe-area-inset-*)).
+// scale (css/ui.css, --z-*) and keeps clear of the keyboard and the phone's safe areas (--kb, env(safe-area-inset-*)).
 import { h, render, Component, Fragment } from 'preact';
 import { app, ui } from './core.js';
 import { icon } from './icons.js';
@@ -41,14 +41,14 @@ function App({ s }) {
           </button>
         ))}
       </nav>
-      <button class="fab" data-act="capture" aria-label="Add a task or note" hidden={!!s.sheet}><Svg name="plus" size={26} /></button>
+      <button class="fab" data-act="capture" aria-label="Add a task or note" hidden={!!s.sheet || s.view === 'settings' || s.view === 'search'}><Svg name="plus" size={26} /></button>
       <div id="sheet">
         {s.sheet ? (
           <Fragment>
-            <div class="scrim" data-act="sheetClose" />
+            <div class="scrim" data-act="sheetClose" aria-hidden="true" />
             <div class="sheet" role="dialog" aria-modal="true">
               <div class="grab" />
-              <Host tag="div" class="sheet-body" html={s.sheet} />
+              {typeof s.sheet === 'string' ? <Host key="html" tag="div" class="sheet-body" html={s.sheet} /> : <div key="tree" class="sheet-body">{s.sheet}</div>}
             </div>
           </Fragment>
         ) : null}

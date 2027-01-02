@@ -5,3 +5,4 @@ export { TaskList, TaskItem } from '@tiptap/extension-list';
 export { Placeholder } from '@tiptap/extensions';
 export { default as Highlight } from '@tiptap/extension-highlight';
 export { Table, TableRow, TableCell, TableHeader } from '@tiptap/extension-table';
+export { Details, DetailsSummary, DetailsContent } from '@tiptap/extension-details';

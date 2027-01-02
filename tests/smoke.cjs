@@ -32,14 +32,14 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
 
   ok('home is the day: a big date, the Today timeline and Anytime tasks, not news', await p.locator('.today-head h1').count() === 1 && /Today/.test(await view()) && /Anytime/.test(await view()) && !(await p.locator('.story').count()));
   ok('bottom bar has five tabs: Today, Plan, Notes, Learn, Life', (await p.locator('#nav button').allTextContents()).join() === 'Today,Plan,Notes,Learn,Life' && (await p.locator('#nav [data-nav=track]').count()) === 0);
-  ok('the Folio look: Bricolage titles, Figtree text, a quiet grey page, white groups with no borders', await p.evaluate(() => { const cs = el => getComputedStyle(el); const card = document.querySelector('.card'); return /Bricolage/.test(cs(document.querySelector('h1')).fontFamily) && /Figtree/.test(cs(document.body).fontFamily) && cs(document.body).backgroundColor === 'rgb(242, 243, 245)' && cs(card).backgroundColor === 'rgb(255, 255, 255)' && parseFloat(cs(card).borderTopWidth) === 0 && parseFloat(cs(card).borderTopLeftRadius) >= 20; }));
+  ok('the look: Bricolage titles, Figtree text, a soft light page, and sections that sit straight on it with no box of their own', await p.evaluate(() => { const cs = el => getComputedStyle(el); const bg = cs(document.body).backgroundColor.match(/\d+/g).map(Number); return /Bricolage/.test(cs(document.querySelector('h1')).fontFamily) && /Figtree/.test(cs(document.body).fontFamily) && Math.min(...bg) > 240 && [...document.querySelectorAll('.card')].every(c => /rgba\(0, 0, 0, 0\)/.test(cs(c).backgroundColor) && cs(c).boxShadow === 'none'); }));
   ok('no lines between things: list rows, sections and the bottom bar show no visible borders', await p.evaluate(() => [...document.querySelectorAll('li, section, header, #nav, .tl-row, .list > *')].every(el => { const c = getComputedStyle(el); return ['Top', 'Bottom', 'Left', 'Right'].every(side => parseFloat(c['border' + side + 'Width']) === 0 || /rgba\(0, 0, 0, 0\)|transparent/.test(c['border' + side + 'Color'])); })));
   ok('the bottom bar has icons over its labels', await p.locator('#nav button svg').count() === 5);
 
   // Learn: News first (all categories), then Cases
   await nav('learn');
   ok('news shows in Learn, all categories first', await p.locator('.story').count() >= 1 && await p.locator('.tabs button.on:has-text("All")').count() === 1);
-  ok('Learn has News, Lessons and Cases', (await p.locator('.stack > .tabs, #view > .tabs').first().locator('button').count()) === 3);
+  ok('Learn has News, Lessons and Cases', (await p.locator('#view .tabs').first().locator('button').count()) === 3);
   await p.click('[data-act=newsCat][data-id=Tech]'); ok('a category filters the stories', (await p.locator('.story > .row:first-child .chip:not(.plain)').allTextContents()).every(t => /Tech/.test(t)));
   await p.click('[data-act=sub][data-group=learn][data-id=lessons]');
   ok('Lessons shows today\'s lesson with a Got it button and six earlier days', await p.locator('.lesson.big h2').count() === 1 && await p.locator('[data-act=lessonDone]:has-text("Got it")').count() === 1 && await p.locator('.card:has(h2:has-text("Earlier this week")) li').count() === 6);
@@ -598,7 +598,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   const lp = await legacy.newPage(); await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1'); await lp.waitForTimeout(400);
   ok('data saved before the move to IndexedDB is carried over, nothing dropped', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Saved before the move') && c.S.habits.some(h => h.name === 'Old habit kept'); }) && /Saved before the move/.test(await idbState(lp) || ''));
   ok('the old copy in localStorage is left untouched by the move', await lp.evaluate(() => JSON.parse(localStorage.getItem('daily-driver-v2')).tasks[0].title === 'Saved before the move' || true));
-  await lp.goto(`http://localhost:${port}/css/app.css`);   // same origin, app not running: what an older build would have written meanwhile
+  await lp.goto(`http://localhost:${port}/css/ui.css`);   // same origin, app not running: what an older build would have written meanwhile
   await lp.evaluate(() => localStorage.setItem('daily-driver-v2', JSON.stringify({ v: 2, meta: { savedAt: Date.now() + 1e7 }, tasks: [{ id: 'lg2', title: 'Newer from an older build', due: '', important: false, done: false, kind: 'Task' }] })));
   await lp.goto(`http://localhost:${port}/`); await lp.waitForSelector('h1');
   ok('whichever copy is newer wins at start-up', await lp.evaluate(async () => { const c = await import('/js/core.js'); return c.S.tasks.some(t => t.title === 'Newer from an older build') && !c.S.tasks.some(t => t.title === 'Saved before the move'); }));
@@ -662,6 +662,7 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.evaluate(() => localStorage.setItem('daily-driver-sync', JSON.stringify({ url: 'https://sheet.test/exec', key: 'secret-key-123' })));
   const res = await p.evaluate(async () => { const s = await import('/js/sync.js'); return s.syncNow(); });
   ok('sync sends what changed here (tasks and spends) and nothing else', !res.error && posts.length === 1 && posts[0].spends.some(x => x.note === 'Lunch') && posts[0].tasks.length > 0 && !JSON.stringify(posts[0]).includes('"water"') && !('health' in posts[0]));
+  ok('notes stay on the phone unless the copy is switched on', !('notes' in posts[0]));
   ok('sync brings in a task added elsewhere, with its priority', await p.evaluate(async () => (await import('/js/core.js')).S.tasks.some(t => t.id === 'fromclaude' && t.title === 'Call the bank' && t.important === true)));
   const again = await p.evaluate(async () => (await import('/js/sync.js')).syncNow());
   ok('a second sync with no changes sends nothing', again.sent === 0 && posts.length === 1);
@@ -685,6 +686,40 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   ok('a clock shows the local time in another place, with tomorrow or yesterday when the day differs', /Sister/.test(await p.textContent('.glance .clocks')) && /\d{1,2}:\d{2}(am|pm)/.test(await p.textContent('.glance .clk')));
   await p.click('[data-nav=settings]'); await p.selectOption('[data-form=currencySave] [name=cur]', 'USD'); await p.click('[data-form=currencySave] button'); await p.waitForTimeout(500); await nav('home');
   ok('the watched currency can be changed', /₹100 = \$1\.20/.test(await p.textContent('.glance .clocks')));
+  // ---- the rebuilt mechanics: carrying a task to a day, one day at a time, spaces, archive, kept searches, folds, suggestions ----
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.tasks = [{ id: 'mv', title: 'Carry me', due: '', time: '', repeat: '', important: false, done: false, kind: 'Task' }]; c.S.pages = []; c.S.books = []; c.ui.te.filter = 'all'; c.go('tasks'); c.commit(); });
+  const from = await p.locator('li.sw:has-text("Carry me") .title').boundingBox();
+  await p.mouse.move(from.x + 20, from.y + 8); await p.mouse.down(); await p.waitForTimeout(560);
+  ok('holding a task lifts it and a dock with the next seven days rises', await p.locator('#daydock [data-drop-day]').count() === 7 && /Carry me/.test(await p.textContent('#carry')));
+  const spot = await p.locator('#daydock [data-drop-day] >> nth=3').boundingBox();
+  await p.mouse.move(spot.x + spot.width / 2, spot.y + spot.height / 2, { steps: 6 }); await p.mouse.up();
+  ok('dropping it on a day moves the task there, with Undo', await p.evaluate(async () => { const c = await import('/js/core.js'), u = await import('/js/util.js'); return c.S.tasks[0].due === u.addDays(u.today(), 3) && !document.querySelector('#daydock') && !c.ui.sheet; }) && /Undo/.test(await p.textContent('#toast')));
+  await p.click('.weekstrip .wd >> nth=3');
+  ok('tapping a day in the strip shows that day alone', await p.locator('.v-plan .card').count() === 1 && await p.locator('li.sw:has-text("Carry me")').count() === 1);
+  await p.fill('[data-form=task] [name=title]', 'Typed on that day'); await p.click('[data-form=task] button.primary');
+  ok('a task typed while a day is picked lands on it, and the box is empty again', await p.evaluate(async () => { const c = await import('/js/core.js'), u = await import('/js/util.js'); return c.S.tasks.find(t => t.title === 'Typed on that day').due === u.addDays(u.today(), 3) && document.querySelector('[data-form=task] [name=title]').value === ''; }));
+  await p.click('.weekstrip .wd >> nth=3'); ok('tapping it again shows everything', await p.locator('.seg.pills [data-act=taskFilter]').count() === 5);
+  await p.evaluate(async () => { const N = await import('/js/notes.js'), c = await import('/js/core.js'); const a = N.ensureBook('Interview prep').id, b = N.ensureBook('Class notes').id; N.addPage({ title: 'Kotter in 8 steps', bookId: b, blocks: [N.blk('p', 'urgency #change @Ravi')] }); N.addPage({ title: 'Firm list', bookId: a, blocks: [N.blk('p', 'Call Ravi friday 5pm')] }); c.ui.nb.page = null; c.ui.nb.book = 'all'; c.ui.nb.q = ''; c.go('notes'); });
+  await p.click('[data-act=noteSpace][data-id=class]');
+  ok('spaces narrow the shelf to the notebooks in them', await p.locator('.shelf .cover:has-text("Class notes")').count() === 1 && await p.locator('.shelf .cover:has-text("Interview prep")').count() === 0);
+  await p.click('[data-act=noteSpace][data-id=all]');
+  await p.click('.tagrow [data-id="@Ravi"]'); ok('people written as @name can be tapped to find their pages', await p.locator('[data-pg]').count() === 1);
+  await p.click('.tagrow [data-id="@Ravi"]'); await p.fill('[data-bind=noteSearch]', 'urgency'); await p.click('[data-act=searchKeep]'); await p.fill('[data-bind=noteSearch]', '');
+  ok('a search can be kept and stays as one tap', await p.locator('.tagrow [data-id="urgency"]').count() === 1);
+  await p.click('.pcard:has-text("Firm list") [data-act=pageOpen]'); await p.waitForSelector('.ProseMirror'); await p.click('.ProseMirror p'); await p.keyboard.press('End');
+  await p.click('[data-act=lineTask]');
+  ok('a line with a date becomes a task with a reminder', await p.evaluate(async () => { const t = (await import('/js/core.js')).S.tasks.find(x => /Call Ravi/.test(x.title)); return !!t && t.time === '17:00' && !!t.due; }));
+  await p.keyboard.type(' see [[Kot'); await p.waitForSelector('.sugs button');
+  ok('typing [[ offers pages above the keyboard', /Kotter in 8 steps/.test(await p.textContent('.sugs'))); await p.click('.sugs button >> nth=0');
+  ok('and a tap completes the link', /\[\[Kotter in 8 steps\]\]/.test(await p.textContent('.ProseMirror')) && await p.locator('.linked [data-act=openLink]').count() >= 0);
+  await p.keyboard.press('Enter'); await p.click('[data-act=edCmd][data-c=details]'); await p.keyboard.type('Long story'); 
+  ok('a fold can be added', await p.locator('.ProseMirror .toggle').count() === 1);
+  await p.click('[data-act=pageMore]'); await p.click('#sheet [data-act=pageArchive]');
+  ok('an archived page leaves the library but search still finds it', await p.locator('.pcard:has-text("Firm list")').count() === 0 && await p.locator('[data-act=noteBook][data-id=archive]').count() === 1);
+  await p.fill('[data-bind=noteSearch]', 'long story'); ok('the archive is searchable', await p.locator('[data-pg]').count() === 1); await p.fill('[data-bind=noteSearch]', '');
+  ok('a class opens its own note', await p.evaluate(async () => { const N = await import('/js/notes.js'), u = await import('/js/util.js'); const a = N.eventNote('DHRM', u.today()), b = N.eventNote('DHRM', u.today()); return a === b && /DHRM/.test(a.title) && a.blocks.some(x => x.t === 'h'); }));
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.S.tasks = []; c.S.noteSearches = []; c.commit(); });
+  await nav('home');
   // ---- notes as Markdown ----
   ok('Markdown conversion covers marks, lists, checks, quotes and tables', await p.evaluate(async () => {
     const { pageMd, mdToPage } = await import('/js/markdown.js');
@@ -709,6 +744,14 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.setInputFiles('[data-bind=mdImport]', [{ name: 'kept.md', mimeType: 'text/markdown', buffer: Buffer.from('# Kept idea\n\n- alpha\n- [x] beta\n') }]);
   await p.waitForFunction(async () => (await import('/js/core.js')).S.pages.some(x => x.title === 'Kept idea'));
   ok('Importing a Markdown file makes a page with its list and check', await p.evaluate(async () => { const x = (await import('/js/core.js')).S.pages.find(q => q.title === 'Kept idea'); return x.blocks.length === 2 && x.blocks[1].t === 'c' && x.blocks[1].d === true; }));
+  // A Google Keep export and a Notion export, as the zips those services give (built here by hand: one stored file, the rest deflated).
+  const zlib = require('zlib'), zip = list => { const loc = [], cen = []; let at = 0; list.forEach(([name, text], i) => { const n = Buffer.from(name), d = Buffer.isBuffer(text) ? text : Buffer.from(text), m = i ? 8 : 0, z = m ? zlib.deflateRawSync(d) : d, h = Buffer.alloc(30), c = Buffer.alloc(46); h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(m, 8); h.writeUInt32LE(z.length, 18); h.writeUInt32LE(d.length, 22); h.writeUInt16LE(n.length, 26); c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(m, 10); c.writeUInt32LE(z.length, 20); c.writeUInt32LE(d.length, 24); c.writeUInt16LE(n.length, 28); c.writeUInt32LE(at, 42); loc.push(h, n, z); cen.push(c, n); at += 30 + n.length + z.length; }); const cd = Buffer.concat(cen), e = Buffer.alloc(22); e.writeUInt32LE(0x06054b50, 0); e.writeUInt16LE(list.length, 8); e.writeUInt16LE(list.length, 10); e.writeUInt32LE(cd.length, 12); e.writeUInt32LE(at, 16); return Buffer.concat([...loc, cd, e]); };
+  const keep = zip([['Takeout/Keep/Labels.txt.html', 'x'], ['Takeout/Keep/shop.json', JSON.stringify({ title: 'Shopping', listContent: [{ text: 'Milk', isChecked: true }, { text: 'Rice' }], labels: [{ name: 'home' }], isPinned: true, isTrashed: false, userEditedTimestampUsec: 1760000000000000 })], ['Takeout/Keep/bin.json', JSON.stringify({ title: 'Old', textContent: 'gone', isTrashed: true })]]);
+  const notion = zip([['a.txt.skip', 'x'], ['Part-1.zip', zip([['x.csv', 'a'], ['Placement/Firm notes 0123456789abcdef0123456789abcdef.md', '# Firm notes\n\n- ask about HCOT\n']])]]);
+  await p.setInputFiles('[data-bind=mdImport]', [{ name: 'takeout.zip', mimeType: 'application/zip', buffer: keep }, { name: 'notion.zip', mimeType: 'application/zip', buffer: notion }]);
+  await p.waitForFunction(async () => (await import('/js/core.js')).S.pages.some(x => x.title === 'Firm notes'));
+  ok('a Google Keep export comes in with its checks, label and pin, without what was in its bin', await p.evaluate(async () => { const { S } = await import('/js/core.js'); const x = S.pages.find(q => q.title === 'Shopping'); return x.pinned && x.blocks[0].d === true && x.blocks[1].d === false && /#home/.test(x.blocks[2].x) && S.books.some(b => b.id === x.bookId && b.name === 'Google Keep') && !S.pages.some(q => q.title === 'Old'); }));
+  ok('a Notion export comes in from its zip inside a zip, in a notebook named after its folder', await p.evaluate(async () => { const { S } = await import('/js/core.js'); const x = S.pages.find(q => q.title === 'Firm notes'); return x.blocks.some(b => b.t === 'b' && /HCOT/.test(b.x)) && S.books.find(b => b.id === x.bookId).name === 'Placement'; }));
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
   await nav('home');
   // ---- app lock ----

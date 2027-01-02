@@ -17,44 +17,39 @@ Written before the rebuild; the rebuild and `tests/layout.cjs` are measured agai
 
 ## Principles
 
-1. **One memorable thing per screen.** Today: the next item as a large type block. Plan: the week strip. Notes: the shelf. Life: the month number. Learn: the daily lesson. Everything else is quiet.
-2. **Numbers and shapes before sentences.** Counts, bars, strips and squares carry information; text only names things.
-3. **No decoration.** No pill badges, no boxes inside boxes, no small label above a title, no tinted near-black, no emoji, no em dashes, no orange or coral. Structure comes from space and type size.
-4. **Fewest taps.** See the table below; every core job is timed in taps and tested.
-5. **Hit areas first.** Every tappable thing is at least 48 by 48 CSS px; nothing tappable overlaps another.
-6. **Calm motion.** Only motion that answers a touch: a tick pop, a sheet rise, a row gliding to its place, a view transition between tabs. Nothing animates on its own. All of it under 300 ms and off with reduced motion.
+1. **One thing leads each screen.** Today: what is next, as the largest type. Plan: the week, as squares that fill. Notes: the shelf of covers. Life: one number. Learn: one headline or one idea. The rest is quiet.
+2. **Numbers and shapes before sentences.** A day is a band of time, a habit is a tile that fills, a month is a bar split by colour. Text names things.
+3. **Content sits straight on the page.** No cards around sections, no boxes in boxes, no badges, no small label above a title, no dots joining facts, no emoji, no em dashes, no orange. Only real objects have a surface: a field, a book cover, a page, a tile, a story on a shelf.
+4. **Fewest taps.** The table below; the smoke test walks each of these paths.
+5. **Hit areas first.** Every tap is at least 48 by 48 px and no two overlap. A tick is a 24 px square inside a 48 px target.
+6. **Motion answers a touch.** Nothing moves on its own; nothing takes over 300 ms; all of it stops with reduced motion.
 
-## Tokens
+## Tokens (`css/ui.css`, the one stylesheet)
 
-- **Colour (light):** page `#F3F5F7` (mist), surface `#FFFFFF`, ink `#15202B`, muted `#5B6672` (5.9:1 on surface), accent `#0E7C74` (teal, 5.2:1 with white text), accent tint `#DDF1EE`, line-free separation by tone `#E9EDF1`. State: good `#1E8E5A`, warn `#9A6B00` (on a `#FFF3D1` tint, never orange fill), bad `#B3261E`.
-- **Colour (dark):** page `#0F1113`, surface `#1A1D20`, ink `#EDF1F4`, muted `#A3ADB7`, accent `#4FD1C5`, accent tint `#173B38`.
-- **Data colours** (covers, courses, categories): a fixed set of 8 soft hues in `js/colors.js` and `COVERS`; none orange or coral.
-- **Type:** Bricolage Grotesque for titles, numbers and times; Figtree for text and controls. Scale 12 / 14 / 16 / 20 / 28 / 36 / 56 px; line height 1.3 for text, 1.05 for numbers. The hero number on a screen is 56 px.
-- **Space:** 4 px base; 8, 12, 16, 24, 32. Screen padding 16. Group gap 16.
-- **Radius:** groups 24, controls 14, tick squares 8. No circles and no pills.
-- **Elevation:** none on groups; sheets and toasts use one soft shadow `0 10px 30px rgba(21,32,43,.14)`.
-- **Motion:** `--ease-spring` for tick, sheet, list glide; 160 ms for fades; views 220 ms; never over 300 ms.
+- **Colour, light:** page `#F6F8F9`, surface `#FFFFFF`, tone `#E8EDEF`, ink `#1B2428`, muted `#536067`, accent `#0E7C74`, accent as text `#0A635C`, accent tint `#D3ECE8`. **Dark:** page `#121618`, surface `#1D2326`, tone `#262D31`, ink `#E8EDEF`, muted `#A9B5BA`, accent `#4FD1C5`, tint `#17423E`. The two dark blocks (by phone, by choice) must stay the same.
+- **Colour from data:** courses (`js/colors.js`), notebook covers (`COVERS` in `js/notes.js`), spend categories (`CATS` in `js/views/money.jsx`), kinds of calendar item (`--d-*`). None orange, except a course colour that comes from Google Calendar.
+- **Type:** Bricolage Grotesque for titles, numbers and times; Figtree for text and controls. 64 (next up), 60 (the number on a screen), 44 (the lesson), 36 (screen title), 21 (section), 16 (text), 14 (details).
+- **Space:** 28 between sections, 18 at the sides. **Radius:** 14 controls, 18 tiles, 8 ticks; books are 6 on the spine side and 14 on the other.
+- **Motion:** 160 ms for state, 240 ms for movement, 180 ms between tabs, 260 ms for a row growing into its sheet.
 - **Layers:** `--z-page < --z-bar < --z-add < --z-sheet < --z-toast < --z-dialog`.
 
-## Components (Preact, `js/ui/`)
+## Components
 
-`Screen`, `Group`, `Hero` (big number or time with a one-word caption under it), `Row` (title, optional meta, trailing control), `Tick` (48 px hit area, 24 px square), `Strip` (7 day squares), `Bars` (horizontal), `Columns` (7 day), `Sheet`, `Toast`, `Field`, `IconButton`, `Segmented`, `EmptyState` (one sentence and one action). Each renders real DOM with `data-act` hooks so the existing handlers and tests keep working.
+`js/kit.jsx`: Head, Section, Tabs (which part of a screen), Filters (a quieter row under it), PlanSwitch, Tick, Meta, Links, Field, IconBtn, Empty, and the charts Columns (one per day, today in full colour) and Split (one bar by share). `js/rows.jsx`: TaskRow, DoneRow. Screens are Preact components in `js/views/*.jsx` and `js/sections/settings.jsx`.
 
-## Screens
+## Screens and taps
 
-| Screen | Layout | Gestures | Core job, taps |
+| Screen | What leads | Mechanics | Core job, taps |
 |---|---|---|---|
-| Today | Hero: next item as 36 px title with a live countdown in 56 px. Below, the day as rows with a Now line. Then tasks due, then habits as a 7 day strip each. Weather is one line under the date. | Swipe row right to finish, left to snooze. Pull nothing. | Add task: tap add, type or speak, done = **2** (3 with the keyboard). Finish a task = **1**. Tick a habit = **1**. |
-| Plan | Week strip of 7 day squares with dots for load; below it the chosen day's list; a switch to the month grid. | Drag a row onto a day square to move it; swipe as on Today. | Reschedule by drag = **1 gesture**; by menu = 3. |
-| Notes | Shelf of covers, recent page cards, search. Page: title, editor, format bar above the keyboard. | Long-press a card for the menu. | New page = **1** (the plus in the header), quick jot = **0 extra** (field is always there). |
-| Life | Segmented: Habits, Money, Health. Money hero is the month total in 56 px, category bars, 7 day columns. Habits: a strip per habit, streak as a number. Health stays on the phone. | Tap a square in a strip to toggle that day. | Log a spend = **3** (amount, category, done). |
-| Learn | News as shelves (one row of story headlines per category, a Listen button per story); Lessons: one lesson in large type, Got it; Cases. | Swipe a shelf sideways. | Hear a story = **1**. Finish the lesson = **1**. |
-| Settings, Search, Classes and exams | Plain grouped lists; Search is a full-width field with results grouped by kind. | None. | Find anything = **2** (search icon, type). |
+| Today | The next item and its live countdown, then the day as a band of time | Habit tiles fill on tap; free gaps offer a task; swipe and carry on task rows | Add a task **2** (add, then Add or Enter), by voice **2**, from the icon shortcut **1**. Finish **1**. Habit **1** |
+| Plan, tasks | Seven squares that fill with what each day holds | Hold a task and a dock with seven days rises under the thumb: carry it to one. Tap a day to see it alone; what you type then lands on it | Move a task to a day **1 gesture**; tomorrow by swipe **1 swipe and 1 tap** |
+| Plan, calendar | Month squares deepen with load; Week is seven bands on one scale; Day is a time grid | Tasks can be carried onto days | See a day **1** |
+| Notes, library | Covers with the thickness of their pages, then pages drawn as they are | Spaces, tags, @people, kept searches, on this day, archive, trash | New page **1**. Jot **2** (field, Save) |
+| Notes, page | The title on its own paper | `/` for blocks; `[[`, `#` and `@` offer completions above the keyboard; speak; a line becomes a task, with its date | Line to task **1** |
+| Life | Check-ins, the month's spend, today's sleep and water | Seven tappable squares a habit; columns for the week; spends split by colour | Log a spend **3** (amount, category, save). Mood **1** |
+| Learn | The lead story; today's lesson in large type | Shelves pushed sideways, one per subject; Listen on stories, lessons and pages | Hear a story **1**. Finish the lesson **1** |
+| Settings, Search, Classes and exams, Weekly review | State of each setting beside its name; the field; days left; tasks done | Jump row in Settings; results by kind, best first | Find anything **1**, then type |
 
-## Tests that enforce this (`tests/layout.cjs`)
+## Tests that hold this in place
 
-At 390 by 844 and 360 by 780, light and dark, reduced motion on and off, on every screen: every visible button, link, input and `[data-act]` is at least 48 by 48 px; no two hit areas overlap; no horizontal scroll; with the keyboard open (simulated through `--kb`) the focused field is inside the viewport; text contrast is at least 4.5 to 1 for every visible text node; screen and sheet transitions take at most 300 ms. The existing smoke, widget and unit tests keep passing throughout.
-
-## Build order
-
-Today, Plan, Notes, Life, Learn, then Settings, Search and Classes and exams. After each: `tests/layout.cjs`, the smoke test, a screenshot in light and dark.
+`tests/layout.cjs` builds a full, made-up day and measures 26 screens, tabs and sheets at 390 by 844 and 360 by 780, light and dark, with motion on and off: hit areas, overlaps, sideways scroll, contrast, length of every transition, and the focused field above a 320 px keyboard. `tests/smoke.cjs` walks the paths above.

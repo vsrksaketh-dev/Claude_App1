@@ -2,7 +2,17 @@
 
 Newest first. One line per change, in plain words. The full detail is in `git log`.
 
-## 2 Jan 2027 (rebuilt)
+## 2 Jan 2027 (rebuilt from the components up)
+- **Every screen is new**, built as components on one new stylesheet (the two old ones are gone). Sections sit straight on the page instead of in white boxes, one thing leads each screen, and there is no orange.
+- **Today:** the next item in very large type, the whole day as a band of time, habits as tiles that fill.
+- **Plan:** hold a task and carry it to a day on a dock that rises under your thumb. The week is seven squares that fill; tap one to see or add to that day alone. The calendar's week is seven bands on one scale.
+- **Notes:** covers as thick as their pages, pages drawn as they are, spaces, an archive, people with @, searches you can keep, on this day, folds, suggestions while typing [[, # or @, a line to a task with its date, a note for each class, dictation, twenty earlier versions, Ask Claude, two new templates. Import from Google Keep and Notion. Optional Markdown copy of each page in your Drive (needs the new `docs/sync/Code.gs`).
+- **Life:** month total split by colour, seven-day columns for spends, sleep, water, mood and check-ins. This month is compared with the same days of last month.
+- **Learn:** news on shelves, with pictures and how many outlets ran a story once the news job next runs with this version; the lesson in large type; Listen on lessons and pages.
+- **Settings, Search, Classes and exams, Weekly review** rebuilt to match.
+- Fixed: a ticked day in Habits was unreadable; tapping a row right after typing a task could hit the wrong thing.
+
+## 2 Jan 2027 (first pass)
 - **Design rebuild, step one.** A written design spec (`docs/design/SPEC.md`), a layout test for phone screens (48 px hit areas, no overlapping taps, contrast, motion under 300 ms, no sideways scroll, keyboard) and a stylesheet that makes every screen meet it. Today is rebuilt as Preact components: the day's name as the title, the next item as a large live countdown, and each habit as a row with its last seven days. Plan, Notes, Life, Learn, Settings, Search and Classes get the same treatment next.
 - **Notes as Markdown.** A page's menu has Export as Markdown; Settings > Notes files exports every note in one file and imports .md or .txt files (headings, lists, checks, quotes) as new pages. Bold, highlight, nesting and tables are kept on export. Photos and files are not included.
 - **Lessons and more news.** Learn has a Lessons tab: one short idea a day on change, HR models, metrics, HR tech and consulting method, with a Got it tick, a streak, the last six days and Save to notes. The news script reads more sources (NPR, NDTV, Moneycontrol, Wired) and a new Work category (Harvard Business Review, ET HRWorld, MIT Sloan Management Review, McKinsey Insights). Those feed addresses could not be tried from here; the script skips any that fail.

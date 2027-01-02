@@ -2,8 +2,11 @@
 // for its menu (a sheet of actions). Rows opt in with markup only:
 //   <li class="sw" data-swipe-done="taskDone" data-id="..."><div class="sw-under">...</div><div class="sw-row">...</div></li>
 //   <li data-menu="task:<id>">...</li>     menus come from app.menus.task(id) -> [{ label, icon, act, data, danger }]
+//   <li data-drag="task" data-id="...">    press and hold lifts the row: let go for its menu, or carry it to a day. A dock with the
+//                                          next seven days rises within thumb reach; anything with data-drop-day takes a drop too.
 import { app, ui, commit, render } from './core.js';
 import { buzz } from './ui.js';
+import { today, addDays, esc } from './util.js';
 
 let sx = 0, sy = 0, row = null, li = null, dx = 0, moved = false, swallow = false, holdTimer = 0;
 const closeOpen = except => document.querySelectorAll('li.sw.open').forEach(x => { if (x !== except) x.classList.remove('open'); });
@@ -18,13 +21,44 @@ document.addEventListener('pointerdown', e => {
   if (m && !e.target.closest('input, textarea, select, a')) holdTimer = setTimeout(() => {
     if (moved) return;
     swallow = true;
+    const d = m.closest('[data-drag]');
+    if (d) { lift(d, m.dataset.menu); return; }
     ui.sheet = { kind: 'menu', menu: m.dataset.menu };
     buzz('medium');
     render();
   }, 480);
 }, { passive: true });
 
+// ---- carrying a row to a day ----
+let held = null;   // { id, menu, el, ghost, dock, over, went }
+function lift(el, menu) {
+  buzz('medium');
+  const ghost = document.createElement('div'); ghost.id = 'carry'; ghost.textContent = el.querySelector('.title')?.textContent || '';
+  const dock = document.createElement('div'); dock.id = 'daydock'; dock.setAttribute('aria-hidden', 'true');
+  dock.innerHTML = Array.from({ length: 7 }, (_, i) => { const k = addDays(today(), i), d = new Date(k + 'T12:00'); return `<div data-drop-day="${k}"><span>${esc(i === 0 ? 'Today' : d.toLocaleDateString('en-IN', { weekday: 'short' }))}</span><b>${d.getDate()}</b></div>`; }).join('');
+  el.classList.add('lifted'); document.body.append(dock, ghost); document.body.classList.add('carrying');
+  held = { id: el.dataset.id, menu, el, ghost, dock, over: null, went: false };
+  place(sx, sy);
+}
+function place(x, y) { held.ghost.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px) translate(-50%, -140%)`; }
+function carry(e) {
+  if (Math.abs(e.clientX - sx) > 8 || Math.abs(e.clientY - sy) > 8) held.went = true;
+  place(e.clientX, e.clientY);
+  const over = document.elementFromPoint(e.clientX, e.clientY)?.closest('[data-drop-day]') || null;
+  if (over !== held.over) { held.over?.classList.remove('drop'); over?.classList.add('drop'); held.over = over; if (over) buzz(); }
+}
+function drop(cancel) {
+  const g = held; held = null;
+  g.ghost.remove(); g.dock.remove(); g.el.classList.remove('lifted'); g.over?.classList.remove('drop'); document.body.classList.remove('carrying');
+  if (cancel) return;
+  if (g.over) { app.actions.taskMove({ id: g.id, d: g.over.dataset.dropDay }); commit(); }
+  else if (!g.went) { ui.sheet = { kind: 'menu', menu: g.menu }; render(); }
+}
+// While a row is carried the page must not scroll under it (this listener can say no; the passive ones cannot).
+document.addEventListener('touchmove', e => { if (held) e.preventDefault(); }, { passive: false });
+
 document.addEventListener('pointermove', e => {
+  if (held) { carry(e); return; }
   const mx = e.clientX - sx, my = e.clientY - sy;
   if (Math.abs(mx) > 8 || Math.abs(my) > 8) { moved = true; clearTimeout(holdTimer); }
   if (!row || !li) return;
@@ -49,8 +83,8 @@ const end = () => {
   else theLi.classList.remove('open');
   row = li = null;
 };
-document.addEventListener('pointerup', end);
-document.addEventListener('pointercancel', end);
+document.addEventListener('pointerup', () => { if (held) { clearTimeout(holdTimer); row = li = null; drop(false); } else end(); });
+document.addEventListener('pointercancel', () => { if (held) { row = li = null; drop(true); } else end(); });
 // A swipe or a long press should not also count as a tap on what is under the finger.
 document.addEventListener('click', e => { if (swallow) { swallow = false; e.stopPropagation(); e.preventDefault(); } }, true);
 document.addEventListener('contextmenu', e => { if (e.target.closest('[data-menu]')) e.preventDefault(); });

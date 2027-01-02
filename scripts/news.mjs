@@ -61,7 +61,9 @@ export function parseFeed(xml) {
     if (!link) { const m = b.match(/<link[^>]*href="([^"]+)"/i); link = m ? m[1] : ''; }
     const desc = decode(tag(b, 'description') || tag(b, 'summary') || tag(b, 'content:encoded') || tag(b, 'content'));
     const when = Date.parse(decode(tag(b, 'pubDate') || tag(b, 'published') || tag(b, 'updated') || tag(b, 'dc:date')));
-    if (title && /^https?:\/\//.test(link)) out.push({ title, link, desc, when: Number.isNaN(when) ? 0 : when });
+    const im = b.match(/<(?:media:content|media:thumbnail|enclosure)\b[^>]*\burl="(https:\/\/[^"]+)"[^>]*>/i) || (b.match(/<!\[CDATA\[[\s\S]*?<img[^>]*\bsrc="(https:\/\/[^"]+)"/i));
+    const img = im && !/\.(mp4|mp3|webm|m3u8)(\?|$)/i.test(im[1]) ? im[1].replace(/&amp;/g, '&') : '';
+    if (title && /^https?:\/\//.test(link)) out.push({ title, link, desc, img, when: Number.isNaN(when) ? 0 : when });
   }
   return out;
 }
@@ -83,8 +85,9 @@ export function pick(entries, now = Date.now()) {
   const fresh = entries.filter(e => !e.when || now - e.when < MAX_AGE_H * 3600e3);
   const chosen = [];
   for (const e of fresh) {
-    if (chosen.some(c => similar(c.title, e.title))) continue; // same event from another outlet
-    chosen.push(e);
+    const twin = chosen.find(c => similar(c.title, e.title));
+    if (twin) { if (e.src !== twin.src) twin.also = [...new Set([...(twin.also || []), e.src])]; if (!twin.img && e.img) twin.img = e.img; continue; } // same event from another outlet: count it
+    chosen.push({ ...e });
   }
   // Interleave outlets so one source cannot fill the list.
   const bySrc = {};
@@ -111,7 +114,7 @@ async function main() {
       try { for (const e of parseFeed(await get(url))) entries.push({ ...e, src }); }
       catch (err) { failed.push(`${src}: ${err.message}`); }
     }
-    for (const e of pick(entries)) items.push({ cat, title: e.title, summary: summarise(e.desc, e.title), why: '', src: e.src, url: e.link });
+    for (const e of pick(entries)) items.push({ cat, title: e.title, summary: summarise(e.desc, e.title), why: '', src: e.src, url: e.link, ...(e.img ? { img: e.img } : {}), ...(e.also ? { also: e.also } : {}) });
   }
   if (failed.length) console.log('Feeds that failed:\n  ' + failed.join('\n  '));
   if (items.length < 8) { console.error('Too few stories (' + items.length + '); keeping the previous news.json.'); process.exit(existsSync(out) ? 0 : 1); }

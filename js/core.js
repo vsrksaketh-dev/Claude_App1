@@ -51,7 +51,7 @@ function glide(before) {
     const old = before.get(el.dataset.flip);
     if (old === undefined || !el.animate) return;
     const dy = old - el.getBoundingClientRect().top;
-    if (Math.abs(dy) > 2) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 460, easing: 'cubic-bezier(.3, 1.35, .5, 1)' });
+    if (Math.abs(dy) > 2) el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 280, easing: 'cubic-bezier(.3, 1.35, .5, 1)' });
   });
 }
 const FAIL = view => '<section class="card"><h2>Something went wrong on this screen</h2><p class="muted">Your data is safe. Tap below to reopen it.</p><div class="row" style="margin-top:10px"><button class="primary" data-nav="' + view + '">Reopen</button></div></section>';

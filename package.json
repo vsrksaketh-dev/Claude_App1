@@ -17,6 +17,7 @@
     "@capacitor/local-notifications": "8.3.2",
     "@capacitor/share": "8.0.4",
     "@tiptap/core": "3.35.4",
+    "@tiptap/extension-details": "3.35.4",
     "@tiptap/extension-highlight": "3.35.4",
     "@tiptap/extension-table": "3.35.4",
     "@tiptap/pm": "3.35.4",

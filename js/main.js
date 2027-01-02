@@ -25,17 +25,17 @@ import { voiceAdd, hear } from './voice.js';
 import { refreshGlance } from './glance.js';
 import './gestures.js';
 import './views/home.jsx';
-import './views/learn.js';
-import './taskui.js';
+import './views/learn.jsx';
+import './taskui.jsx';
 import './views/tasks.jsx';
-import './views/notes.js';
-import './views/routine.js';
-import './views/money.js';
-import './views/search.js';
-import './views/academics.js';
-import './views/review.js';
-import './views/calendar.js';
-import './sections/settings.js';
+import './views/notes.jsx';
+import './views/routine.jsx';
+import './views/money.jsx';
+import './views/search.jsx';
+import './views/academics.jsx';
+import './views/review.jsx';
+import './views/calendar.jsx';
+import './sections/settings.jsx';
 
 // Live preview under any quick-add box: what the typed words will set (date, time, priority, repeat).
 app.inputs.nlp = el => { const out = (el.closest('form') || el.parentElement).querySelector('.parsed'); if (!out) return; const d = describe(parseQuick(el.value)); out.textContent = d; out.hidden = !d; };
@@ -82,7 +82,8 @@ document.addEventListener('submit', e => {
   e.preventDefault();
   try { app.forms[form.dataset.form](Object.fromEntries(new FormData(form)), form); } catch (err) { logProblem('form', err, `${ui.view} · ${form.dataset.form}`); }
   commit();
-  // Quick-add bars keep the keyboard open so several tasks can be typed in a row.
+  // An add form empties itself once its words are saved; quick-add bars also keep the keyboard open so several can be typed in a row.
+  if (form.isConnected && (form.hasAttribute('data-keep') || form.hasAttribute('data-clear'))) { form.reset(); const ps = form.querySelector('.parsed'); if (ps) ps.hidden = true; }
   if (form.hasAttribute('data-keep')) { const again = document.querySelector(`[data-form="${form.dataset.form}"] input, [data-form="${form.dataset.form}"] textarea`); if (again) again.focus({ preventScroll: true }); }
 });
 document.addEventListener('input', e => {
