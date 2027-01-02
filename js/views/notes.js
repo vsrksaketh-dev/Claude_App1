@@ -104,7 +104,7 @@ function pageView() {
   return `<div class="pg-top"><button class="ghost pg-back" data-act="pageClose">${icon('back', 19)}<span>Notes</span></button><span class="row pg-acts">
       <button class="ghost pin ${p.pinned ? 'on' : ''}" data-act="pagePin" data-id="${esc(p.id)}" aria-pressed="${!!p.pinned}" aria-label="${p.pinned ? 'Unpin' : 'Pin'} page">${icon('bookmark', 20)}</button>
       <button class="ghost" data-act="pageMore" aria-expanded="${nb.more}" aria-label="More for this page">${icon('more', 20)}</button></span></div>
-  ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
+  ${nb.more ? `<div class="more-row"><button class="ghost" data-act="pageCopy" data-id="${esc(p.id)}">${icon('copy', 17)}<span>Copy text</span></button><button class="ghost" data-act="pageToTask" data-id="${esc(p.id)}">${icon('tasks', 17)}<span>Make it a task</span></button><button class="ghost" data-act="pageDup" data-id="${esc(p.id)}">${icon('file', 17)}<span>Duplicate</span></button><button class="ghost" data-act="pageHistory" data-id="${esc(p.id)}">${icon('undo', 17)}<span>Earlier versions</span></button><button class="ghost danger" data-act="pageDel" data-id="${esc(p.id)}">${icon('trash', 17)}<span>Delete</span></button></div>` : ''}
   <section class="card editor paper-${esc(p.paper || 'blank')}"><textarea class="pg-title" rows="1" data-grow data-controlled data-bind="pageTitle" placeholder="Title" maxlength="160" aria-label="Page title">${esc(p.title)}</textarea>
     <div class="pg-info"><select data-bind="pageBook" aria-label="Book"><option value="" ${sel === '' ? 'selected' : ''}>Inbox</option>${S.books.map(b => `<option value="${esc(b.id)}" ${sel === b.id ? 'selected' : ''}>${esc(b.name)}</option>`).join('')}</select>
       <select data-bind="pagePaper" aria-label="Paper">${PAPERS.map(([k, l]) => `<option value="${k}" ${(p.paper || 'blank') === k ? 'selected' : ''}>${l} paper</option>`).join('')}</select>
@@ -144,10 +144,20 @@ function syncBar() {
 }
 function onEdit(ed) {
   const p = cur(); if (!p) return;
+  snapshot(p);
   p.doc = ed.getJSON(); p.blocks = docToBlocks(p.doc); touch(p); save();
   const w = document.querySelector('[data-words]'); if (w) w.textContent = `${wordCount(p)} words · saved just now`;
   const pr = checkProgress(p), g = document.querySelector('[data-prog]'); if (g) { g.textContent = pr ? `${pr.done}/${pr.total} done` : ''; g.classList.toggle('alldone', !!pr && pr.done === pr.total); }
 }
+// Earlier versions: before an edit changes a page, its previous text is kept if the last kept version is over 10 minutes old (newest 8 stay).
+const HIST_GAP = 10 * 60 * 1000, HIST_MAX = 8;
+function snapshot(p, force) {
+  if (!p.doc || !p.blocks || !p.blocks.some(b => (b.x || '').trim())) return;
+  const h = (p.hist ||= []), last = h[h.length - 1];
+  if (!force && last && Date.now() - last.t < HIST_GAP) return;
+  h.push({ t: Date.now(), doc: p.doc, blocks: p.blocks }); while (h.length > HIST_MAX) h.shift();
+}
+const words = b => (b || []).map(x => x.x || '').join(' ').trim();
 let edToken = 0;
 function ensureEditor() {
   const host = document.getElementById('ed-host'), p = ui.view === 'notes' && nb.page ? cur() : null;
@@ -157,6 +167,11 @@ function ensureEditor() {
   mountEditor(host, p, { onChange: onEdit, onSelect: syncBar, onSlash: () => { ui.sheet = { kind: 'insert' }; rerender(); } }).then(() => { if (token === edToken) syncBar(); });
 }
 app.after.push(ensureEditor);
+app.sheets.history = () => {
+  const p = cur(); if (!p) return '';
+  const h = (p.hist || []).slice().reverse();
+  return `<h2>Earlier versions</h2>${h.length ? `<div class="menu">${h.map(v => `<button data-act="histRestore" data-t="${v.t}"><span><b>${esc(ago(v.t))}</b><br><span class="muted">${esc(words(v.blocks).slice(0, 90) || 'Empty')}</span></span></button>`).join('')}</div><p class="muted">Restoring keeps what is on the page now as another version.</p>` : '<p class="muted">Nothing yet. A version is kept as you write, at most one every ten minutes.</p>'}`;
+};
 app.sheets.insert = () => {
   const it = (c, ic, label) => `<button data-act="edInsert" data-c="${c}">${icon(ic, 20)}<span>${label}</span></button>`;
   return `<h2>Insert</h2><div class="menu">${it('paragraph', 'text', 'Text')}${it('h1', 'heading', 'Big heading')}${it('h2', 'heading', 'Heading')}${it('h3', 'heading', 'Small heading')}${it('bulletList', 'bullet', 'Bullet list')}${it('orderedList', 'number', 'Numbered list')}${it('taskList', 'tasks', 'Checklist')}${it('quote', 'quote', 'Quote')}${it('callout', 'spark', 'Callout')}${it('table', 'table', 'Table')}${it('code', 'text', 'Code')}</div>`;
@@ -194,6 +209,12 @@ register({
     fileOpen: d => { const f = (cur()?.files || []).find(x => x.id === d.id); if (f) openFile(f).catch(() => toast('That file could not be opened.')); },
     fileDel: d => { const p = cur(); const f = (p?.files || []).find(x => x.id === d.id); if (!f) return; p.files = p.files.filter(x => x.id !== f.id); nb.view = null; touch(p); toast(`Removed ${f.name}`, () => { p.files.push(f); }); setTimeout(() => { if (!p.files.some(x => x.id === f.id)) removeFile(f); }, 7000); },
     pageTasks: d => { const p = page(d.id); if (p) checklistToTasks(p); },
+    pageHistory: () => { nb.more = false; ui.sheet = { kind: 'history' }; },
+    histRestore: d => {
+      const p = cur(), v = p && (p.hist || []).find(x => String(x.t) === d.t); if (!v) return;
+      snapshot(p, true); p.doc = JSON.parse(JSON.stringify(v.doc)); p.blocks = JSON.parse(JSON.stringify(v.blocks)); touch(p);
+      ui.sheet = null; destroyEditor(); toast('Earlier version restored');
+    },
     blkAdd: () => { focusEnd(); },
     edCmd: d => { runCmd(d.c); },
     edInsert: d => { ui.sheet = null; insertCmd(d.c); },

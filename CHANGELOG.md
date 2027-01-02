@@ -3,6 +3,7 @@
 Newest first. One line per change, in plain words. The full detail is in `git log`.
 
 ## 2 Jan 2027 (rebuilt)
+- **Earlier versions of a note.** While you write, a page keeps its previous text (one version per ten minutes, the last eight). The page menu has Earlier versions; restoring one keeps the current text as another version.
 - **Notes editor is now Tiptap.** Bold, italic, highlight, headings, bullet, number and check lists (nested), quotes, callouts and tables, Undo and Redo on the format bar, and a `/` menu to insert blocks. Pages keep a `doc` plus plain `blocks` so search, tags, links and checklist-to-tasks still work; old pages open unchanged. The editor loads only when a page opens.
 - **Folio redesign, from the ground up.** Grey page, white groups, one teal accent; no lines and no circles anywhere (check boxes and buttons are rounded squares). Tasks: composer at the top in plain words with date and time chips. Today: greeting, an "up next" group with a live countdown, rows instead of tiles.
 - **Notes is now a library.** Notebooks are book covers on a shelf (choose a colour), pages are thumbnail cards on their own paper (blank, lined, grid, dots), with grid or list, pinned and recent, and a New page tile inside each notebook.

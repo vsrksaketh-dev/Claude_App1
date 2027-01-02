@@ -145,6 +145,12 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   await p.waitForTimeout(300);
   await p.evaluate(async () => { const c = await import('/js/core.js'); c.render(); });
   ok('blocks and editor documents convert both ways without losing lines', await p.evaluate(async () => { const e = await import('/js/editor.js'); const bl = [{ id: 'a', t: 'h', x: 'Head', d: false, l: 0 }, { id: 'b', t: 'b', x: 'one', d: false, l: 0 }, { id: 'c', t: 'b', x: 'nested', d: false, l: 1 }, { id: 'd', t: 'c', x: 'task', d: true, l: 0 }, { id: 'e', t: 'p', x: 'text', d: false, l: 0 }]; const back = e.docToBlocks(e.blocksToDoc(bl)); return JSON.stringify(back.map(b => [b.t, b.x, b.d, b.l])) === JSON.stringify(bl.map(b => [b.t, b.x, b.d, b.l])); }));
+  await p.evaluate(async () => { const c = await import('/js/core.js'); const pg = c.S.pages.find(x => x.title === 'Deloitte HCOT questions'); pg.hist = []; pg.hist.push({ t: Date.now() - 3600000, doc: { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Older draft text' }] }] }, blocks: [{ id: 'z', t: 'p', x: 'Older draft text', d: false, l: 0 }] }); c.render(); });
+  await p.click('[data-act=pageMore]'); await p.click('[data-act=pageHistory]');
+  ok('Earlier versions lists the kept versions', await p.locator('[data-act=histRestore]').count() === 1 && /Older draft text/.test(await p.textContent('#sheet')));
+  await p.click('[data-act=histRestore]'); await p.waitForFunction(() => /Older draft text/.test(document.querySelector('.ProseMirror')?.textContent || ''));
+  ok('restoring shows the old text and keeps the current text as another version', await p.locator('.ProseMirror ul[data-type=taskList]').count() === 0 && await p.evaluate(async () => { const pg = (await import('/js/core.js')).S.pages.find(x => x.title === 'Deloitte HCOT questions'); return pg.hist.length === 2 && pg.blocks[0].x === 'Older draft text'; }));
+  await p.click('[data-act=pageMore]'); await p.click('[data-act=pageHistory]'); await p.click('[data-act=histRestore] >> nth=0'); await p.waitForSelector('.ProseMirror ul[data-type=taskList]');
   ok('the editor survives a redraw with its text', await p.locator('.ProseMirror ul[data-type=taskList] > li').count() === 2);
   await p.click('[data-act=pageTasks]');
   ok('open checklist items can become tasks', await p.evaluate(async () => (await import('/js/core.js')).S.tasks.some(t => t.title === 'Prepare two stories')));
