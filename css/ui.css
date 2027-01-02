@@ -95,3 +95,18 @@ button.ghost, .seg button.on, .tabs button.on, .seg button.on .cnt, #nav button.
 .seg.pills { overflow-x: auto; scrollbar-width: none; flex-wrap: nowrap; }
 .seg.pills::-webkit-scrollbar { display: none; }
 .seg.pills button { flex: 0 0 auto; }
+
+/* ---- Notes library: the shelf is the memorable thing, so nothing is boxed around it ---- */
+section.lib-sec { background: transparent; box-shadow: none; padding: 0; border-radius: 0; }
+section.lib-sec .sec-h { padding: 0 2px; }
+section.lib-sec .sec-h h2 { padding: 0; font: 700 20px/1.2 var(--display); color: var(--ink); }
+section.lib-sec:first-of-type .sec-h h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+section.lib-sec .pcard { background: var(--c1); }
+.shelf { gap: 14px; margin: 0 -16px; padding: 6px 16px 14px; scroll-padding-inline: 16px; }
+.cover { flex: 0 0 148px; padding: 16px 12px 16px 24px; border-radius: 16px; }
+.cover .cname { font-size: 20px; }
+.cover .cn { font-size: 13px; opacity: 1; }
+.jot, .nsearch { box-shadow: none; }
+.jot .tonal { min-width: 72px; }
+.switchrow { flex-wrap: wrap; }
+section.lib-sec:first-of-type .sec-h { min-height: 0; justify-content: flex-end; } section.lib-sec:first-of-type .shelf { margin-top: 0; }
