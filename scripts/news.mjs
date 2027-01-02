@@ -7,21 +7,31 @@ export const FEEDS = {
     ['BBC News', 'https://feeds.bbci.co.uk/news/world/rss.xml'],
     ['Al Jazeera', 'https://www.aljazeera.com/xml/rss/all.xml'],
     ['The Guardian', 'https://www.theguardian.com/world/rss'],
+    ['NPR', 'https://feeds.npr.org/1004/rss.xml'],
   ],
   Indian: [
     ['The Hindu', 'https://www.thehindu.com/news/national/feeder/default.rss'],
     ['Indian Express', 'https://indianexpress.com/section/india/feed/'],
     ['Times of India', 'https://timesofindia.indiatimes.com/rssfeeds/-2128936835.cms'],
+    ['NDTV', 'https://feeds.feedburner.com/ndtvnews-india-news'],
   ],
   Business: [
     ['Mint', 'https://www.livemint.com/rss/companies'],
     ['Economic Times', 'https://economictimes.indiatimes.com/rssfeedstopstories.cms'],
     ['Business Standard', 'https://www.business-standard.com/rss/home_page_top_stories.rss'],
+    ['Moneycontrol', 'https://www.moneycontrol.com/rss/business.xml'],
   ],
   Tech: [
     ['TechCrunch', 'https://techcrunch.com/feed/'],
     ['The Verge', 'https://www.theverge.com/rss/index.xml'],
     ['Ars Technica', 'https://feeds.arstechnica.com/arstechnica/index'],
+    ['Wired', 'https://www.wired.com/feed/rss'],
+  ],
+  Work: [
+    ['Harvard Business Review', 'https://feeds.hbr.org/harvardbusiness'],
+    ['ET HRWorld', 'https://hr.economictimes.indiatimes.com/rss/topstories'],
+    ['MIT Sloan Management Review', 'https://sloanreview.mit.edu/feed/'],
+    ['McKinsey Insights', 'https://www.mckinsey.com/insights/rss'],
   ],
 };
 const PER_CAT = 6, MAX_AGE_H = 48;

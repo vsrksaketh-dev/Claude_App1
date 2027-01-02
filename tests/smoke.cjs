@@ -39,8 +39,15 @@ const ok = (name, cond) => { console.log((cond ? 'PASS ' : 'FAIL ') + name); if 
   // Learn: News first (all categories), then Cases
   await nav('learn');
   ok('news shows in Learn, all categories first', await p.locator('.story').count() >= 1 && await p.locator('.tabs button.on:has-text("All")').count() === 1);
-  ok('Learn has News and Cases only', (await p.locator('.stack > .tabs, #view > .tabs').first().locator('button').count()) === 2);
+  ok('Learn has News, Lessons and Cases', (await p.locator('.stack > .tabs, #view > .tabs').first().locator('button').count()) === 3);
   await p.click('[data-act=newsCat][data-id=Tech]'); ok('a category filters the stories', (await p.locator('.story > .row:first-child .chip:not(.plain)').allTextContents()).every(t => /Tech/.test(t)));
+  await p.click('[data-act=sub][data-group=learn][data-id=lessons]');
+  ok('Lessons shows today\'s lesson with a Got it button and six earlier days', await p.locator('.lesson.big h2').count() === 1 && await p.locator('[data-act=lessonDone]:has-text("Got it")').count() === 1 && await p.locator('.card:has(h2:has-text("Earlier this week")) li').count() === 6);
+  await p.click('[data-act=lessonDone]:has-text("Got it")');
+  ok('Got it marks the lesson done and starts a streak', await p.locator('.lesson.big [data-act=lessonDone]:has-text("Done")').count() === 1 && /1 day in a row/.test(await view()));
+  await p.click('.lesson.big [data-act=lessonSave]');
+  ok('a lesson can be saved to notes once', await p.evaluate(async () => (await import('/js/core.js')).S.pages.filter(x => /^lesson:/.test(x.src || '')).length === 1));
+  await p.evaluate(async () => { const c = await import('/js/core.js'); c.S.pages = []; c.S.books = []; c.commit(); });
   await p.click('[data-act=sub][data-group=learn][data-id=cases]');
   ok('Cases opens on a practice problem', /Problem of the day/.test(await view()) && /The playbook/.test(await view()));
   await p.fill('[data-bind=guess]', 'Clarify, then split into people, process and pay'); await p.click('[data-act=reveal]');

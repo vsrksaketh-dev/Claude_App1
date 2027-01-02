@@ -38,6 +38,7 @@ export const blank = () => ({
   cards: [],                   // { id, front, back, deck, due, interval, ease, reps, seen }
   learnDone: {},               // { date: { guess, framework, jargon, model, news } }
   guess: {},                   // { date: { text, revealed } }
+  lessons: { done: {} },       // Learn > Lessons: { done: { 'YYYY-MM-DD': lessonId } }
   stats: { tasksDone: {}, cardsReviewed: {} },
   focus: {},                   // { date: minutes }
   focusTags: {},               // { date: { tag: minutes } }

@@ -6,10 +6,11 @@ import { empty, chip, tabs, pills, subOf, head } from '../ui.js';
 import { FRAMEWORKS, MENTAL_MODELS } from '../data.js';
 import { practiceStreak } from '../logic.js';
 import { addPage, blk, ensureBook } from '../notes.js';
+import { LESSONS, lessonOn } from '../lessons.js';
 import { PLAYBOOK, MINDSET, TOOLKIT, CASES, PRACTICE, HR_TECH } from '../casebook.js';
 
-const TABS = [['news', 'News'], ['cases', 'Cases']];
-const CATS = [['All', 'All'], ['International', 'World'], ['Indian', 'India'], ['Business', 'Business'], ['Tech', 'Tech'], ['Saved', 'Saved']];
+const TABS = [['news', 'News'], ['lessons', 'Lessons'], ['cases', 'Cases']];
+const CATS = [['All', 'All'], ['International', 'World'], ['Indian', 'India'], ['Business', 'Business'], ['Tech', 'Tech'], ['Work', 'Work'], ['Saved', 'Saved']];
 const isSaved = n => S.saved.some(x => x.title === n.title);
 
 // ---- news ----
@@ -76,7 +77,21 @@ function casesTab() {
 
 function render() {
   const sub = subOf('learn', TABS);
-  return `${head('Learn', sub === 'news' ? 'What is happening, and why it matters.' : 'Think like an HR transformation consultant.')}${tabs('learn', TABS)}<div class="stack">${{ news: newsTab, cases: casesTab }[sub]()}</div>`;
+  return `${head('Learn', sub === 'news' ? 'What is happening, and why it matters.' : sub === 'lessons' ? 'One short idea a day.' : 'Think like an HR transformation consultant.')}${tabs('learn', TABS)}<div class="stack">${{ news: newsTab, lessons: lessonsTab, cases: casesTab }[sub]()}</div>`;
+}
+
+const lessonDone = () => (S.lessons ||= { done: {} }).done;
+function lessonCard(l, day, big) {
+  const done = !!lessonDone()[day];
+  return `<div class="card lesson ${big ? 'big' : ''}"><span class="chip plain">${esc(l.topic)}</span><h2>${esc(l.title)}</h2><p>${esc(l.body)}</p><p class="muted">Think: ${esc(l.ask)}</p>
+    <div class="row"><button class="${done ? 'tonal' : 'primary'}" data-act="lessonDone" data-day="${day}" aria-pressed="${done}">${done ? 'Done' : 'Got it'}</button><button class="ghost" data-act="lessonSave" data-id="${esc(l.id)}">${icon('file', 17)}<span>Save to notes</span></button></div></div>`;
+}
+function lessonsTab() {
+  const t = today(), done = lessonDone();
+  let streak = 0; for (let d = new Date(t + 'T00:00:00Z'); done[d.toISOString().slice(0, 10)]; d.setUTCDate(d.getUTCDate() - 1)) streak++;
+  const earlier = [1, 2, 3, 4, 5, 6].map(n => { const d = new Date(t + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() - n); return d.toISOString().slice(0, 10); });
+  return `${lessonCard(lessonOn(t), t, true)}${streak ? `<p class="muted">${streak} day${streak > 1 ? 's' : ''} in a row</p>` : ''}
+    <div class="card"><h2>Earlier this week</h2><ul class="list">${earlier.map(d => { const l = lessonOn(d); return `<li><div class="grow"><span class="title">${esc(l.title)}</span><div class="muted">${esc(l.topic)} · ${esc(fmtDay(d))}</div></div><button class="ghost" data-act="lessonDone" data-day="${d}" aria-pressed="${!!done[d]}">${done[d] ? 'Done' : 'Mark done'}</button></li>`; }).join('')}</ul></div>`;
 }
 
 register({
@@ -88,6 +103,8 @@ register({
       if (i >= 0) { S.saved.splice(i, 1); return; }
       const n = (app.news.items || []).find(x => x.title === d.t); if (n) S.saved.push({ cat: n.cat, title: n.title, summary: n.summary, why: n.why, src: n.src, url: n.url || '', kind: n.kind || '', at: Date.now() });
     },
+    lessonDone: d => { const x = lessonDone(); if (x[d.day]) delete x[d.day]; else x[d.day] = lessonOn(d.day).id; },
+    lessonSave: d => { const l = LESSONS.find(x => x.id === d.id); if (!l || S.pages.some(p => !p.trashed && p.src === 'lesson:' + l.id)) return; addPage({ title: l.title, bookId: ensureBook('Lessons').id, src: 'lesson:' + l.id, blocks: [blk('h', l.topic), blk('p', l.body), blk('h', 'My view'), blk('p', l.ask), blk('p', '')] }); },
     reveal: d => { (S.guess[d.key] ||= { text: '' }).revealed = true; },
     nextProblem: () => { ui.sub.pOff = (ui.sub.pOff || 0) + 1; },
     // Turns a story into a note with the shape of an interview answer: what happened, why it matters, and a blank for your own view.
